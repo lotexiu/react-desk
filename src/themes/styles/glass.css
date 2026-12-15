@@ -1,6 +1,7 @@
 .bg-glass { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(135deg, #1b1f4a 0%, #3b1d57 45%, #0e3a5c 100%); }
 [data-mode='light'] .bg-glass { background: linear-gradient(135deg, #cfe3ff 0%, #f1d8ff 50%, #ffe3d0 100%); }
-[data-style='glass'] .window { border-radius: calc(var(--radius) * 2.4); backdrop-filter: blur(var(--blur)) saturate(190%); -webkit-backdrop-filter: blur(var(--blur)) saturate(190%); }
+[data-style='glass'] .window { border-radius: var(--glass-radius); backdrop-filter: blur(var(--blur)) saturate(190%); -webkit-backdrop-filter: blur(var(--blur)) saturate(190%); }
+[data-style='glass'] .window[data-state='maximized'] { border-radius: 0; }
 [data-style='glass'] .window-sheen { display: block; position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: inherit; overflow: hidden; }
 [data-style='glass'] .window-sheen::before { content: ''; position: absolute; left: 0; top: 0; width: 520px; height: 520px; margin: -260px 0 0 -260px; background: radial-gradient(circle, rgba(255, 255, 255, 0.2), transparent 62%); transform: translate(var(--sheen-x, -999px), var(--sheen-y, -999px)); will-change: transform; }
 [data-style='glass'] .window-body, [data-style='glass'] .titlebar { position: relative; z-index: 1; }
@@ -13,3 +14,6 @@
 [data-style='glass'] .task, [data-style='glass'] .badge { border-radius: 999px; }
 [data-style='glass'] .window-button { border-radius: 50%; }
 [data-style='glass'] .desk-icon { text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5); }
+
+.bg-glass::after { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(circle, rgba(255, 255, 255, 0.6) 0 3px, transparent 3.6px), linear-gradient(rgba(255, 255, 255, 0.16) 2px, transparent 2px), linear-gradient(90deg, rgba(255, 255, 255, 0.16) 2px, transparent 2px); background-size: 36px 36px, 144px 144px, 144px 144px; mask-image: radial-gradient(ellipse at 50% 45%, #000 45%, transparent 110%); -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 45%, transparent 110%); }
+.glass-rim { position: absolute; left: 0; top: 0; pointer-events: none; will-change: translate; }

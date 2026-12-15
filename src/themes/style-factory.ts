@@ -52,6 +52,7 @@ const ADJUSTMENTS = {
 		control: 'radio',
 	},
 	animated: { kind: 'toggle', label: 'Animações e fundo animado', default: true },
+	refraction: { kind: 'toggle', label: 'Refração e aberração cromática (vidro)', default: true },
 } as const
 
 function createDeskStyle(spec: TStyleSpec) {

@@ -156,20 +156,21 @@ export const BLUEPRINT = createDeskStyle({
 export const GLASS = createDeskStyle({
 	id: 'glass',
 	label: 'Vidro líquido',
-	description: 'Vidro espesso com desfoque e saturação, brilho especular que segue o cursor e orbes coloridos ao fundo.',
+	description: 'Vidro com refração nas bordas e cantos arredondados, aberração cromática, brilho especular que segue o cursor e luzes ao fundo. A refração usa filtros SVG (Chromium) e pode ser desligada em Temas.',
 	inspiration: 'Liquid Glass (Apple), visionOS',
 	seed: '#0a84ff',
 	neutralChroma: 0.012,
 	tones: { background: [10, 90], surface: [22, 98], raised: [34, 100], outline: [60, 74], accent: [66, 50], onBackground: [98, 12], onSurface: [98, 12], muted: [80, 40] },
-	decorate: ({ mode, color }) => {
+	decorate: ({ mode, color, roundness }) => {
 		const edge = mode === 'dark' ? 'rgba(255, 255, 255, 0.22)' : 'rgba(255, 255, 255, 0.7)'
 		return {
-			'window-bg': color('surface', mode === 'dark' ? 0.28 : 0.4),
+			'window-bg': color('surface', mode === 'dark' ? 0.32 : 0.44),
 			'titlebar-bg': 'rgba(255, 255, 255, 0.06)',
 			'window-border': `1px solid ${edge}`,
 			'window-shadow': `inset 0 1px 0 ${edge}, 0 16px 36px rgba(0, 0, 0, 0.28)`,
 			'window-shadow-active': `inset 0 1px 0 ${edge}, inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 20px 44px rgba(0, 0, 0, 0.38)`,
-			blur: '26px',
+			blur: '2px',
+			'glass-radius': `${Math.round(28 * roundness)}px`,
 			'taskbar-bg': color('surface', mode === 'dark' ? 0.32 : 0.5),
 			'card-bg': 'rgba(255, 255, 255, 0.07)',
 			'control-bg': 'rgba(255, 255, 255, 0.1)',

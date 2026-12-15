@@ -6,6 +6,8 @@ import { desk } from '../core/desk'
 import type { TAppWindowData } from '../core/types'
 import { openHelpTopic } from '../apps/help/state'
 import { recordRender } from '../core/profiles'
+import { deskTheme } from '../themes/engine'
+import { GlassRim, glassRefracts } from '../themes/glass/GlassRim'
 import { WindowInfo } from './WindowInfo'
 
 const DIRECTIONS: readonly TResizeDirection[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']
@@ -20,11 +22,16 @@ export function WindowView({ managed }: { managed: TManagedWindow<TAppWindowData
 	const active = useTracked(() => desk.active()?.id === id, [id])
 	const layer = useTracked(() => desk.layerOf(id), [id])
 	const { app } = data
+	const styleName = useReactive(deskTheme.style).name
+	const adjustments = useReactive(deskTheme.activeAdjustments)
+	const refracting = glassRefracts && styleName === 'glass' && adjustments.refraction !== false && state === 'normal'
 	const [showInfo, setShowInfo] = useState(false)
 	const Content = app.component
 	const Icon = app.icon
 
 	return (
+		<>
+		{refracting && <GlassRim windowId={id} x={rectangle.x} y={rectangle.y} width={rectangle.width} height={rectangle.height} layer={layer} />}
 		<section
 			ref={rootReference}
 			{...parts.root}
@@ -69,5 +76,6 @@ export function WindowView({ managed }: { managed: TManagedWindow<TAppWindowData
 				<i key={direction} {...parts.handles[direction]} />
 			))}
 		</section>
+		</>
 	)
 }
