@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { CSSProperties } from 'react'
 import { useReactive } from '@lotexiu/react'
 import { deskTheme } from '../themes/engine'
-import { reportRender } from '../core/metrics'
+import { reportRender } from '../core/threads'
 import { createCanvasRenderer } from './renderer'
 import type { TCanvasRenderer } from './renderer'
 
@@ -34,17 +34,17 @@ export function CanvasLayer({ program, layer, className, style, interactive = fa
 			program,
 			interactive,
 			animated: animatedReference.current,
-			onCost: (milliseconds) => reportRender.cost(layer, milliseconds),
+			onCost: (report) => reportRender.cost(layer, report),
 			onMode: (mode) => {
 				container.dataset.render = mode
-				reportRender.mode(layer, mode)
+				reportRender.start(layer, program, mode)
 			},
 		})
 		rendererReference.current = renderer
 		return () => {
 			renderer.dispose()
 			rendererReference.current = undefined
-			reportRender.mode(layer, undefined)
+			reportRender.stop(layer)
 		}
 	}, [program, layer, interactive])
 

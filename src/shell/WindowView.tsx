@@ -35,7 +35,7 @@ export function WindowView({ managed }: { managed: TManagedWindow<TAppWindowData
 				if (!active) desk.focus(id)
 			}}
 		>
-			<i className="window-sheen mouse-follow" aria-hidden />
+			<i className="window-sheen" aria-hidden />
 			<header {...parts.titlebar} className="titlebar" onDoubleClick={() => frame.toggleMaximize()}>
 				<span {...parts.title} className="window-title">
 					<Icon size={16} aria-hidden />

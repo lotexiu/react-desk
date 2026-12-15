@@ -17,7 +17,7 @@ addEventListener('message', (event: MessageEvent<TWorkerRequest>) => {
 				return
 			}
 			try {
-				loop = startCanvasLoop({ canvas: request.canvas, program, size: request.size, animated: request.animated, reportCost: (milliseconds) => respond({ kind: 'cost', milliseconds }) })
+				loop = startCanvasLoop({ canvas: request.canvas, program, size: request.size, animated: request.animated, reportCost: (report) => respond({ kind: 'cost', ...report }) })
 			} catch (error) {
 				respond({ kind: 'failure', message: error instanceof Error ? error.message : String(error) })
 			}

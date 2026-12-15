@@ -1,5 +1,5 @@
 import type { TPoint } from '@lotexiu/typescript'
-import type { TCanvasContext, TCanvasProgram, TCanvasRuntime, TCanvasSize, TCanvasSource } from './types'
+import type { TCanvasContext, TCanvasProgram, TCostReport, TCanvasRuntime, TCanvasSize, TCanvasSource } from './types'
 
 const MILLISECONDS_PER_SECOND = 1000
 const COST_REPORT_MILLISECONDS = 500
@@ -20,7 +20,7 @@ export type TCanvasLoopOptions = {
 	readonly program: TCanvasProgram
 	readonly size: TCanvasSize
 	readonly animated: boolean
-	readonly reportCost: (milliseconds: number) => void
+	readonly reportCost: (report: TCostReport) => void
 }
 
 export function startCanvasLoop(options: TCanvasLoopOptions): TCanvasLoop {
@@ -60,7 +60,7 @@ export function startCanvasLoop(options: TCanvasLoopOptions): TCanvasLoop {
 		costSum += performance.now() - drawStart
 		costFrames += 1
 		if (now - costWindowStart >= COST_REPORT_MILLISECONDS) {
-			reportCost(costSum / costFrames)
+			reportCost({ milliseconds: costSum / costFrames, framesPerSecond: (costFrames * MILLISECONDS_PER_SECOND) / (now - costWindowStart) })
 			costSum = 0
 			costFrames = 0
 			costWindowStart = now

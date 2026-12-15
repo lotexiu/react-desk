@@ -40,4 +40,6 @@ export type TWorkerRequest =
 	| { readonly kind: 'animated'; readonly value: boolean }
 	| { readonly kind: 'stop' }
 
-export type TWorkerResponse = { readonly kind: 'cost'; readonly milliseconds: number } | { readonly kind: 'failure'; readonly message: string }
+export type TCostReport = { readonly milliseconds: number; readonly framesPerSecond: number }
+
+export type TWorkerResponse = ({ readonly kind: 'cost' } & TCostReport) | { readonly kind: 'failure'; readonly message: string }

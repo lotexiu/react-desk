@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Play } from 'lucide-react'
 import { Switch, signal } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
+import { reportRender } from '../../core/threads'
 import { SwitchView } from '../../ui/controls'
 import { BENCHMARKS, measureOperationsPerSecond } from './benchmarks'
 import type { TBenchmarkMessage } from './benchmarks.worker'
@@ -25,10 +26,12 @@ export function Benchmarks() {
 	}
 	const runInWorker = () => {
 		const worker = new Worker(new URL('./benchmarks.worker.ts', import.meta.url), { type: 'module' })
+		reportRender.start('benchmarks', 'benchmarks.worker.ts', 'worker')
 		worker.onmessage = (event: MessageEvent<TBenchmarkMessage>) => {
 			if (event.data.kind === 'result') results.set({ ...results(), [event.data.id]: event.data.rate })
 			else {
 				worker.terminate()
+				reportRender.stop('benchmarks')
 				setRunning(false)
 			}
 		}

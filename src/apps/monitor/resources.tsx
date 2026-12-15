@@ -1,5 +1,6 @@
 import { useReactive } from '@lotexiu/react'
-import { backgroundCost, domNodes, effectCost, longTaskMilliseconds, longTasks, renderModes } from '../../core/metrics'
+import { backgroundCost, domNodes, effectCost, longTaskMilliseconds, longTasks } from '../../core/metrics'
+import { threads } from '../../core/threads'
 import { EFFECT_BY_ID, mouseEffect } from '../../effects/registry'
 import { deskTheme, styleInfos } from '../../themes/engine'
 import { LineChart } from '../../ui/line-chart'
@@ -16,12 +17,12 @@ export function Resources() {
 	const backgroundSummary = useReactive(backgroundCost.summary)
 	const effectValues = useReactive(effectCost.values)
 	const effectSummary = useReactive(effectCost.summary)
-	const modes = useReactive(renderModes)
+	const running = useReactive(threads)
 	const nodes = useReactive(domNodes.values)
 	const longCount = useReactive(longTasks)
 	const longSummary = useReactive(longTaskMilliseconds.summary)
 	const info = styleInfos.find((entry) => entry.id === style.name)
-	const threadLabel = (layer: string) => (modes[layer] === 'worker' ? 'thread separada (Worker)' : modes[layer] === 'main' ? 'thread principal' : 'desligado')
+	const threadLabel = (layer: string) => (running[layer]?.kind === 'worker' ? 'thread separada (Worker)' : running[layer]?.kind === 'main' ? 'thread principal' : 'desligado')
 	const format = (value: number) => (Number.isNaN(value) ? '—' : `${value.toFixed(2)} ms`)
 	return (
 		<div className="page">

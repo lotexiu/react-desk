@@ -2,7 +2,7 @@ import type { TPoint } from '@lotexiu/typescript'
 import { startCanvasLoop } from './loop'
 import type { TCanvasLoop } from './loop'
 import { PROGRAMS } from './programs/registry'
-import type { TCanvasSize, TRenderMode, TWorkerRequest, TWorkerResponse } from './types'
+import type { TCanvasSize, TCostReport, TRenderMode, TWorkerRequest, TWorkerResponse } from './types'
 
 const COLOR_POLL_MILLISECONDS = 500
 const FALLBACK_COLOR = 'white'
@@ -12,7 +12,7 @@ export type TCanvasRendererOptions = {
 	readonly program: string
 	readonly interactive: boolean
 	readonly animated: boolean
-	readonly onCost: (milliseconds: number) => void
+	readonly onCost: (report: TCostReport & { readonly messagesSent: number }) => void
 	readonly onMode: (mode: TRenderMode) => void
 }
 
@@ -49,9 +49,13 @@ function measure(container: HTMLElement): TCanvasSize {
 
 function startWorkerBackend(options: TCanvasRendererOptions, canvas: HTMLCanvasElement, onFailure: () => void): TBackend {
 	const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
-	const send = (request: TWorkerRequest, transfer: Transferable[] = []) => worker.postMessage(request, transfer)
+	let messagesSent = 0
+	const send = (request: TWorkerRequest, transfer: Transferable[] = []) => {
+		messagesSent += 1
+		worker.postMessage(request, transfer)
+	}
 	worker.onmessage = (event: MessageEvent<TWorkerResponse>) => {
-		if (event.data.kind === 'cost') options.onCost(event.data.milliseconds)
+		if (event.data.kind === 'cost') options.onCost({ milliseconds: event.data.milliseconds, framesPerSecond: event.data.framesPerSecond, messagesSent })
 		else onFailure()
 	}
 	worker.onerror = onFailure
@@ -74,7 +78,7 @@ function startWorkerBackend(options: TCanvasRendererOptions, canvas: HTMLCanvasE
 function startMainBackend(options: TCanvasRendererOptions, canvas: HTMLCanvasElement): TBackend | undefined {
 	const program = PROGRAMS.get(options.program)
 	if (program === undefined) return undefined
-	const loop: TCanvasLoop = startCanvasLoop({ canvas, program, size: measure(options.container), animated: options.animated, reportCost: options.onCost })
+	const loop: TCanvasLoop = startCanvasLoop({ canvas, program, size: measure(options.container), animated: options.animated, reportCost: (report) => options.onCost({ ...report, messagesSent: 0 }) })
 	return { mode: 'main', resize: loop.resize, pointer: loop.pointer, press: loop.press, color: loop.color, animated: loop.animated, stop: loop.stop }
 }
 

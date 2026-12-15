@@ -8,7 +8,9 @@ import { PhysicsLayer } from '../effects/PhysicsLayer'
 import { Taskbar } from './Taskbar'
 import { WindowView } from './WindowView'
 
-const FOLLOWER_SELECTOR = '.mouse-follow'
+const SHEEN_SELECTOR = '.window-sheen'
+const SHEEN_REACH = 300
+const SHEEN_STYLE = 'glass'
 
 function useMouseVariables(): void {
 	useEffect(() => {
@@ -16,11 +18,15 @@ function useMouseVariables(): void {
 		const handleMove = (event: PointerEvent) => {
 			cancelAnimationFrame(frame)
 			frame = requestAnimationFrame(() => {
-				const horizontal = String(event.clientX / window.innerWidth)
-				const vertical = String(event.clientY / window.innerHeight)
-				for (const element of document.querySelectorAll<HTMLElement>(FOLLOWER_SELECTOR)) {
-					element.style.setProperty('--mouse-x', horizontal)
-					element.style.setProperty('--mouse-y', vertical)
+				if (document.documentElement.dataset.style !== SHEEN_STYLE) return
+				for (const sheen of document.querySelectorAll<HTMLElement>(SHEEN_SELECTOR)) {
+					const bounds = (sheen.parentElement ?? sheen).getBoundingClientRect()
+					const offsetX = event.clientX - bounds.left
+					const offsetY = event.clientY - bounds.top
+					const reachable = offsetX > -SHEEN_REACH && offsetY > -SHEEN_REACH && offsetX < bounds.width + SHEEN_REACH && offsetY < bounds.height + SHEEN_REACH
+					if (!reachable) continue
+					sheen.style.setProperty('--sheen-x', `${offsetX}px`)
+					sheen.style.setProperty('--sheen-y', `${offsetY}px`)
 				}
 			})
 		}
@@ -42,7 +48,6 @@ export function Desktop() {
 	return (
 		<div className="desk">
 			<div className="desk-background">{Background === undefined ? null : <Background />}</div>
-			<PhysicsLayer />
 			<nav className="desk-icons" aria-label="Atalhos">
 				{DESKTOP_SHORTCUTS.map((id) => {
 					const app = APPS.find((candidate) => candidate.id === id)
@@ -59,6 +64,7 @@ export function Desktop() {
 			{stableOrder.map((managed) => (
 				<WindowView key={managed.id} managed={managed} />
 			))}
+			<PhysicsLayer />
 			<Taskbar />
 		</div>
 	)

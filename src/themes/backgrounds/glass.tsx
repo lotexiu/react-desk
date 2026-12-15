@@ -1,13 +1,9 @@
-const ORBS = ['one', 'two', 'three', 'four', 'five']
+import { CanvasLayer } from '../../render/CanvasLayer'
 
 export function GlassBackground() {
 	return (
 		<div className="bg-glass">
-			{ORBS.map((name) => (
-				<span key={name} className={`bg-glass-orb bg-glass-orb-${name}`}>
-					<i className="bg-glass-core mouse-follow" />
-				</span>
-			))}
+			<CanvasLayer program="background:glass" layer="background" className="canvas-fill" interactive />
 		</div>
 	)
 }
