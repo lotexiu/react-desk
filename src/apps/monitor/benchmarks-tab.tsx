@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Play } from 'lucide-react'
-import { signal } from '@lotexiu/typescript'
+import { Switch, signal } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
+import { SwitchView } from '../../ui/controls'
 import { BENCHMARKS, measureOperationsPerSecond } from './benchmarks'
+import type { TBenchmarkMessage } from './benchmarks.worker'
 
 const MILLION = 1e6
 const THOUSAND = 1e3
@@ -12,18 +14,35 @@ const results = signal<Readonly<Record<string, number>>>({})
 export function Benchmarks() {
 	const measured = useReactive(results)
 	const [running, setRunning] = useState(false)
-	const run = async () => {
-		setRunning(true)
+	const workerSwitch = useMemo(() => new Switch({ value: true }), [])
+	const useWorker = useReactive(workerSwitch.value)
+	const runInMainThread = async () => {
 		for (const benchmark of BENCHMARKS) {
 			await new Promise((resolve) => setTimeout(resolve, 0))
 			results.set({ ...results(), [benchmark.id]: measureOperationsPerSecond(benchmark) })
 		}
 		setRunning(false)
 	}
+	const runInWorker = () => {
+		const worker = new Worker(new URL('./benchmarks.worker.ts', import.meta.url), { type: 'module' })
+		worker.onmessage = (event: MessageEvent<TBenchmarkMessage>) => {
+			if (event.data.kind === 'result') results.set({ ...results(), [event.data.id]: event.data.rate })
+			else {
+				worker.terminate()
+				setRunning(false)
+			}
+		}
+		worker.postMessage('run')
+	}
+	const run = () => {
+		setRunning(true)
+		if (useWorker && typeof Worker !== 'undefined') runInWorker()
+		else void runInMainThread()
+	}
 	const fastest = Math.max(1, ...Object.values(measured))
 	return (
 		<div className="page">
-			<div className="row"><p className="muted grow small">Cada operação roda por ~100 ms; o número é quantas vezes por segundo ela cabe. Medido neste navegador, agora.</p><button className="btn" data-kind="primary" disabled={running} onClick={run}><Play size={14} aria-hidden /> {running ? 'Medindo…' : 'Executar'}</button></div>
+			<div className="row"><p className="muted grow small">Cada operação roda por ~100 ms; o número é quantas vezes por segundo ela cabe. Medido neste navegador, agora. Num Worker a interface continua fluida durante a medição; na thread principal o fps cai a cada operação (e os números ficam menores, pois competem com a interface).</p><div className="row small"><SwitchView control={workerSwitch} label="Executar num Worker" /> Worker</div><button className="btn" data-kind="primary" disabled={running} onClick={run}><Play size={14} aria-hidden /> {running ? 'Medindo…' : 'Executar'}</button></div>
 			<div className="card">
 				{BENCHMARKS.map((benchmark) => {
 					const value = measured[benchmark.id]

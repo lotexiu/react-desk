@@ -30,11 +30,12 @@ export function WindowView({ managed }: { managed: TManagedWindow<TAppWindowData
 			{...parts.root}
 			className="window"
 			data-active={active ? '' : undefined}
-			style={{ left: rectangle.x, top: rectangle.y, width: rectangle.width, height: rectangle.height, zIndex: layer + 1 }}
+			style={{ translate: `${rectangle.x}px ${rectangle.y}px`, width: rectangle.width, height: rectangle.height, zIndex: layer + 1 }}
 			onPointerDownCapture={() => {
 				if (!active) desk.focus(id)
 			}}
 		>
+			<i className="window-sheen mouse-follow" aria-hidden />
 			<header {...parts.titlebar} className="titlebar" onDoubleClick={() => frame.toggleMaximize()}>
 				<span {...parts.title} className="window-title">
 					<Icon size={16} aria-hidden />

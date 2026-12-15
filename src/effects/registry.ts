@@ -1,14 +1,9 @@
 import { signal } from '@lotexiu/typescript'
 import { STORAGE_KEYS } from '../core/declarations'
-import { bounce } from './bounce'
-import { ripples } from './ripples'
-import { sparks } from './sparks'
-import { swarm } from './swarm'
-import type { TEffectDefinition } from './types'
+import { EFFECT_BY_ID, EFFECTS } from './definitions'
 
 export const NO_EFFECT = 'none'
-export const EFFECTS: readonly TEffectDefinition[] = [swarm, sparks, bounce, ripples]
-export const EFFECT_BY_ID = new Map(EFFECTS.map((effect) => [effect.id, effect]))
+export { EFFECT_BY_ID, EFFECTS }
 
 function readStoredEffect(): string {
 	try {

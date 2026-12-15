@@ -8,15 +8,20 @@ import { PhysicsLayer } from '../effects/PhysicsLayer'
 import { Taskbar } from './Taskbar'
 import { WindowView } from './WindowView'
 
+const FOLLOWER_SELECTOR = '.mouse-follow'
+
 function useMouseVariables(): void {
 	useEffect(() => {
 		let frame = 0
-		const root = document.documentElement
 		const handleMove = (event: PointerEvent) => {
 			cancelAnimationFrame(frame)
 			frame = requestAnimationFrame(() => {
-				root.style.setProperty('--mouse-x', String(event.clientX / window.innerWidth))
-				root.style.setProperty('--mouse-y', String(event.clientY / window.innerHeight))
+				const horizontal = String(event.clientX / window.innerWidth)
+				const vertical = String(event.clientY / window.innerHeight)
+				for (const element of document.querySelectorAll<HTMLElement>(FOLLOWER_SELECTOR)) {
+					element.style.setProperty('--mouse-x', horizontal)
+					element.style.setProperty('--mouse-y', vertical)
+				}
 			})
 		}
 		window.addEventListener('pointermove', handleMove, { passive: true })

@@ -18,8 +18,8 @@ export const swarm: TEffectDefinition = {
 	create: (size) => {
 		const random = new Random(3)
 		const noise = new ValueNoise(8)
-		const system = new ParticleSystem({ bounds: size, friction: 1.3, restitution: 0.9 })
-		for (let index = 0; index < PARTICLE_COUNT; index++) system.add({ x: random.uniform() * size.width, y: random.uniform() * size.height, radius: 1.5 + random.uniform() * 2 })
+		const system = new ParticleSystem({ bounds: size, friction: 0.6, restitution: 0.9 })
+		for (let index = 0; index < PARTICLE_COUNT; index++) system.add({ x: random.uniform() * size.width, y: random.uniform() * size.height, radius: 2 + random.uniform() * 2.5 })
 		return {
 			pointerMove: () => {},
 			pointerDown: (point) => system.attract(point, CLICK_STRENGTH, CLICK_RADIUS, CLICK_SECONDS),

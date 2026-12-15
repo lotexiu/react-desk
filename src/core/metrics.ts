@@ -1,5 +1,6 @@
 import { FrameUtils, Series, signal } from '@lotexiu/typescript'
 import { FRAME_SAMPLES_KEPT } from './declarations'
+import type { TRenderMode } from '../render/types'
 
 const SAMPLE_INTERVAL_MILLISECONDS = 500
 const MILLISECONDS_PER_SECOND = 1000
@@ -19,6 +20,20 @@ export const longTasks = signal(0)
 export const longFrames = signal(0)
 export const totalFrames = signal(0)
 export const memorySupported = signal(false)
+export const renderModes = signal<Readonly<Record<string, TRenderMode>>>({})
+
+export const reportRender = {
+	cost: (layer: string, milliseconds: number): void => {
+		const series = layer === 'effect' ? effectCost : backgroundCost
+		series.push(milliseconds)
+	},
+	mode: (layer: string, mode: TRenderMode | undefined): void => {
+		renderModes.update((current) => {
+			const { [layer]: _removed, ...rest } = current
+			return mode === undefined ? rest : { ...rest, [layer]: mode }
+		})
+	},
+}
 
 export function startMetrics(): () => void {
 	let cancel = () => {}
