@@ -1,7 +1,7 @@
 import { useReactive } from '@lotexiu/react'
 import { backgroundCost, domNodes, effectCost, longTaskMilliseconds, longTasks } from '../../core/metrics'
 import { threads } from '../../core/threads'
-import { EFFECT_BY_ID, mouseEffect } from '../../effects/registry'
+import { EFFECT_CHOICE_BY_ID, mouseEffect } from '../../effects/registry'
 import { deskTheme, styleInfos } from '../../themes/engine'
 import { LineChart } from '../../ui/line-chart'
 
@@ -31,7 +31,7 @@ export function Resources() {
 				<div className="row small">
 					<span className="badge">estilo: {info?.label ?? style.name}</span>
 					<span className="badge">modo: {mode}</span>
-					<span className="badge">efeito: {EFFECT_BY_ID.get(effectId)?.label ?? 'nenhum'}</span>
+					<span className="badge">efeito: {EFFECT_CHOICE_BY_ID.get(effectId)?.label ?? 'nenhum'}</span>
 					<span className="badge">{Object.keys(tokens).length} variáveis CSS</span>
 					<span className="badge">fundo desenhado em: {threadLabel('background')}</span>
 					<span className="badge">efeito desenhado em: {threadLabel('effect')}</span>

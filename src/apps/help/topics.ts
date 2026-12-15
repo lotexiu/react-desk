@@ -155,7 +155,7 @@ export const HELP_TOPICS: readonly THelpTopic[] = [
 		sections: [
 			{ paragraphs: ['O ParticleSystem guarda partículas com posição, velocidade, massa e vida útil. A cada quadro você chama step(segundos) e desenha o que está em particles. Não há nada reativo no caminho: é pensado para laço de desenho.'] },
 			{ heading: 'Forças', paragraphs: ['attract puxa as partículas para um ponto (força negativa empurra), com queda suave até o raio. Gravidade e atrito são constantes do sistema; as bordas fazem a partícula quicar com a restituição escolhida.'], code: `const sistema = new ParticleSystem({ bounds: tela, gravity: { x: 0, y: 900 } })\nsistema.burst(ponteiro, { count: 40, speed: [100, 400], life: 1.5 })\nsistema.attract(ponteiro, -4000, 150, segundos)\nsistema.step(segundos)` },
-			{ heading: 'Nesta vitrine', paragraphs: ['Escolha um efeito no botão de brilhos da barra de tarefas ou em Temas. O efeito é desenhado num Worker (OffscreenCanvas), em outra thread, e o Monitor mostra quanto cada quadro custa e onde ele roda.'] },
+			{ heading: 'Nesta vitrine', paragraphs: ['Escolha um efeito no botão de brilhos da barra de tarefas ou em Temas. O efeito é desenhado num Worker (OffscreenCanvas), em outra thread, e o Monitor mostra quanto cada quadro custa e onde ele roda.', 'A Lente é diferente: não usa canvas. É um elemento com backdrop-filter apontando para um filtro SVG (feDisplacementMap) cujo mapa de deslocamento é gerado por código; por isso ela dobra a página de verdade (Chromium). A posição vem de molas da lib (Spring).'] },
 		],
 	},
 	{

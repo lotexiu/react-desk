@@ -4,7 +4,7 @@ import { useReactive } from '@lotexiu/react'
 import { useMemo } from 'react'
 import { desk, openApp } from '../core/desk'
 import { framesPerSecond } from '../core/metrics'
-import { EFFECT_BY_ID, cycleEffect, mouseEffect } from '../effects/registry'
+import { EFFECT_CHOICE_BY_ID, cycleEffect, mouseEffect } from '../effects/registry'
 import { deskTheme } from '../themes/engine'
 import { APP_BY_ID } from '../apps/registry'
 
@@ -54,7 +54,7 @@ export function Taskbar() {
 			</div>
 			<div className="taskbar-tray">
 				<FrameRate />
-				<button className="btn" data-icon aria-label="Trocar efeito do mouse" title={`Efeito do mouse: ${EFFECT_BY_ID.get(effect)?.label ?? 'nenhum'}`} data-kind={effect === 'none' ? undefined : 'primary'} onClick={cycleEffect}>
+				<button className="btn" data-icon aria-label="Trocar efeito do mouse" title={`Efeito do mouse: ${EFFECT_CHOICE_BY_ID.get(effect)?.label ?? 'nenhum'}`} data-kind={effect === 'none' ? undefined : 'primary'} onClick={cycleEffect}>
 					<Sparkles size={16} aria-hidden />
 				</button>
 				<button className="btn" data-icon aria-label="Abrir temas" title="Temas" onClick={() => themes && openApp(themes)}>

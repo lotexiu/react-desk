@@ -169,7 +169,7 @@ export const GLASS = createDeskStyle({
 			'window-border': `1px solid ${edge}`,
 			'window-shadow': `inset 0 1px 0 ${edge}, 0 16px 36px rgba(0, 0, 0, 0.28)`,
 			'window-shadow-active': `inset 0 1px 0 ${edge}, inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 20px 44px rgba(0, 0, 0, 0.38)`,
-			blur: '22px',
+			blur: '26px',
 			'taskbar-bg': color('surface', mode === 'dark' ? 0.32 : 0.5),
 			'card-bg': 'rgba(255, 255, 255, 0.07)',
 			'control-bg': 'rgba(255, 255, 255, 0.1)',
