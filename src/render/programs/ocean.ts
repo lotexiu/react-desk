@@ -1,5 +1,5 @@
 import { Random, ValueNoise } from '@lotexiu/typescript'
-import type { TCanvasProgram } from '../types'
+import type { TCanvasProgram } from '@lotexiu/dom'
 
 const WAVE_LAYERS = [
 	{ base: 0.55, amplitude: 0.07, frequency: 1.6, speed: 0.12, color: '16, 88, 140', alpha: 0.5 },

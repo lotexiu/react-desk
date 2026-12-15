@@ -1,5 +1,5 @@
 import { Random } from '@lotexiu/typescript'
-import type { TCanvasProgram } from '../types'
+import type { TCanvasProgram } from '@lotexiu/dom'
 
 const GLYPHS = 'ｦｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ0123456789ABCDEF<>/\\{}[]=+*'
 const CELL = 16

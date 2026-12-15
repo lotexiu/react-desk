@@ -1,4 +1,4 @@
-import type { TCanvasProgram } from '../types'
+import type { TCanvasProgram } from '@lotexiu/dom'
 
 const ORBS = [
 	{ color: '255, 79, 139', size: 0.46, x: 0.12, y: 0.1, shiftX: 80, shiftY: 80, period: 28, alpha: 0.8 },

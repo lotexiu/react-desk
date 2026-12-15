@@ -1,5 +1,5 @@
 import { Random } from '@lotexiu/typescript'
-import type { TCanvasProgram } from '../types'
+import type { TCanvasProgram } from '@lotexiu/dom'
 
 const STAR_COUNT = 260
 const SHOOTING_PERIOD = 7

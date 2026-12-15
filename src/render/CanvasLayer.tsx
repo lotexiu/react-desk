@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
 import type { CSSProperties } from 'react'
+import { CanvasUtils } from '@lotexiu/dom'
+import type { TCanvasMount } from '@lotexiu/dom'
 import { useReactive } from '@lotexiu/react'
 import { deskTheme } from '../themes/engine'
 import { reportRender } from '../core/threads'
-import { createCanvasRenderer } from './renderer'
-import type { TCanvasRenderer } from './renderer'
+import { PROGRAMS } from './programs/registry'
 
 export type TCanvasLayerProps = {
 	readonly program: string
@@ -18,7 +19,7 @@ export function CanvasLayer({ program, layer, className, style, interactive = fa
 	const adjustments = useReactive(deskTheme.activeAdjustments)
 	const animated = adjustments.animated !== false
 	const containerReference = useRef<HTMLDivElement>(null)
-	const rendererReference = useRef<TCanvasRenderer | undefined>(undefined)
+	const rendererReference = useRef<TCanvasMount | undefined>(undefined)
 	const animatedReference = useRef(animated)
 
 	useEffect(() => {
@@ -29,13 +30,15 @@ export function CanvasLayer({ program, layer, className, style, interactive = fa
 	useEffect(() => {
 		const container = containerReference.current
 		if (container === null) return
-		const renderer = createCanvasRenderer({
+		const renderer = CanvasUtils.mount({
 			container,
 			program,
+			createWorker: () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),
+			fallback: PROGRAMS.get(program),
 			interactive,
 			animated: animatedReference.current,
-			onCost: (report) => reportRender.cost(layer, report),
-			onMode: (mode) => {
+			onReport: (report) => reportRender.cost(layer, report),
+			onThread: (mode) => {
 				container.dataset.render = mode
 				reportRender.start(layer, program, mode)
 			},

@@ -1,5 +1,5 @@
 import { PathBuilder, Random, ValueNoise } from '@lotexiu/typescript'
-import type { TCanvasProgram } from '../types'
+import type { TCanvasProgram } from '@lotexiu/dom'
 
 const PETAL_COUNT = 46
 const TURN = Math.PI * 2

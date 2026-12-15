@@ -1,4 +1,4 @@
-import type { TCanvasFrame, TCanvasProgram, TCanvasRuntime } from '../render/types'
+import type { TCanvasFrame, TCanvasProgram, TCanvasRuntime } from '@lotexiu/dom'
 
 export type TEffectContext = TCanvasFrame
 

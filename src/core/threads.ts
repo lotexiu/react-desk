@@ -1,14 +1,14 @@
 import { Series, signal } from '@lotexiu/typescript'
 import { FRAME_SAMPLES_KEPT } from './declarations'
 import { backgroundCost, effectCost } from './metrics'
-import type { TCostReport, TRenderMode } from '../render/types'
+import type { TCanvasReport, TCanvasThread } from '@lotexiu/dom'
 
 export type TThreadInfo = {
 	readonly id: string
 	readonly label: string
 	readonly role: string
 	readonly program: string
-	readonly kind: TRenderMode
+	readonly kind: TCanvasThread
 	readonly framesPerSecond: number
 	readonly averageMilliseconds: number
 	readonly messagesSent: number
@@ -33,12 +33,12 @@ export function threadCostOf(id: string): Series {
 }
 
 export const reportRender = {
-	start: (id: string, program: string, kind: TRenderMode): void => {
+	start: (id: string, program: string, kind: TCanvasThread): void => {
 		const description = LAYER_LABELS[id] ?? { label: id, role: '' }
 		threadCostOf(id).clear()
 		threads.update((current) => ({ ...current, [id]: { id, program, kind, framesPerSecond: 0, averageMilliseconds: 0, messagesSent: 0, ...description } }))
 	},
-	cost: (id: string, report: TCostReport & { readonly messagesSent: number }): void => {
+	cost: (id: string, report: TCanvasReport): void => {
 		const series = id === 'effect' ? effectCost : id === 'background' ? backgroundCost : undefined
 		series?.push(report.milliseconds)
 		threadCostOf(id).push(report.milliseconds)

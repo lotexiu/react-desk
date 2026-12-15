@@ -1,5 +1,5 @@
 import { ValueNoise } from '@lotexiu/typescript'
-import type { TCanvasProgram } from '../types'
+import type { TCanvasProgram } from '@lotexiu/dom'
 
 const BLOB_COLORS = ['124, 92, 255', '0, 198, 255', '255, 92, 168', '64, 255, 180']
 const BLOB_SPEED = 0.05

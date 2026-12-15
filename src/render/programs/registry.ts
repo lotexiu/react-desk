@@ -1,5 +1,5 @@
 import { EFFECTS } from '../../effects/definitions'
-import type { TCanvasProgram } from '../types'
+import type { TCanvasProgram } from '@lotexiu/dom'
 import { aurora } from './aurora'
 import { glass } from './glass'
 import { ocean } from './ocean'
