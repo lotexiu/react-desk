@@ -7,6 +7,7 @@ export const STORAGE_KEYS = {
 	ADJUSTMENTS: 'atlas.adjustments',
 	EFFECT: 'atlas.effect',
 	METRICS_REFRESH: 'atlas.metrics-refresh',
+	WALLPAPER: 'atlas.wallpaper',
 } as const
 
 export const FRAME_SAMPLES_KEPT = 180
@@ -22,3 +23,15 @@ export const METRICS_REFRESH_CHOICES = [
 ] as const
 
 export const DEFAULT_METRICS_REFRESH = '100'
+
+export const WALLPAPER_DEFAULTS = {
+	DIM: 0.25,
+	BLUR: 0,
+	FIT: 'cover',
+	COLOR_COUNT: 7,
+	ANALYSIS_SIDE: 64,
+	ANALYSIS_TIMEOUT_MILLISECONDS: 8000,
+	VIDEO_FRAME_POSITIONS: [0.1, 0.5, 0.9],
+} as const
+
+export const WALLPAPER_DATABASE = { NAME: 'atlas-desk', STORE: 'blobs', CURRENT_KEY: 'wallpaper' } as const

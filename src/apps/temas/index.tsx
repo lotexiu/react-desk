@@ -4,6 +4,8 @@ import type { ThemeStyle } from '@lotexiu/typescript'
 import { useReactive, useSubscribe } from '@lotexiu/react'
 import { deskTheme, selectStyle, styleInfos } from '../../themes/engine'
 import { AccentPicker } from './AccentPicker'
+import { openApp } from '../../core/desk'
+import { APP_BY_ID } from '../registry'
 import { EffectPicker } from './EffectPicker'
 import { DESK_STYLES } from '../../themes/styles/definitions'
 import { SwitchView, FormControlView, SliderView } from '../../ui/controls'
@@ -60,6 +62,10 @@ function Themes() {
 				<div className="row">
 					<span className="small" style={{ width: 140 }}>Cor de destaque</span>
 					<AccentPicker />
+				</div>
+				<div className="row">
+					<span className="small" style={{ width: 140 }}>A partir de uma imagem</span>
+					<button className="btn" data-size="small" onClick={() => openApp(APP_BY_ID.get('papel-de-parede')!)}>Abrir o papel de parede</button>
 				</div>
 			</div>
 			<div className="card">

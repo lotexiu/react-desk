@@ -16,6 +16,7 @@ import { historicoApp } from './historico/definition'
 import { buscaApp } from './busca/definition'
 import { dinheiroApp } from './dinheiro/definition'
 import { vidaApp } from './vida/definition'
+import { papelDeParedeApp } from './papel-de-parede/definition'
 import { ajudaApp } from './help/definition'
 
 registerApps([
@@ -37,4 +38,5 @@ registerApps([
 	buscaApp,
 	dinheiroApp,
 	vidaApp,
+	papelDeParedeApp,
 ])

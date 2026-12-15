@@ -5,6 +5,8 @@ import { deskTheme } from '../themes/engine'
 import type { TStyleInfo } from '../themes/types'
 import { APPS, DESKTOP_SHORTCUTS } from '../apps/registry'
 import { PhysicsLayer } from '../effects/PhysicsLayer'
+import { WallpaperLayer } from '../ui/wallpaper-layer'
+import { wallpaper, wallpaperEnabled } from '../core/wallpaper'
 import { Taskbar } from './Taskbar'
 import { WindowView } from './WindowView'
 
@@ -43,11 +45,14 @@ export function Desktop() {
 	const windows = useReactive(desk.windows)
 	const info = useReactive(deskTheme.components) as TStyleInfo
 	const Background = info.Background
+	const wallpaperOn = useReactive(wallpaperEnabled)
+	const currentWallpaper = useReactive(wallpaper)
+	const showWallpaper = wallpaperOn && currentWallpaper !== undefined
 	const stableOrder = [...windows].sort((left, right) => left.id.localeCompare(right.id))
 
 	return (
 		<div className="desk">
-			<div className="desk-background">{Background === undefined ? null : <Background />}</div>
+			<div className="desk-background">{showWallpaper ? <WallpaperLayer /> : Background === undefined ? null : <Background />}</div>
 			<nav className="desk-icons" aria-label="Atalhos">
 				{DESKTOP_SHORTCUTS.map((id) => {
 					const app = APPS.find((candidate) => candidate.id === id)

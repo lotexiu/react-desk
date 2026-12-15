@@ -24,6 +24,8 @@ export const LIBRARY_INFO: Readonly<Record<string, TLibraryInfo>> = {
 	Mask: { package: TYPESCRIPT, summary: 'Máscaras de texto, número e data, com valor tipado.' },
 	WindowFrame: { package: TYPESCRIPT, summary: 'Posição, tamanho e estado de uma janela: mover, redimensionar, maximizar.' },
 	WindowManager: { package: TYPESCRIPT, summary: 'Pilha de janelas: abrir, focar, minimizar, ordem de camadas.' },
+	ColorExtractionUtils: { package: TYPESCRIPT, summary: 'Acha as cores principais de uma imagem pelos pixels e sugere qual serve de destaque.' },
+	ImageUtils: { package: DOM, summary: 'Lê os pixels de uma imagem, quadro de vídeo ou canvas, em tamanho reduzido.' },
 	GestureUtils: { package: DOM, summary: 'Liga ponteiro e teclado do navegador aos controles de janela e zoom.' },
 	'GestureUtils.panZoom': { package: DOM, summary: 'Roda do mouse e arraste ligados ao PanZoom.' },
 	PanZoom: { package: TYPESCRIPT, summary: 'Posição e escala de um conteúdo grande.' },
