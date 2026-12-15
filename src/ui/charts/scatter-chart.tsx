@@ -17,7 +17,7 @@ export function ScatterChart({ points, animated, height = 300 }: { points: reado
 	const x = new LinearScale([xLow, xHigh], [MARGIN.left, width - MARGIN.right])
 	const y = new LinearScale([yLow, yHigh], [height - MARGIN.bottom, MARGIN.top])
 	return (
-		<div ref={reference} style={{ position: 'relative', width: '100%' }}>
+		<div ref={reference} style={{ position: 'relative', width: '100%', minWidth: 0 }}>
 			<svg width={width} height={height} role="img" aria-label="Gráfico de dispersão" style={{ display: 'block' }}>
 				{y.ticks(TICK_COUNT).map((tick) => <g key={`y${tick}`}><line x1={MARGIN.left} x2={width - MARGIN.right} y1={y.map(tick)} y2={y.map(tick)} stroke="var(--outline)" strokeDasharray="3 4" opacity="0.6" /><text x={MARGIN.left - 6} y={y.map(tick) + 4} textAnchor="end" fontSize="10" fill="var(--muted)">{tick}</text></g>)}
 				{x.ticks(TICK_COUNT).map((tick) => <text key={`x${tick}`} x={x.map(tick)} y={height - 8} textAnchor="middle" fontSize="10" fill="var(--muted)">{tick}</text>)}

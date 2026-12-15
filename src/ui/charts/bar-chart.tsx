@@ -18,7 +18,7 @@ export function BarChart({ slices, horizontal, animated, height = 300 }: { slice
 	const valueScale = new LinearScale([0, high], horizontal ? [MARGIN.left + 36, width - MARGIN.right] : [height - MARGIN.bottom, MARGIN.top])
 	const categoryLength = (horizontal ? height - MARGIN.top - MARGIN.bottom : width - MARGIN.left - MARGIN.right) / slices.length
 	return (
-		<div ref={reference} style={{ position: 'relative', width: '100%' }}>
+		<div ref={reference} style={{ position: 'relative', width: '100%', minWidth: 0 }}>
 			<svg width={width} height={height} role="img" aria-label="Gráfico de barras" style={{ display: 'block' }}>
 				{valueScale.ticks(TICK_COUNT).map((tick) => horizontal
 					? <g key={tick}><line x1={valueScale.map(tick)} x2={valueScale.map(tick)} y1={MARGIN.top} y2={height - MARGIN.bottom} stroke="var(--outline)" strokeDasharray="3 4" opacity="0.6" /><text x={valueScale.map(tick)} y={height - 10} textAnchor="middle" fontSize="10" fill="var(--muted)">{tick}</text></g>

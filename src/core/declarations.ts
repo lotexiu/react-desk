@@ -9,3 +9,5 @@ export const STORAGE_KEYS = {
 } as const
 
 export const FRAME_SAMPLES_KEPT = 180
+
+export const LIVE_BLUR_WINDOWS = 3

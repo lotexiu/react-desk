@@ -14,7 +14,24 @@ function Hand({ degrees, length, width, color }: { degrees: number; length: numb
 	return <line x1={CENTER.x} y1={CENTER.y} x2={tip.x} y2={tip.y} stroke={color} strokeWidth={width} strokeLinecap="round" />
 }
 
-export function AnalogClock() {
+function ClockFace() {
+	return (
+		<>
+			<circle cx={CENTER.x} cy={CENTER.y} r={RADIUS + 8} fill="var(--raised)" stroke="var(--outline)" strokeWidth="2" />
+			{MINUTE_MARKS.map((mark) => {
+				const outer = PathBuilder.polar(CENTER, RADIUS, mark * DEGREES_PER_MINUTE)
+				const inner = PathBuilder.polar(CENTER, RADIUS - (mark % 5 === 0 ? 10 : 4), mark * DEGREES_PER_MINUTE)
+				return <line key={mark} x1={outer.x} y1={outer.y} x2={inner.x} y2={inner.y} stroke="var(--muted)" strokeWidth={mark % 5 === 0 ? 2 : 1} />
+			})}
+			{HOUR_MARKS.map((mark) => {
+				const label = PathBuilder.polar(CENTER, RADIUS - 22, mark * DEGREES_PER_HOUR)
+				return <text key={mark} x={label.x} y={label.y + 4} textAnchor="middle" fontSize="12" fill="var(--text)">{mark === 0 ? 12 : mark}</text>
+			})}
+		</>
+	)
+}
+
+function ClockHands() {
 	const [now, setNow] = useState(() => new Date())
 	useEffect(() => {
 		let cancel = () => {}
@@ -29,21 +46,20 @@ export function AnalogClock() {
 	const minutes = now.getMinutes() + seconds / 60
 	const hours = (now.getHours() % 12) + minutes / 60
 	return (
-		<svg width={SIZE} height={SIZE} role="img" aria-label={`Relógio: ${now.toLocaleTimeString('pt-BR')}`}>
-			<circle cx={CENTER.x} cy={CENTER.y} r={RADIUS + 8} fill="var(--raised)" stroke="var(--outline)" strokeWidth="2" />
-			{MINUTE_MARKS.map((mark) => {
-				const outer = PathBuilder.polar(CENTER, RADIUS, mark * DEGREES_PER_MINUTE)
-				const inner = PathBuilder.polar(CENTER, RADIUS - (mark % 5 === 0 ? 10 : 4), mark * DEGREES_PER_MINUTE)
-				return <line key={mark} x1={outer.x} y1={outer.y} x2={inner.x} y2={inner.y} stroke="var(--muted)" strokeWidth={mark % 5 === 0 ? 2 : 1} />
-			})}
-			{HOUR_MARKS.map((mark) => {
-				const label = PathBuilder.polar(CENTER, RADIUS - 22, mark * DEGREES_PER_HOUR)
-				return <text key={mark} x={label.x} y={label.y + 4} textAnchor="middle" fontSize="12" fill="var(--text)">{mark === 0 ? 12 : mark}</text>
-			})}
+		<>
 			<Hand degrees={hours * DEGREES_PER_HOUR} length={52} width={5} color="var(--text)" />
 			<Hand degrees={minutes * DEGREES_PER_MINUTE} length={76} width={3.5} color="var(--text)" />
 			<Hand degrees={seconds * DEGREES_PER_MINUTE} length={88} width={1.5} color="var(--accent)" />
 			<circle cx={CENTER.x} cy={CENTER.y} r="5" fill="var(--accent)" />
+		</>
+	)
+}
+
+export function AnalogClock() {
+	return (
+		<svg width={SIZE} height={SIZE} role="img" aria-label="Relógio analógico">
+			<ClockFace />
+			<ClockHands />
 		</svg>
 	)
 }

@@ -3,6 +3,7 @@ import { CircleHelp, Info, Minus, Square, SquareStack, X } from 'lucide-react'
 import { useReactive, useTracked, useWindowFrame } from '@lotexiu/react'
 import type { TManagedWindow, TResizeDirection } from '@lotexiu/typescript'
 import { desk } from '../core/desk'
+import { liveBlurLimit } from '../core/quality'
 import type { TAppWindowData } from '../core/types'
 import { openHelpTopic } from '../apps/help/state'
 import { recordRender } from '../core/profiles'
@@ -21,10 +22,13 @@ export function WindowView({ managed }: { managed: TManagedWindow<TAppWindowData
 	const state = useReactive(frame.state)
 	const active = useTracked(() => desk.active()?.id === id, [id])
 	const layer = useTracked(() => desk.layerOf(id), [id])
+	const windowsAbove = useTracked(() => desk.windows().filter((other) => other.id !== id && other.frame.state() !== 'minimized' && desk.layerOf(other.id) > desk.layerOf(id)).length, [id])
+	const liveLimit = useReactive(liveBlurLimit)
+	const live = windowsAbove < liveLimit
 	const { app } = data
 	const styleName = useReactive(deskTheme.style).name
 	const adjustments = useReactive(deskTheme.activeAdjustments)
-	const refracting = glassRefracts && styleName === 'glass' && adjustments.refraction !== false && state === 'normal'
+	const refracting = glassRefracts && styleName === 'glass' && adjustments.refraction !== false && state === 'normal' && live
 	const [showInfo, setShowInfo] = useState(false)
 	const Content = app.component
 	const Icon = app.icon
@@ -37,6 +41,7 @@ export function WindowView({ managed }: { managed: TManagedWindow<TAppWindowData
 			{...parts.root}
 			className="window"
 			data-active={active ? '' : undefined}
+			data-lod={live ? 'live' : 'flat'}
 			style={{ translate: `${rectangle.x}px ${rectangle.y}px`, width: rectangle.width, height: rectangle.height, zIndex: layer + 1 }}
 			onPointerDownCapture={() => {
 				if (!active) desk.focus(id)

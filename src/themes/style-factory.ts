@@ -67,6 +67,8 @@ function createDeskStyle(spec: TStyleSpec) {
 		tokens: ({ mode, roles, adjustments }) => {
 			const color = (role: string, alpha = 1) => ColorUtils.withAlpha((roles as Record<string, TColor>)[role], alpha).toString()
 			const context = { mode, animated: adjustments.animated, roundness: adjustments.roundness, color, roles: roles as Record<string, TColor> }
+			const decorated = spec.decorate(context)
+			const blur = String(decorated.blur ?? '0px')
 			return {
 				bg: color('background'),
 				surface: color('surface'),
@@ -84,7 +86,8 @@ function createDeskStyle(spec: TStyleSpec) {
 				radius: `${Math.round(ROUNDNESS_PIXELS * adjustments.roundness)}px`,
 				gap: `${adjustments.density === 'compact' ? COMPACT_GAP : COMFORTABLE_GAP}px`,
 				'motion-duration': adjustments.animated ? '180ms' : '0ms',
-				...spec.decorate(context),
+				...decorated,
+				'backdrop-blur': blur === '0px' ? 'none' : `blur(${blur})`,
 			}
 		},
 	})

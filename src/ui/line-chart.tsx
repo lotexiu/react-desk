@@ -27,7 +27,7 @@ export function LineChart({ values, height = 120, color = 'var(--accent)', minim
 	const line = smooth ? PathBuilder.curve(points) : PathBuilder.polygon(points, false)
 	const area = points.length > 1 ? `${line} L${points.at(-1)!.x} ${height - MARGIN.bottom} L${points[0].x} ${height - MARGIN.bottom} Z` : ''
 	return (
-		<div ref={reference} style={{ width: '100%' }}>
+		<div ref={reference} style={{ width: '100%', minWidth: 0, overflow: 'hidden' }}>
 			<svg width={width} height={height} role="img" style={{ display: 'block' }}>
 				{y.ticks(TICK_COUNT).map((tick) => (
 					<g key={tick}>

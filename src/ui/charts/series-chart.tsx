@@ -56,7 +56,7 @@ export function SeriesChart({ series, mode, smooth, animated, height = 300 }: TS
 	return (
 		<div className="grid" style={{ gap: 8 }}>
 			<ChartLegend names={series.map((entry) => entry.name)} hidden={hidden} onToggle={toggle} />
-			<div ref={reference} style={{ position: 'relative', width: '100%' }}>
+			<div ref={reference} style={{ position: 'relative', width: '100%', minWidth: 0 }}>
 				<svg width={width} height={height} role="img" aria-label="Gráfico de séries mensais" style={{ display: 'block', touchAction: 'none' }} onPointerMove={track} onPointerLeave={() => setHoverIndex(undefined)}>
 					{y.ticks(TICK_COUNT).map((tick) => (
 						<g key={tick}>

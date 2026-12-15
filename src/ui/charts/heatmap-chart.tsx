@@ -17,7 +17,7 @@ export function HeatmapChart({ grid, animated }: { grid: readonly (readonly numb
 	const cellHeight = (HEIGHT - MARGIN.top - MARGIN.bottom) / grid.length
 	return (
 		<div className="grid" style={{ gap: 6 }}>
-			<div ref={reference} style={{ width: '100%' }}>
+			<div ref={reference} style={{ width: '100%', minWidth: 0, overflow: 'hidden' }}>
 				<svg width={width} height={HEIGHT} role="img" aria-label="Mapa de calor de atividade">
 					{grid.map((row, day) => (
 						<g key={day}>
