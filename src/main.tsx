@@ -1,13 +1,14 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import App from './App.tsx'
-import { bindThemeToDocument } from './theme/service'
+import './apps/catalog'
+import App from './App'
+import { initThemeEngine } from './themes/engine'
 
-bindThemeToDocument()
+initThemeEngine()
 
 createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
+	<StrictMode>
+		<App />
+	</StrictMode>
 )

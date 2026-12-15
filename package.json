@@ -10,12 +10,13 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
     "@lotexiu/br": "workspace:*",
+    "@lotexiu/dom": "workspace:*",
     "@lotexiu/react": "workspace:*",
     "@lotexiu/typescript": "workspace:*",
-    "@lotexiu/dom": "workspace:*"
+    "lucide-react": "^1.92.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
   },
   "devDependencies": {
     "@babel/core": "^7.29.7",

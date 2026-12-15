@@ -1,0 +1,6 @@
+[data-style='space'] .window-title { letter-spacing: 0.14em; text-transform: uppercase; font-size: 12px; }
+[data-style='space'] .window[data-active] { animation: space-pulse 5s ease-in-out infinite; }
+@keyframes space-pulse { 50% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 80%, transparent), 0 0 56px color-mix(in srgb, var(--accent) 38%, transparent), 0 24px 70px rgba(0, 0, 0, 0.7); } }
+html[data-animated='false'] [data-style='space'] .window[data-active] { animation: none; }
+[data-style='space'] .btn[data-kind='primary'] { box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent); }
+[data-style='space'] .card { border-color: color-mix(in srgb, var(--accent) 22%, var(--outline)); }

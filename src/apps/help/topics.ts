@@ -1,0 +1,173 @@
+export type THelpSection = { readonly heading?: string; readonly paragraphs: readonly string[]; readonly code?: string }
+
+export type THelpTopic = {
+	readonly id: string
+	readonly title: string
+	readonly group: string
+	readonly summary: string
+	readonly sections: readonly THelpSection[]
+	readonly demo?: string
+	readonly related: readonly string[]
+}
+
+export const HELP_TOPICS: readonly THelpTopic[] = [
+	{
+		id: 'inicio',
+		title: 'Bem-vindo ao Atlas',
+		group: 'Começando',
+		summary: 'O que é este desktop e como explorar.',
+		related: ['atalhos', 'sinais', 'temas'],
+		demo: 'vitrine',
+		sections: [
+			{ paragraphs: ['O Atlas é um desktop feito inteiramente com as bibliotecas @lotexiu: cada janela, controle, gráfico e animação que você vê usa um pedaço delas. Serve como vitrine e como teste de estresse: se algo faltava, virou módulo novo.'] },
+			{ heading: 'Como explorar', paragraphs: ['Abra a Vitrine para ver todos os exemplos em cartões. Cada janela tem um botão “?” na barra de título que abre a ajuda do assunto dela. Troque o visual a qualquer momento em Temas: a estrutura é a mesma, só o estilo muda.'] },
+			{ heading: 'O que cada camada faz', paragraphs: ['@lotexiu/typescript: lógica sem DOM (signals, controles headless, janelas, tema, escalas). @lotexiu/dom: ponteiro, foco, rolagem e variáveis CSS. @lotexiu/react: hooks finos que ligam tudo ao React. Aqui só existe a aparência.'] },
+		],
+	},
+	{
+		id: 'sinais',
+		title: 'Signals e reatividade',
+		group: 'Núcleo',
+		summary: 'signal, computed e como o React acompanha.',
+		related: ['headless', 'monitor'],
+		sections: [
+			{ paragraphs: ['Um signal guarda um valor e avisa quem o leu quando muda. Um computed deriva valores de outros signals e só recalcula quando preciso. Nada disso conhece React.'] },
+			{ heading: 'Exemplo', paragraphs: ['Em componentes, leia com useReactive(signal): ele inscreve o componente e devolve o valor atual.'], code: `const count = signal(1)\nconst double = computed(() => count() * 2)\ndouble()        // 2\ncount.set(5)\ndouble()        // 10\n\n// no React\nconst value = useReactive(double)` },
+			{ heading: 'Cuidado com o React Compiler', paragraphs: ['O compilador guarda em cache o que não depende de props ou estado. Ler um signal direto no corpo do componente congela o valor; por isso os hooks da lib usam a diretiva “use no memo”, e no app sempre se lê com useReactive ou useTracked.'] },
+		],
+	},
+	{
+		id: 'janelas',
+		title: 'Janelas: WindowFrame e WindowManager',
+		group: 'Janelas',
+		summary: 'Mover, redimensionar, maximizar, minimizar, empilhar.',
+		related: ['headless', 'virtualizacao'],
+		demo: 'janelas',
+		sections: [
+			{ paragraphs: ['WindowFrame guarda a geometria de uma janela: onde está, o tamanho mínimo, o estado (normal, maximizada, minimizada) e o gesto em andamento. Ele recebe posições do ponteiro e decide o resultado, sempre dentro dos limites.'] },
+			{ heading: 'Do ponteiro à tela', paragraphs: ['GestureUtils.windowFrame (@lotexiu/dom) liga a barra de título e as oito alças aos métodos do frame, capturando o ponteiro e limitando a uma atualização por quadro. No React, useWindowFrame faz isso e devolve as props de cada parte.'], code: `const frame = new WindowFrame({ value: { x: 80, y: 60, width: 420, height: 300 }, bounds })\nconst parts = useWindowFrame(frame, rootRef)\n<header {...parts.titlebar}>…</header>` },
+			{ heading: 'Várias janelas', paragraphs: ['WindowManager mantém a lista em ordem de empilhamento, o foco, onde abre a próxima (em cascata) e o comportamento da barra de tarefas: clicar na janela ativa a minimiza, clicar em outra a traz para frente.'] },
+		],
+	},
+	{
+		id: 'temas',
+		title: 'Temas e estilos visuais',
+		group: 'Aparência',
+		summary: 'Paletas, papéis de cor, contraste e variáveis CSS.',
+		related: ['sinais'],
+		demo: 'temas',
+		sections: [
+			{ paragraphs: ['Um ThemeStyle declara paletas, papéis (fundo, texto, destaque…), o contraste mínimo de cada par e ajustes que o usuário pode mexer. O Theme aplica modo claro ou escuro e entrega os tokens prontos.'] },
+			{ heading: 'De tokens a pixels', paragraphs: ['CssVariableUtils.bind espelha os tokens em variáveis CSS na raiz do documento. Todo o CSS usa var(--accent), var(--radius)… e cada estilo só acrescenta o que é característico dele: o vidro, a grade neon, as bordas grossas.'], code: `const style = new ThemeStyle({ name, palettes, roles, adjustments, tokens })\nconst theme = new Theme({ style, mode: 'dark' })\nCssVariableUtils.bind(document.documentElement, () => theme.tokens())` },
+			{ heading: 'Criar um estilo novo', paragraphs: ['Copie uma entrada de themes/styles/definitions.ts, troque as cores e os tons, e escreva um CSS curto em themes/styles. O restante do desktop passa a usá-lo.'] },
+		],
+	},
+	{
+		id: 'headless',
+		title: 'Controles headless',
+		group: 'Controles',
+		summary: 'Lógica e acessibilidade sem visual.',
+		related: ['sinais', 'formularios'],
+		sections: [
+			{ paragraphs: ['Um controle headless (Switch, Slider, Select, Tabs, Menu, Dialog…) entrega estado, regras de teclado e os atributos ARIA de cada parte, sem decidir como parece. Você só espalha as partes no elemento que quiser.'] },
+			{ paragraphs: ['As intenções do usuário (toggle, choose, keydown) respeitam disabled e readOnly; set() é uma escrita programática e sempre passa.'], code: `const volume = new Slider({ min: 0, max: 100, value: 30 })\n<div {...usePart(() => volume.parts.thumb())} onKeyDown={volume.keydown} />` },
+		],
+	},
+	{
+		id: 'virtualizacao',
+		title: 'Virtualização de listas',
+		group: 'Dados',
+		summary: 'Renderizar só o que aparece.',
+		related: ['graficos'],
+		demo: 'lista-virtual',
+		sections: [
+			{ paragraphs: ['Um milhão de linhas não cabem no DOM, mas só umas vinte aparecem. O Virtualizer recebe a quantidade, o tamanho de cada item e a posição de rolagem, e diz quais índices renderizar e onde posicioná-los.'] },
+			{ paragraphs: ['ScrollUtils.virtualize mantém o Virtualizer em dia com o contêiner de rolagem (posição e tamanho visível). Itens de alturas diferentes funcionam passando uma função de tamanho.'], code: `const rows = new Virtualizer({ count: 1_000_000, itemSize: 32 })\nconst { items, totalSize } = useVirtualizer(rows, containerRef)` },
+		],
+	},
+	{
+		id: 'graficos',
+		title: 'Escalas, séries e gráficos',
+		group: 'Dados',
+		summary: 'LinearScale, ScaleUtils, Series e PathBuilder.',
+		related: ['monitor'],
+		sections: [
+			{ paragraphs: ['Gráficos são só dados mapeados para coordenadas. LinearScale converte valores em pixels (e de volta); ScaleUtils.ticks escolhe marcas redondas para os eixos; Series guarda as últimas amostras e calcula mínimo, média e percentis; PathBuilder.curve desenha a linha suave.'] },
+			{ paragraphs: ['O SVG resultante é comum: não há biblioteca de gráficos por trás.'], code: `const y = LinearScale.nice([0, 137], [120, 0])\ny.ticks(4)                        // [0, 50, 100, 150]\nPathBuilder.curve(points)         // "M0 80 C…"` },
+		],
+	},
+	{
+		id: 'monitor',
+		title: 'Medindo desempenho',
+		group: 'Sistema',
+		summary: 'Quadros, memória e benchmarks.',
+		related: ['sinais', 'graficos'],
+		demo: 'monitor',
+		sections: [
+			{ paragraphs: ['O monitor mede o tempo entre quadros com FrameUtils.schedule e guarda as amostras em Series. Quadros acima de 33 ms contam como longos. A memória aparece só em navegadores que expõem performance.memory.'] },
+			{ paragraphs: ['Os benchmarks rodam cada operação da lib por cerca de 100 ms e mostram quantas vezes ela cabe em um segundo, neste navegador, agora.'] },
+		],
+	},
+	{
+		id: 'formularios',
+		title: 'Formulários e máscaras',
+		group: 'Controles',
+		summary: 'Do conjunto de definições aos controles prontos.',
+		related: ['headless', 'sinais'],
+		demo: 'formulario',
+		sections: [
+			{ paragraphs: ['O Form recebe um objeto de definições (texto, faixa, escolha, alternância) e cria o controle headless certo para cada uma. Valores, erros, “alterado” e “inválido” ficam em signals.'] },
+			{ heading: 'Máscaras', paragraphs: ['Um TextField aceita um padrão como (00) 00000-0000 e devolve o texto formatado junto com a posição do cursor, para o campo não pular enquanto você digita. Regras regionais (CPF, CNPJ, CEP) vêm de @lotexiu/br, fora do núcleo.'], code: `const telefone = new TextField({ mask: '(00) 00000-0000', required: true })\nconst { caret } = telefone.input('11987654321')\ntelefone.value()   // texto já formatado` },
+		],
+	},
+	{
+		id: 'visualizador',
+		title: 'Zoom e arraste (PanZoom)',
+		group: 'Dados',
+		summary: 'Posição e escala de um conteúdo grande.',
+		related: ['janelas', 'graficos'],
+		demo: 'visualizador',
+		sections: [
+			{ paragraphs: ['PanZoom guarda onde o conteúdo está e quanto foi ampliado. A roda do mouse amplia mantendo fixo o ponto sob o cursor; arrastar move; as teclas + − 0 1 e as setas fazem o mesmo.'] },
+			{ heading: 'Divisão de responsabilidades', paragraphs: ['A conta mora em @lotexiu/typescript, a escuta de roda e ponteiro em GestureUtils.panZoom (@lotexiu/dom) e o hook usePanZoom entrega as props ao React. O minimapa só lê a mesma posição e escala.'], code: `const view = new PanZoom({ minimumScale: 0.2, maximumScale: 8 })\nconst props = usePanZoom(view, viewportRef)\nview.fit(tamanhoDoConteudo, tamanhoDaJanela)` },
+		],
+	},
+	{
+		id: 'modulos',
+		title: 'Mais módulos da lib',
+		group: 'Núcleo',
+		summary: 'Calendário, relógio, semáforo, histórico, busca, decimal e matriz.',
+		related: ['sinais', 'formularios'],
+		demo: 'calendario',
+		sections: [
+			{ paragraphs: ['Além dos controles e da interface, o núcleo traz peças pequenas e independentes. Cada janela deste grupo mostra uma delas funcionando e, no botão “i” da barra de título, lista exatamente o que usa.'] },
+			{ heading: 'O que cada janela mostra', paragraphs: ['Calendário: CalendarUtils e PlainDate. Relógio: StopWatch e PathBuilder. Concorrência: Semaphore, Mutex e PriorityQueue. Histórico: ValueHistory. Busca: AhoCorasick. Dinheiro: Decimal. Jogo da vida: Matrix. Máscaras: Mask e TextField.'] },
+			{ heading: 'Por que separadas', paragraphs: ['Nenhuma depende de DOM nem de framework: o mesmo Semaphore ou PlainDate funciona em Angular, React, Svelte ou Node. O app só escolhe como desenhar.'], code: `const semaforo = new Semaphore(2)\nawait semaforo.run(() => baixar(arquivo))\n\nPlainDate.today().add({ months: 1 })` },
+		],
+	},
+	{
+		id: 'fisica',
+		title: 'Física e efeitos do mouse',
+		group: 'Aparência',
+		summary: 'Partículas com gravidade, atrito, quique e forças.',
+		related: ['temas', 'monitor'],
+		demo: 'temas',
+		sections: [
+			{ paragraphs: ['O ParticleSystem guarda partículas com posição, velocidade, massa e vida útil. A cada quadro você chama step(segundos) e desenha o que está em particles. Não há nada reativo no caminho: é pensado para laço de desenho.'] },
+			{ heading: 'Forças', paragraphs: ['attract puxa as partículas para um ponto (força negativa empurra), com queda suave até o raio. Gravidade e atrito são constantes do sistema; as bordas fazem a partícula quicar com a restituição escolhida.'], code: `const sistema = new ParticleSystem({ bounds: tela, gravity: { x: 0, y: 900 } })\nsistema.burst(ponteiro, { count: 40, speed: [100, 400], life: 1.5 })\nsistema.attract(ponteiro, -4000, 150, segundos)\nsistema.step(segundos)` },
+			{ heading: 'Nesta vitrine', paragraphs: ['Escolha um efeito no botão de brilhos da barra de tarefas ou em Temas. O Monitor mostra quanto cada quadro custa e pausa o efeito enquanto você arrasta uma janela.'] },
+		],
+	},
+	{
+		id: 'atalhos',
+		title: 'Atalhos e teclado',
+		group: 'Começando',
+		summary: 'Tudo funciona sem mouse.',
+		related: ['janelas', 'headless'],
+		sections: [
+			{ paragraphs: ['Janela focada: setas movem; Ctrl + setas redimensionam; Shift multiplica a distância. Controles seguem os padrões da WAI-ARIA: setas em sliders e radios, Espaço e Enter em botões e switches, Esc fecha o que estiver por cima.'] },
+		],
+	},
+]
+
+export const HELP_BY_ID = new Map(HELP_TOPICS.map((topic) => [topic.id, topic]))

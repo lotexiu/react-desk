@@ -1,0 +1,83 @@
+import { useMemo } from 'react'
+import { Form, Slider, Switch, writable } from '@lotexiu/typescript'
+import type { ThemeStyle } from '@lotexiu/typescript'
+import { useReactive, useSubscribe } from '@lotexiu/react'
+import { deskTheme, selectStyle, styleInfos } from '../../themes/engine'
+import { AccentPicker } from './AccentPicker'
+import { EffectPicker } from './EffectPicker'
+import { DESK_STYLES } from '../../themes/styles/definitions'
+import { SwitchView, FormControlView, SliderView } from '../../ui/controls'
+import { StylePreview } from './StylePreview'
+
+function AdjustmentsForm({ style }: { style: ThemeStyle }) {
+	const form = useMemo(() => new Form({
+		definitions: style.adjustments,
+		values: writable(() => deskTheme.activeAdjustments() as never, (next) => deskTheme.setAdjustments(next as never)),
+	}), [style])
+	const entries = Object.entries(form.controls as Record<string, unknown>)
+	return (
+		<div className="card">
+			<h3>Ajustes do estilo — gerados por um Form</h3>
+			{entries.map(([id, control]) => (
+				<div key={id} className="row">
+					<span className="small" style={{ width: 140 }}>{(style.adjustments as Record<string, { label?: string }>)[id].label ?? id}</span>
+					<div className="grow"><FormControlView control={control} label={id} /></div>
+				</div>
+			))}
+		</div>
+	)
+}
+
+function Themes() {
+	const style = useReactive(deskTheme.style)
+	const checks = useReactive(deskTheme.checks)
+	const darkMode = useMemo(() => new Switch({ value: deskTheme.mode() === 'dark' }), [])
+	const contrast = useMemo(() => new Slider({ min: -1, max: 1, step: 0.25, value: deskTheme.contrast(), format: (value) => value.toFixed(2) }), [])
+	useSubscribe(darkMode.value, (isDark) => deskTheme.mode.set(isDark ? 'dark' : 'light'))
+	useSubscribe(contrast.value, (level) => deskTheme.contrast.set(level))
+	const failing = checks.filter((check) => !check.passed)
+	return (
+		<div className="page">
+			<div><h1>Temas</h1><p className="muted">Cada estilo é um <span className="mono">ThemeStyle</span>: paletas, papéis de cor com contraste exigido, ajustes e tokens. A lib gera as variáveis CSS; o resto é CSS comum.</p></div>
+			<div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
+				{styleInfos.map((info) => {
+					const selected = info.id === style.name
+					return (
+						<article key={info.id} className="card" style={selected ? { borderColor: 'var(--accent)' } : undefined}>
+							<StylePreview style={styleFor(info.id)} />
+							<div className="row"><h2 className="grow">{info.label}</h2>{selected && <span className="badge" data-tone="success">em uso</span>}</div>
+							<p className="muted small">{info.description}</p>
+							<p className="small"><span className="muted">Inspiração:</span> {info.inspiration}</p>
+							<button className="btn" data-kind={selected ? undefined : 'primary'} data-size="small" disabled={selected} onClick={() => selectStyle(info.id)}>Usar</button>
+						</article>
+					)
+				})}
+			</div>
+			<div className="card">
+				<h3>Cor e modo</h3>
+				<div className="row"><span className="small" style={{ width: 140 }}>Modo escuro</span><SwitchView control={darkMode} label="Modo escuro" /></div>
+				<div className="row"><span className="small" style={{ width: 140 }}>Contraste</span><div className="grow"><SliderView control={contrast} label="Contraste" /></div></div>
+				<div className="row">
+					<span className="small" style={{ width: 140 }}>Cor de destaque</span>
+					<AccentPicker />
+				</div>
+			</div>
+			<div className="card">
+				<h3>Efeito do mouse (física)</h3>
+				<EffectPicker />
+			</div>
+			<AdjustmentsForm style={style} />
+			<div className="card">
+				<h3>Verificação de contraste (Theme.checks)</h3>
+				<div className="row" style={{ gap: 6 }}>{checks.map((check) => <span key={String(check.role)} className="badge" data-tone={check.passed ? 'success' : 'danger'}>{String(check.role)} {check.passed ? '✓' : '✗'}</span>)}</div>
+				<p className="small muted">{failing.length === 0 ? 'Todos os pares de cores atingem o contraste pedido pelo estilo.' : `${failing.length} par(es) abaixo do contraste pedido.`}</p>
+			</div>
+		</div>
+	)
+}
+
+function styleFor(id: string): ThemeStyle {
+	return (DESK_STYLES.find((entry) => entry.style.name === id) ?? DESK_STYLES[0]).style as ThemeStyle
+}
+
+export { Themes }
