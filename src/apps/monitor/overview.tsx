@@ -1,6 +1,10 @@
+import { useMemo } from 'react'
+import { Select } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
 import { desk } from '../../core/desk'
-import { frameTime, framesPerSecond, heapMegabytes, longFrames, memorySupported, totalFrames } from '../../core/metrics'
+import { METRICS_REFRESH_CHOICES } from '../../core/declarations'
+import { frameTime, framesPerSecond, heapMegabytes, longFrames, memorySupported, metricsRefresh, totalFrames } from '../../core/metrics'
+import { SelectView } from '../../ui/choice-controls'
 import { LineChart } from '../../ui/line-chart'
 
 const FRAME_BUDGET = 16.7
@@ -14,9 +18,14 @@ export function Overview() {
 	const long = useReactive(longFrames)
 	const total = useReactive(totalFrames)
 	const supported = useReactive(memorySupported)
+	const refreshControl = useMemo(() => new Select<unknown, string>({ items: METRICS_REFRESH_CHOICES.map((choice) => ({ value: choice.value, label: choice.label })), value: metricsRefresh }), [])
 	const windowCount = useReactive(desk.windows).length
 	return (
 		<div className="page">
+			<div className="card row" style={{ justifyContent: 'space-between' }}>
+				<span className="small muted">Taxa de atualização dos gráficos</span>
+				<div style={{ width: 240 }}><SelectView control={refreshControl} label="Taxa de atualização dos gráficos" /></div>
+			</div>
 			<div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))' }}>
 				<div className="card stat"><span className="muted small">Quadros/s</span><strong>{rate === undefined ? '—' : Math.round(rate)}</strong></div>
 				<div className="card stat"><span className="muted small">Tempo do quadro (p95)</span><strong>{Number.isNaN(summary.p95) ? '—' : `${summary.p95.toFixed(1)} ms`}</strong></div>
