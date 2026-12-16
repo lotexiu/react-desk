@@ -1,5 +1,4 @@
 import { Theme, ThemeStyle } from '@lotexiu/typescript'
-import type { PaletteFactory } from '@lotexiu/typescript'
 import { CssVariableUtils } from '@lotexiu/dom'
 import { STORAGE_KEYS } from '../core/declarations'
 import { DESK_STYLES } from './styles/definitions'
@@ -26,9 +25,7 @@ export function selectStyle(id: string): void {
 export function chooseAccent(hex: string | undefined): void {
 	const entry = stylesById.get(deskTheme.style().name)
 	if (entry === undefined) return
-	const factory = entry.factory as PaletteFactory
-	const built = factory.build(hex === undefined ? {} : { accent: hex })
-	deskTheme.palettes.set(hex === undefined ? {} : built)
+	deskTheme.palettes.set(hex === undefined ? {} : entry.preset.palettes(hex))
 	if (hex === undefined) removeStored(STORAGE_KEYS.SEED)
 	else writeStored(STORAGE_KEYS.SEED, hex)
 }

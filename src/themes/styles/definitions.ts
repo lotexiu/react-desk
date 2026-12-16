@@ -11,7 +11,7 @@ export const AURORA = createDeskStyle({
 	inspiration: 'Liquid glass, Windows Acrylic',
 	seed: '#7c5cff',
 	neutralChroma: 0.03,
-	tones: { background: [8, 94], surface: [16, 99], raised: [24, 100], outline: [34, 80], accent: [72, 46], onBackground: [96, 12], onSurface: [94, 14], muted: [70, 40] },
+	tones: { background: { dark: 8, light: 94 }, surface: { dark: 16, light: 99 }, raised: { dark: 24, light: 100 }, outline: { dark: 34, light: 80 }, accent: { dark: 72, light: 46 }, onBackground: { dark: 96, light: 12 }, onSurface: { dark: 94, light: 14 }, muted: { dark: 70, light: 40 } },
 	decorate: ({ color }) => ({
 		'window-bg': color('surface', 0.5),
 		'titlebar-bg': color('raised', 0.35),
@@ -34,7 +34,7 @@ export const TERMINAL = createDeskStyle({
 	inspiration: 'CRT, Matrix, BBS',
 	seed: '#27d65a',
 	neutralChroma: 0.04,
-	tones: { background: [4, 92], surface: [8, 97], raised: [13, 100], outline: [28, 70], accent: [78, 34], onBackground: [86, 14], onSurface: [86, 14], muted: [62, 38] },
+	tones: { background: { dark: 4, light: 92 }, surface: { dark: 8, light: 97 }, raised: { dark: 13, light: 100 }, outline: { dark: 28, light: 70 }, accent: { dark: 78, light: 34 }, onBackground: { dark: 86, light: 14 }, onSurface: { dark: 86, light: 14 }, muted: { dark: 62, light: 38 } },
 	decorate: ({ color }) => ({
 		'window-bg': color('surface', 0.92),
 		'titlebar-bg': color('raised'),
@@ -58,7 +58,7 @@ export const PAPER = createDeskStyle({
 	inspiration: 'Notion, Things, cadernos pontilhados',
 	seed: '#d9822b',
 	neutralChroma: 0.012,
-	tones: { background: [14, 95], surface: [18, 100], raised: [22, 98], outline: [30, 86], accent: [72, 50], onBackground: [94, 16], onSurface: [94, 14], muted: [66, 44] },
+	tones: { background: { dark: 14, light: 95 }, surface: { dark: 18, light: 100 }, raised: { dark: 22, light: 98 }, outline: { dark: 30, light: 86 }, accent: { dark: 72, light: 50 }, onBackground: { dark: 94, light: 16 }, onSurface: { dark: 94, light: 14 }, muted: { dark: 66, light: 44 } },
 	decorate: ({ color }) => ({
 		'window-bg': color('surface'),
 		'titlebar-bg': color('surface'),
@@ -81,7 +81,7 @@ export const NEON = createDeskStyle({
 	inspiration: 'Synthwave, Cyberpunk',
 	seed: '#ff2bd6',
 	neutralChroma: 0.05,
-	tones: { background: [6, 92], surface: [11, 98], raised: [16, 100], outline: [30, 76], accent: [70, 48], onBackground: [96, 12], onSurface: [94, 12], muted: [72, 40] },
+	tones: { background: { dark: 6, light: 92 }, surface: { dark: 11, light: 98 }, raised: { dark: 16, light: 100 }, outline: { dark: 30, light: 76 }, accent: { dark: 70, light: 48 }, onBackground: { dark: 96, light: 12 }, onSurface: { dark: 94, light: 12 }, muted: { dark: 72, light: 40 } },
 	decorate: ({ color }) => ({
 		'window-bg': color('surface', 0.82),
 		'titlebar-bg': `linear-gradient(90deg, ${color('accent', 0.35)}, ${color('accent', 0.05)})`,
@@ -105,7 +105,7 @@ export const BRUTAL = createDeskStyle({
 	inspiration: 'Neo-brutalismo, Gumroad',
 	seed: '#ff5a36',
 	neutralChroma: 0.01,
-	tones: { background: [20, 88], surface: [14, 100], raised: [26, 94], outline: [96, 8], accent: [66, 62], onBackground: [98, 8], onSurface: [98, 8], muted: [78, 34] },
+	tones: { background: { dark: 20, light: 88 }, surface: { dark: 14, light: 100 }, raised: { dark: 26, light: 94 }, outline: { dark: 96, light: 8 }, accent: { dark: 66, light: 62 }, onBackground: { dark: 98, light: 8 }, onSurface: { dark: 98, light: 8 }, muted: { dark: 78, light: 34 } },
 	decorate: ({ color }) => ({
 		'window-bg': color('surface'),
 		'titlebar-bg': color('accent'),
@@ -130,7 +130,7 @@ export const RETRO = createDeskStyle({
 	inspiration: 'Windows 95, Mac OS clássico',
 	seed: '#1a6f78',
 	neutralChroma: 0.004,
-	tones: { background: [34, 52], surface: [72, 82], raised: [80, 88], outline: [30, 36], accent: [38, 34], onBackground: [98, 98], onSurface: [10, 10], muted: [30, 34] },
+	tones: { background: { dark: 34, light: 52 }, surface: { dark: 72, light: 82 }, raised: { dark: 80, light: 88 }, outline: { dark: 30, light: 36 }, accent: { dark: 38, light: 34 }, onBackground: { dark: 98, light: 98 }, onSurface: { dark: 10, light: 10 }, muted: { dark: 30, light: 34 } },
 	decorate: ({ color }) => ({
 		'window-bg': color('surface'),
 		'titlebar-bg': `linear-gradient(90deg, ${color('accent')}, ${color('accent', 0.6)})`,

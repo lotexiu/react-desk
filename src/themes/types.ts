@@ -1,14 +1,12 @@
 import type { ComponentType } from 'react'
-import type { TColor, TThemeMode } from '@lotexiu/typescript'
-
-export type TTonePair = readonly [dark: number, light: number]
+import type { TColor, TPresetRole, TPresetTones, TThemeMode } from '@lotexiu/typescript'
 
 export type TStyleContext = {
 	readonly mode: TThemeMode
 	readonly animated: boolean
 	readonly roundness: number
-	readonly color: (role: string, alpha?: number) => string
-	readonly roles: Readonly<Record<string, TColor>>
+	readonly color: (role: TPresetRole, alpha?: number) => string
+	readonly roles: Readonly<Record<TPresetRole, TColor>>
 }
 
 export type TStyleSpec = {
@@ -18,16 +16,7 @@ export type TStyleSpec = {
 	readonly inspiration: string
 	readonly seed: string
 	readonly neutralChroma: number
-	readonly tones: {
-		readonly background: TTonePair
-		readonly surface: TTonePair
-		readonly raised: TTonePair
-		readonly outline: TTonePair
-		readonly accent: TTonePair
-		readonly onBackground: TTonePair
-		readonly onSurface: TTonePair
-		readonly muted: TTonePair
-	}
+	readonly tones: TPresetTones
 	readonly decorate: (context: TStyleContext) => Readonly<Record<string, string>>
 	readonly Background?: ComponentType
 }
