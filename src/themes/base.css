@@ -98,6 +98,11 @@ html[data-animated='false'] .window { animation: none; }
 .taskbar[data-autohide]:not(:hover, :focus-within, :has([aria-expanded='true']))[data-position='top'] { translate: 0 calc(-100% - var(--panel-margin) + 4px); }
 .taskbar[data-autohide]:not(:hover, :focus-within, :has([aria-expanded='true']))[data-position='left'] { translate: calc(-100% - var(--panel-margin) + 4px) 0; }
 .taskbar[data-autohide]:not(:hover, :focus-within, :has([aria-expanded='true']))[data-position='right'] { translate: calc(100% + var(--panel-margin) - 4px) 0; }
+.taskbar[data-autohide]::after { content: ''; position: absolute; }
+.taskbar[data-autohide][data-position='bottom']::after { left: 0; right: 0; top: 100%; height: calc(var(--panel-margin) + 2px); }
+.taskbar[data-autohide][data-position='top']::after { left: 0; right: 0; bottom: 100%; height: calc(var(--panel-margin) + 2px); }
+.taskbar[data-autohide][data-position='left']::after { top: 0; bottom: 0; right: 100%; width: calc(var(--panel-margin) + 2px); }
+.taskbar[data-autohide][data-position='right']::after { top: 0; bottom: 0; left: 100%; width: calc(var(--panel-margin) + 2px); }
 .taskbar-content { flex: 1; display: flex; align-items: center; gap: 8px; padding: 0 10px; min-width: 0; min-height: 0; }
 .taskbar:is([data-position='left'], [data-position='right']) .taskbar-content { flex-direction: column; padding: 10px 0; }
 .taskbar[data-align='center'] .taskbar-content > :first-child { margin-left: auto; }

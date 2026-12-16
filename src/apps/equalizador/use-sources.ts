@@ -11,6 +11,7 @@ export type TSource = 'demo' | 'file' | 'microphone' | 'tab'
 type TDevice = { readonly value: string; readonly label: string }
 
 const RAW_AUDIO = { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+const SILENCED_TAB_AUDIO = { ...RAW_AUDIO, suppressLocalAudioPlayback: true }
 const SMALL_VIDEO = { frameRate: { max: 1 }, width: { max: 320 } }
 const ALIAS_OUTPUTS = ['default', 'communications']
 const SYSTEM_OUTPUT: TDevice = { value: 'system', label: 'Saída padrão do sistema' }
@@ -19,7 +20,7 @@ const SOURCE_MESSAGES: Readonly<Record<TSource, string>> = {
 	demo: 'Tocando um loop sintetizado no navegador.',
 	file: 'Tocando o arquivo escolhido em repetição. Nada é enviado para fora do navegador.',
 	microphone: 'Ouvindo o microfone, com configuração separada da música. O retorno fica mudo; ligue só com fone.',
-	tab: 'Captando outra aba. Se ouvir o som dobrado, abaixe o volume da aba original.',
+	tab: 'Captando outra aba, com o som original dela silenciado enquanto a captura durar. Se ouvir dobrado, o seu navegador não permite silenciar: abaixe o volume da aba original.',
 }
 
 const devicesOf = async (kind: MediaDeviceKind, fallback: string): Promise<TDevice[]> =>
@@ -73,7 +74,7 @@ export function useSources(engine: EqualizerEngine, report: (message: string) =>
 	const captureTab = () =>
 		start('tab', async () => {
 			const capture = async () => {
-				const stream = await navigator.mediaDevices.getDisplayMedia({ video: SMALL_VIDEO, audio: RAW_AUDIO })
+				const stream = await navigator.mediaDevices.getDisplayMedia({ video: SMALL_VIDEO, audio: SILENCED_TAB_AUDIO })
 				if (stream.getAudioTracks().length > 0) return stream
 				stream.getTracks().forEach((track) => track.stop())
 				throw new Error('A captura veio sem áudio. Escolha uma aba e marque a opção de compartilhar o áudio.')
