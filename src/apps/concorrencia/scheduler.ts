@@ -16,14 +16,23 @@ const FINISHED_KEPT = 6
 
 export class Scheduler {
 	readonly tasks = signal<readonly TTask[]>([])
-	readonly permits: number
+	readonly #timers = new Set<ReturnType<typeof setTimeout>>()
 	readonly #semaphore: Semaphore
 	readonly #queue = new PriorityQueue<TTask>((left, right) => PRIORITY_ORDER[left.priority] - PRIORITY_ORDER[right.priority])
 	#nextId = 1
 
 	constructor(permits: number) {
-		this.permits = permits
 		this.#semaphore = new Semaphore(permits)
+	}
+
+	setPermits(permits: number): void {
+		this.#semaphore.resize(permits)
+		this.#pump()
+	}
+
+	dispose(): void {
+		this.#timers.forEach(clearTimeout)
+		this.#timers.clear()
 	}
 
 	get available(): number {
@@ -47,7 +56,8 @@ export class Scheduler {
 			if (release === undefined) return
 			const task = this.#queue.pop()!
 			this.#update(task.id, { state: 'running', startedAt: performance.now() })
-			setTimeout(() => {
+			const timer = setTimeout(() => {
+				this.#timers.delete(timer)
 				this.#update(task.id, { state: 'done' })
 				this.tasks.update((current) => {
 					const finished = current.filter((candidate) => candidate.state === 'done')
@@ -56,6 +66,7 @@ export class Scheduler {
 				release()
 				this.#pump()
 			}, task.duration)
+			this.#timers.add(timer)
 		}
 	}
 }

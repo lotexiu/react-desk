@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import type { KeyboardEvent } from 'react'
 import { Redo2, Undo2 } from 'lucide-react'
 import { PathBuilder, Random, ValueHistory } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
@@ -29,15 +30,14 @@ export function HistoryLab() {
 	const length = useReactive(history.length)
 	const shapes = current?.value ?? []
 
-	useEffect(() => {
-		const handleKey = (event: KeyboardEvent) => {
-			if (!event.ctrlKey) return
-			if (event.key === 'z') history.undo()
-			if (event.key === 'y') history.redo()
-		}
-		window.addEventListener('keydown', handleKey)
-		return () => window.removeEventListener('keydown', handleKey)
-	}, [history])
+	const handleKey = (event: KeyboardEvent) => {
+		if (!event.ctrlKey && !event.metaKey) return
+		const key = event.key.toLowerCase()
+		if (key !== 'z' && key !== 'y') return
+		event.preventDefault()
+		if (key === 'y' || event.shiftKey) history.redo()
+		else history.undo()
+	}
 
 	const place = (x: number, y: number) => {
 		const shape: TShape = { id: idReference.current++, kind, x, y, size: random.int(14, 30), color: COLORS[random.int(0, COLORS.length - 1)] }
@@ -45,8 +45,8 @@ export function HistoryLab() {
 	}
 
 	return (
-		<div className="page">
-			<PageHeader title="Histórico" summary="Clique no quadro para desenhar. O ValueHistory guarda cada estado: desfazer e refazer andam pela linha do tempo, e desenhar depois de desfazer descarta o que seria refeito. Ctrl+Z e Ctrl+Y também funcionam." />
+		<div className="page" tabIndex={-1} style={{ outline: 'none' }} onKeyDown={handleKey}>
+			<PageHeader title="Histórico" summary="Clique no quadro para desenhar. O ValueHistory guarda cada estado: desfazer e refazer andam pela linha do tempo, e desenhar depois de desfazer descarta o que seria refeito. Com o foco nesta janela, Ctrl+Z desfaz e Ctrl+Y ou Ctrl+Shift+Z refazem." />
 			<div className="row">
 				{KINDS.map((option) => <button key={option.kind} className="btn" data-size="small" data-kind={kind === option.kind ? 'primary' : undefined} onClick={() => setKind(option.kind)}>{option.label}</button>)}
 				<button className="btn" data-size="small" disabled={!canUndo} onClick={() => history.undo()}><Undo2 size={14} /> Desfazer</button>

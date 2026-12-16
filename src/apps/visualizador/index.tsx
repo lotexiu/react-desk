@@ -9,6 +9,7 @@ import { MAP_HEIGHT, MAP_WIDTH, paintTerrain } from './terrain'
 const PLACE_NAMES = ['Aurora', 'Brisa', 'Cânion', 'Delta', 'Eclipse', 'Faro', 'Geleira', 'Horizonte', 'Ilhota', 'Jardim', 'Karst', 'Lago', 'Mirante', 'Névoa', 'Oásis', 'Pico']
 const PLACE_COUNT = 16
 const ZOOM_CENTER_FALLBACK = { x: 300, y: 200 }
+const REPAINT_DELAY = 180
 
 export function MapViewer() {
 	const view = useMemo(() => new PanZoom({ minimumScale: 0.2, maximumScale: 8 }), [])
@@ -31,9 +32,12 @@ export function MapViewer() {
 	}, [view])
 
 	useEffect(() => {
-		if (canvasReference.current === null) return
-		paintTerrain(canvasReference.current, seedValue)
-		setSource(canvasReference.current)
+		const timer = setTimeout(() => {
+			if (canvasReference.current === null) return
+			paintTerrain(canvasReference.current, seedValue)
+			setSource(canvasReference.current)
+		}, REPAINT_DELAY)
+		return () => clearTimeout(timer)
 	}, [seedValue])
 
 	useEffect(() => {

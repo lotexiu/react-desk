@@ -1,7 +1,8 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Form } from '@lotexiu/typescript'
 import type { TControlDefinitions } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
+import { notify } from '../../core/notifications'
 import { FormControlView } from '../../ui/controls'
 
 const REGISTRATION_DEFINITIONS = {
@@ -22,6 +23,11 @@ export function RegistrationForm() {
 	const values = useReactive(form.values)
 	const invalid = useReactive(form.invalid)
 	const dirty = useReactive(form.dirty)
+	const [saved, setSaved] = useState<string | null>(null)
+	const save = () => {
+		setSaved(JSON.stringify(values, null, 1))
+		notify('Formulário salvo', 'Nada é enviado: os dados aparecem só nesta janela.')
+	}
 	return (
 		<div className="page">
 			<div>
@@ -35,20 +41,26 @@ export function RegistrationForm() {
 			<div className="grid" style={{ gridTemplateColumns: 'minmax(0, 1.2fr) minmax(0, 1fr)', alignItems: 'start' }}>
 				<div className="card">
 					{form.fields.map((field) => (
-						<label key={field.id} className="grid" style={{ gap: 4 }}>
+						<div key={field.id} className="grid" style={{ gap: 4 }}>
 							<span className="small muted">{field.definition.label}</span>
 							<FormControlView control={field.control} label={field.definition.label} />
-						</label>
+						</div>
 					))}
 					<div className="row">
-						<button className="btn" data-kind="primary" disabled={invalid} onClick={() => undefined}>Salvar</button>
+						<button className="btn" data-kind="primary" disabled={invalid} onClick={save}>Salvar</button>
 						<button className="btn" onClick={() => form.assign(EXAMPLE_VALUES)}>Preencher exemplo</button>
-						<button className="btn" disabled={!dirty} onClick={() => form.reset()}>Limpar</button>
+						<button className="btn" disabled={!dirty} onClick={() => form.reset()}>Restaurar padrões</button>
 					</div>
 				</div>
 				<div className="grid" style={{ gap: 4 }}>
 					<h3>valores</h3>
 					<pre className="code">{JSON.stringify(values, null, 1)}</pre>
+					{saved !== null && (
+						<>
+							<h3>último salvo</h3>
+							<pre className="code">{saved}</pre>
+						</>
+					)}
 				</div>
 			</div>
 		</div>

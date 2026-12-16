@@ -1,11 +1,12 @@
 import { useRef } from 'react'
+import type { MouseEvent } from 'react'
 import { Check, ChevronDown } from 'lucide-react'
 import type { Combobox, Listbox, Select } from '@lotexiu/typescript'
 import { useOutsidePointer, usePart, useReactive } from '@lotexiu/react'
 
 type TChoiceControl = Select<unknown, string> | Combobox<unknown, string> | Listbox<unknown, string>
 
-function ChoiceOption({ control, optionKey, label, onChoose }: { control: TChoiceControl; optionKey: string; label: string; onChoose: () => void }) {
+function ChoiceOption({ control, optionKey, label, onChoose }: { control: TChoiceControl; optionKey: string; label: string; onChoose: (event: MouseEvent<HTMLDivElement>) => void }) {
 	const option = usePart(() => control.parts.option(optionKey), [control, optionKey])
 	return (
 		<div {...option} className="option" onPointerDown={(event) => event.preventDefault()} onPointerEnter={() => control.hover(optionKey)} onClick={onChoose}>
@@ -69,7 +70,10 @@ export function ListboxView({ control, label }: { control: Listbox<unknown, stri
 		<div {...root} className="listbox" aria-label={label} style={{ width: '100%' }} onKeyDown={control.keydown}>
 			{entries.length === 0 && <span className="muted small" style={{ padding: 8 }}>Nada por aqui.</span>}
 			{entries.map((entry) => (
-				<ChoiceOption key={entry.key} control={control} optionKey={entry.key} label={entry.label} onChoose={() => control.press(entry.key)} />
+				<ChoiceOption key={entry.key} control={control} optionKey={entry.key} label={entry.label} onChoose={(event) => {
+					event.currentTarget.parentElement!.focus()
+					control.press(entry.key, { extend: event.shiftKey })
+				}} />
 			))}
 		</div>
 	)

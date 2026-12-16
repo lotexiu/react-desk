@@ -52,11 +52,11 @@ export function CheckboxView({ control, label }: { control: Checkbox; label: str
 	)
 }
 
-export function RadioGroupView({ control }: { control: RadioGroup<string, string> }) {
+export function RadioGroupView({ control, label }: { control: RadioGroup<string, string>; label?: string }) {
 	const root = usePart(() => control.parts.root(), [control])
 	const keys = useTracked(() => control.collection.keys(), [control])
 	return (
-		<div {...root} className="row" style={{ gap: 4 }} onKeyDown={control.keydown}>
+		<div {...root} className="row" style={{ gap: 4 }} aria-label={label} onKeyDown={control.keydown}>
 			{keys.map((key) => (
 				<RadioItem key={key} control={control} choice={key} />
 			))}
@@ -79,7 +79,7 @@ export function FormControlView({ control, label }: { control: unknown; label: s
 	if (control instanceof Slider) return <SliderView control={control} label={label} />
 	if (control instanceof Switch) return <SwitchView control={control} label={label} />
 	if (control instanceof Checkbox) return <CheckboxView control={control} label={label} />
-	if (control instanceof RadioGroup) return <RadioGroupView control={control as RadioGroup<string, string>} />
+	if (control instanceof RadioGroup) return <RadioGroupView control={control as RadioGroup<string, string>} label={label} />
 	if (control instanceof TextField) return <TextFieldView control={control} label={label} />
 	if (control instanceof Select) return <SelectView control={control as Select<unknown, string>} label={label} />
 	return <span className="muted small">sem visualização para este controle</span>

@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Random, Slider, signal } from '@lotexiu/typescript'
 import { useReactive, useSubscribe } from '@lotexiu/react'
 import { useTicker } from '../../ui/use-ticker'
@@ -27,7 +27,9 @@ function TaskChip({ task, now }: { task: TTask; now: number }) {
 export function ConcurrencyLab() {
 	const permitsSlider = useMemo(() => new Slider({ min: 1, max: 5, step: 1, value: 2 }), [])
 	const permits = useReactive(permitsSlider.value)
-	const scheduler = useMemo(() => new Scheduler(permits), [permits])
+	const scheduler = useMemo(() => new Scheduler(2), [])
+	useEffect(() => scheduler.setPermits(permits), [scheduler, permits])
+	useEffect(() => () => scheduler.dispose(), [scheduler])
 	const random = useMemo(() => new Random(8), [])
 	const tasks = useReactive(scheduler.tasks)
 	const refresh = useTicker(50)
