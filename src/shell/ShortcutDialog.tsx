@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
-import { Dialog, Select, signal, TextField } from '@lotexiu/typescript'
+import { Select, signal, TextField } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
+import { shortcutDialog } from '../core/shortcut-dialog'
 import { addShortcut } from '../core/shortcuts'
 import { deskArea } from '../core/viewport'
 import { APP_BY_ID, appList } from '../apps/registry'
@@ -9,8 +10,6 @@ import { DialogView } from '../ui/overlay-controls'
 import { TextFieldView } from '../ui/text-controls'
 
 const LINK_TARGET = 'link'
-
-export const shortcutDialog = new Dialog({})
 
 function isWebAddress(text: string): boolean {
 	try {

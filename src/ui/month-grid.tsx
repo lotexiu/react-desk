@@ -1,9 +1,9 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { CalendarUtils } from '@lotexiu/typescript'
 import type { PlainDate, TIsoWeekday } from '@lotexiu/typescript'
+import { WEEKDAY_NAMES } from './weekday-names'
 
 const MONTH_NAMES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
-export const WEEKDAY_NAMES: Readonly<Record<TIsoWeekday, string>> = { 1: 'seg', 2: 'ter', 3: 'qua', 4: 'qui', 5: 'sex', 6: 'sáb', 7: 'dom' }
 
 type TMonthGridProps = {
 	readonly visible: PlainDate

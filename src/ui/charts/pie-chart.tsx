@@ -16,12 +16,10 @@ export function PieChart({ slices, donut, animated }: { slices: readonly TSlice[
 	const progress = useIntro(`${slices.length}-${donut}`, animated)
 	const total = slices.reduce((sum, slice) => sum + slice.value, 0)
 	const center = { x: SIZE / 2, y: SIZE / 2 }
-	let cursor = 0
+	const sweeps = slices.map((slice) => (slice.value / total) * FULL_TURN * progress)
 	const arcs = slices.map((slice, index) => {
-		const sweep = (slice.value / total) * FULL_TURN * progress
-		const start = cursor
-		cursor += sweep
-		return { slice, index, start, end: start + Math.max(0, sweep - GAP_DEGREES) }
+		const start = sweeps.slice(0, index).reduce((sum, sweep) => sum + sweep, 0)
+		return { slice, index, start, end: start + Math.max(0, sweeps[index] - GAP_DEGREES) }
 	})
 	const focus = selected === undefined ? undefined : slices[selected]
 	return (

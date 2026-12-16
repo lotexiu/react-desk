@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Select, signal, writable } from '@lotexiu/typescript'
+import type { Signal } from '@lotexiu/typescript'
 import { FileUtils } from '@lotexiu/dom'
-import { useReactive } from '@lotexiu/react'
+import { useReactive, useSubscribe } from '@lotexiu/react'
 import { canChooseOutput } from './engine'
 import type { EqualizerEngine } from './engine'
 import { switchProfile } from './state'
@@ -28,15 +29,20 @@ const devicesOf = async (kind: MediaDeviceKind, fallback: string): Promise<TDevi
 		.filter((device) => device.kind === kind && device.deviceId !== '' && !(kind === 'audiooutput' && ALIAS_OUTPUTS.includes(device.deviceId)))
 		.map((device, index) => ({ value: device.deviceId, label: device.label === '' ? `${fallback} ${index + 1}` : device.label }))
 
+const listOutputsInto = async (outputs: Signal<readonly TDevice[]>) => {
+	outputs.set([SYSTEM_OUTPUT, ...(await devicesOf('audiooutput', 'Saída'))])
+}
+
 export function useSources(engine: EqualizerEngine, report: (message: string) => void) {
 	const [source, setSource] = useState<TSource | null>(null)
 	const model = useMemo(() => {
 		const microphones = signal<readonly TDevice[]>([])
 		const outputs = signal<readonly TDevice[]>([SYSTEM_OUTPUT])
 		const chosenMicrophone = signal<string | undefined>(undefined)
+		const requestedMicrophone = signal<string | undefined>(undefined)
 		const chosenOutput = signal<string | undefined>(SYSTEM_OUTPUT.value)
 		const monitor = signal(false)
-		return { microphones, outputs, chosenMicrophone, chosenOutput, monitor }
+		return { microphones, outputs, chosenMicrophone, requestedMicrophone, chosenOutput, monitor }
 	}, [])
 	const monitor = useReactive(model.monitor)
 	const attemptReference = useRef(0)
@@ -82,9 +88,7 @@ export function useSources(engine: EqualizerEngine, report: (message: string) =>
 			return (await engine.listen(capture, true, stop)) !== undefined
 		})
 
-	const listOutputs = async () => {
-		model.outputs.set([SYSTEM_OUTPUT, ...(await devicesOf('audiooutput', 'Saída'))])
-	}
+	const listOutputs = () => listOutputsInto(model.outputs)
 
 	const listen = (deviceId?: string) =>
 		start('microphone', async () => {
@@ -104,12 +108,18 @@ export function useSources(engine: EqualizerEngine, report: (message: string) =>
 				value: writable<string | undefined>(
 					() => model.chosenMicrophone(),
 					(deviceId) => {
-						if (deviceId !== undefined && deviceId !== model.chosenMicrophone()) void listen(deviceId)
+						if (deviceId !== model.chosenMicrophone()) model.requestedMicrophone.set(deviceId)
 					},
 				),
 			}),
 		[model],
 	)
+
+	useSubscribe(model.requestedMicrophone, (deviceId) => {
+		if (deviceId === undefined) return
+		model.requestedMicrophone.set(undefined)
+		void listen(deviceId)
+	})
 
 	const outputSelect = useMemo(
 		() =>
@@ -124,7 +134,7 @@ export function useSources(engine: EqualizerEngine, report: (message: string) =>
 					},
 				),
 			}),
-		[engine, model],
+		[engine, model, report],
 	)
 
 	const revealOutputs = async () => {
@@ -139,7 +149,7 @@ export function useSources(engine: EqualizerEngine, report: (message: string) =>
 	}
 
 	useEffect(() => {
-		if (canChooseOutput) void listOutputs()
+		if (canChooseOutput) void listOutputsInto(model.outputs)
 	}, [model])
 
 	useEffect(() => {

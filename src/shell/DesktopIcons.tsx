@@ -10,7 +10,7 @@ import { arrangeShortcuts, ICON_CELL, moveShortcuts, placedShortcuts, removeShor
 import type { TShortcut } from '../core/shortcuts'
 import { deskArea } from '../core/viewport'
 import { APP_BY_ID } from '../apps/registry'
-import { shortcutDialog } from './ShortcutDialog'
+import { shortcutDialog } from '../core/shortcut-dialog'
 
 const ICON_GAP = 6
 

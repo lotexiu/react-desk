@@ -17,14 +17,11 @@ export function GaugeChart({ value, maximum = 100, label }: { value: number; max
 	const ratio = Math.max(0, Math.min(1, current / maximum))
 	const angleOf = (fraction: number) => START_ANGLE + (END_ANGLE - START_ANGLE) * fraction
 	const needleTip = PathBuilder.polar(center, RADIUS - 18, angleOf(ratio))
-	let previous = 0
 	return (
 		<svg width={WIDTH} height={HEIGHT} role="img" aria-label={`${label}: ${Math.round(value)}`} style={{ maxWidth: '100%' }}>
-			{ZONES.map((zone) => {
-				const path = PathBuilder.arc(center, RADIUS, angleOf(previous), angleOf(zone.until))
-				previous = zone.until
-				return <path key={zone.until} d={path} fill="none" stroke={zone.color} strokeWidth="14" opacity="0.35" />
-			})}
+			{ZONES.map((zone, index) => (
+				<path key={zone.until} d={PathBuilder.arc(center, RADIUS, angleOf(ZONES[index - 1]?.until ?? 0), angleOf(zone.until))} fill="none" stroke={zone.color} strokeWidth="14" opacity="0.35" />
+			))}
 			<path d={PathBuilder.arc(center, RADIUS, angleOf(0), angleOf(Math.max(0.001, ratio)))} fill="none" stroke="var(--accent)" strokeWidth="14" strokeLinecap="round" />
 			<line x1={center.x} y1={center.y} x2={needleTip.x} y2={needleTip.y} stroke="var(--text)" strokeWidth="3" strokeLinecap="round" />
 			<circle cx={center.x} cy={center.y} r="8" fill="var(--text)" />

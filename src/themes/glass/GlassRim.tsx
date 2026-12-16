@@ -15,8 +15,6 @@ const CHANNELS = [
 	{ name: 'blue', scale: BLUE_SCALE, values: '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0' },
 ] as const
 
-export const glassRefracts = typeof navigator !== 'undefined' && navigator.userAgent.includes('Chrome')
-
 type TPiece = {
 	readonly key: keyof Pick<TRimTiles, 'top' | 'bottom' | 'left' | 'right' | 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight'>
 	readonly x: number

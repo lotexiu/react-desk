@@ -13,7 +13,11 @@ export function AppSandbox({ source, title, onMessage }: { source: TAppSource; t
 	const scheme = useReactive(deskTheme.mode)
 	const [left, setLeft] = useState<string | null>(null)
 	const { html, style, script } = source
-	const identity = useMemo(() => IdUtils.short(), [html, style, script])
+	const page = useMemo(() => {
+		const identity = IdUtils.short()
+		return { identity, markup: sandboxDocument({ html, style, script }, identity) }
+	}, [html, style, script])
+	const { identity } = page
 
 	const paint = useCallback(() => {
 		frameReference.current?.contentWindow?.postMessage({ channel: SANDBOX_CHANNEL, variables, scheme }, '*')
@@ -42,7 +46,7 @@ export function AppSandbox({ source, title, onMessage }: { source: TAppSource; t
 			ref={frameReference}
 			title={title}
 			sandbox="allow-scripts allow-forms"
-			srcDoc={sandboxDocument({ html, style, script }, identity)}
+			srcDoc={page.markup}
 			onLoad={paint}
 			style={{ width: '100%', height: '100%', border: 0, display: 'block' }}
 		/>

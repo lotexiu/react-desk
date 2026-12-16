@@ -48,9 +48,6 @@ export const reportRender = {
 		})
 	},
 	stop: (id: string): void => {
-		threads.update((current) => {
-			const { [id]: _removed, ...rest } = current
-			return rest
-		})
+		threads.update((current) => Object.fromEntries(Object.entries(current).filter(([threadId]) => threadId !== id)))
 	},
 }

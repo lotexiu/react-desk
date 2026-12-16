@@ -6,10 +6,9 @@ import type { TWritable } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
 import { SelectView } from '../../ui/choice-controls'
 import { SwitchView } from '../../ui/controls'
+import { SPECTRUM_RATES } from './limits'
 import { equalizerComparison, equalizerEnabled, hearingComparison } from './state'
 import type { useSources } from './use-sources'
-
-export const SPECTRUM_RATES = [60, 30, 15]
 
 type TSourceBarProps = {
 	sources: ReturnType<typeof useSources>

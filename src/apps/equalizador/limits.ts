@@ -7,4 +7,6 @@ export const LIMITS = {
 	bands: 32,
 } as const
 
+export const SPECTRUM_RATES = [60, 30, 15]
+
 export const clamp = (value: number, { minimum, maximum }: { readonly minimum: number; readonly maximum: number }) => Math.min(maximum, Math.max(minimum, value))

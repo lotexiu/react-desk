@@ -32,7 +32,7 @@ function countNeighbors(cells: ArrayLike<number>, column: number, row: number): 
 }
 
 export function LifeLab() {
-	const world = useMemo(createWorld, [])
+	const world = useMemo(() => createWorld(), [])
 	const random = useMemo(() => new Random(4), [])
 	const generation = useMemo(() => signal(0), [])
 	const population = useMemo(() => new Series(120), [])

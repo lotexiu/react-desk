@@ -8,17 +8,20 @@ const SAMPLE = `A biblioteca separa o que é lógica do que é aparência. O con
 const DEFAULT_TERMS = 'controle, sinal, janela, aparência, mola'
 const TERM_COLORS = ['var(--accent-soft)', 'color-mix(in srgb, var(--success) 35%, transparent)', 'color-mix(in srgb, var(--warning) 40%, transparent)', 'color-mix(in srgb, var(--danger) 30%, transparent)']
 
+function timedScan(automaton: AhoCorasick, text: string) {
+	const started = performance.now()
+	const matches = automaton.scan(text)
+	return { matches, milliseconds: performance.now() - started }
+}
+
 export function SearchLab() {
 	const [rawTerms, setRawTerms] = useState(DEFAULT_TERMS)
 	const accentSwitch = useMemo(() => new Switch({ value: true }), [])
 	const ignoreAccents = useReactive(accentSwitch.value)
 	const terms = useMemo(() => rawTerms.split(',').map((term) => term.trim()).filter((term) => term.length > 0), [rawTerms])
 	const result = useMemo(() => {
-		const automaton = AhoCorasick.compile(...terms.map((term) => (ignoreAccents ? StringUtils.noAccent(term) : term).toLowerCase()))
-		const text = (ignoreAccents ? StringUtils.noAccent(SAMPLE) : SAMPLE).toLowerCase()
-		const started = performance.now()
-		const matches = automaton.scan(text)
-		return { matches, milliseconds: performance.now() - started }
+		const fold = (text: string) => (ignoreAccents ? StringUtils.noAccent(text).toLowerCase() : text)
+		return timedScan(AhoCorasick.compile(...terms.map(fold)), fold(SAMPLE))
 	}, [terms, ignoreAccents])
 	const counts = terms.map((_, patternId) => result.matches.filter((match) => match.patternId === patternId).length)
 	const pieces: { text: string; patternId?: number }[] = []

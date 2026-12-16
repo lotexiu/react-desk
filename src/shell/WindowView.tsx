@@ -9,7 +9,8 @@ import { openHelpTopic } from '../apps/help/state'
 import { recordRender } from '../core/profiles'
 import { deskTheme } from '../themes/engine'
 import type { TStyleInfo } from '../themes/types'
-import { GlassRim, glassRefracts } from '../themes/glass/GlassRim'
+import { GlassRim } from '../themes/glass/GlassRim'
+import { glassRefracts } from '../themes/glass/support'
 import { WindowInfo } from './WindowInfo'
 
 const DIRECTIONS: readonly TResizeDirection[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']
