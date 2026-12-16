@@ -12,7 +12,7 @@ export type TShortcut = {
 
 export const ICON_CELL = { width: 92, height: 92, margin: 14 } as const
 
-const DEFAULT_APP_IDS = ['vitrine', 'monitor', 'temas', 'papel-de-parede', 'equalizador', 'janelas', 'configuracoes', 'feedback', 'ajuda']
+const DEFAULT_APP_IDS = ['vitrine', 'monitor', 'temas', 'papel-de-parede', 'equalizador', 'navegador', 'janelas', 'configuracoes', 'feedback', 'ajuda']
 
 export const DEFAULT_LABELS: Readonly<Record<string, string>> = {
 	vitrine: 'Vitrine',
@@ -20,6 +20,7 @@ export const DEFAULT_LABELS: Readonly<Record<string, string>> = {
 	temas: 'Temas',
 	'papel-de-parede': 'Papel de parede',
 	equalizador: 'Equalizador',
+	navegador: 'Navegador',
 	janelas: 'Janelas',
 	configuracoes: 'Configurações',
 	feedback: 'Enviar feedback',
