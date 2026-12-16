@@ -183,6 +183,18 @@ export const HELP_TOPICS: readonly THelpTopic[] = [
 		],
 	},
 	{
+		id: 'criador',
+		title: 'Criador de apps',
+		group: 'Começando',
+		summary: 'Escreva um app em HTML, CSS e JavaScript e abra como janela.',
+		related: ['temas', 'headless'],
+		sections: [
+			{ paragraphs: ['O código roda em um iframe isolado: não enxerga a mesa nem o armazenamento dela e não acessa a internet. As cores do estilo atual chegam como variáveis CSS (--accent, --text, --raised, --outline, --radius).'] },
+			{ heading: 'Realce e erros', paragraphs: ['O realce do JavaScript vem do motor de linguagem da lib com a gramática de TypeScript, que também avisa quando um bloco fica aberto.'], code: "Language.define(TypescriptLang).analyze(codigo).tokens" },
+			{ heading: 'Cuidado', paragraphs: ['Um laço que nunca termina pode travar a aba do navegador. Salvar não executa o código; ele só roda em Executar ou quando o app é aberto.'] },
+		],
+	},
+	{
 		id: 'atalhos',
 		title: 'Atalhos e teclado',
 		group: 'Começando',

@@ -3,7 +3,7 @@ import { Dialog, Select, signal, TextField } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
 import { addShortcut } from '../core/shortcuts'
 import { deskArea } from '../core/viewport'
-import { APP_BY_ID, APPS } from '../apps/registry'
+import { APP_BY_ID, appList } from '../apps/registry'
 import { SelectView } from '../ui/choice-controls'
 import { DialogView } from '../ui/overlay-controls'
 import { TextFieldView } from '../ui/text-controls'
@@ -22,7 +22,8 @@ function isWebAddress(text: string): boolean {
 
 export function ShortcutDialog() {
 	const target = useMemo(() => signal<string | undefined>(LINK_TARGET), [])
-	const select = useMemo(() => new Select<unknown, string>({ items: [{ value: LINK_TARGET, label: 'Um endereço da web' }, ...APPS.map((app) => ({ value: app.id, label: app.title }))], value: target }), [target])
+	const apps = useReactive(appList)
+	const select = useMemo(() => new Select<unknown, string>({ items: [{ value: LINK_TARGET, label: 'Um endereço da web' }, ...apps.map((app) => ({ value: app.id, label: app.title }))], value: target }), [apps, target])
 	const address = useMemo(() => new TextField<unknown>({ validators: [(text) => (text === '' || isWebAddress(text) ? undefined : 'Use um endereço http ou https')] }), [])
 	const name = useMemo(() => new TextField<unknown>({ maxLength: 28 }), [])
 	const chosen = useReactive(target)

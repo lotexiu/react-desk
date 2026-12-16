@@ -1,4 +1,6 @@
 import { registerApps } from './registry'
+import { criadorApp } from './criador/definition'
+import { registerUserApps } from './criador/user-apps'
 import { navegadorApp } from './navegador/definition'
 import { equalizadorApp } from './equalizador/definition'
 import { vitrineApp } from './vitrine/definition'
@@ -31,6 +33,7 @@ registerApps([
 	visualizadorApp,
 	equalizadorApp,
 	navegadorApp,
+	criadorApp,
 	janelasApp,
 	virtualApp,
 	monitorApp,
@@ -48,3 +51,4 @@ registerApps([
 	configuracoesApp,
 	feedbackApp,
 ])
+registerUserApps()

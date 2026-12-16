@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { LayoutGrid, Lock, MessageSquarePlus, Settings } from 'lucide-react'
 import { Popover, StringUtils } from '@lotexiu/typescript'
+import { useReactive } from '@lotexiu/react'
 import { openContextMenu } from '../core/context-menu'
 import { openApp } from '../core/desk'
 import { lockScreen } from '../core/lock'
@@ -9,7 +10,7 @@ import { addShortcut } from '../core/shortcuts'
 import { CATEGORY_LABELS } from '../core/types'
 import type { TAppDefinition } from '../core/types'
 import { deskArea } from '../core/viewport'
-import { APP_BY_ID, APPS } from '../apps/registry'
+import { APP_BY_ID, appList } from '../apps/registry'
 import { PopoverView } from '../ui/overlay-controls'
 
 const PLACEMENTS = { bottom: 'top-start', top: 'bottom-start', left: 'right-start', right: 'left-start' } as const
@@ -19,7 +20,7 @@ const normalize = (text: string) => StringUtils.noAccent(text).toLowerCase()
 function StartMenuContent({ close }: { close: () => void }) {
 	const [query, setQuery] = useState('')
 	const words = normalize(query).split(' ')
-	const visible = APPS.filter((app) => words.every((word) => normalize(`${app.title} ${app.summary} ${CATEGORY_LABELS[app.category]}`).includes(word)))
+	const visible = useReactive(appList).filter((app) => words.every((word) => normalize(`${app.title} ${app.summary} ${CATEGORY_LABELS[app.category]}`).includes(word)))
 	const categories = [...new Set(visible.map((app) => app.category))]
 
 	const launch = (app: TAppDefinition) => {

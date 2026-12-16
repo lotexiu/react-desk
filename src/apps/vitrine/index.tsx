@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
 import { LayoutGrid, Search } from 'lucide-react'
 import { StringUtils } from '@lotexiu/typescript'
+import { useReactive } from '@lotexiu/react'
 import { openApp } from '../../core/desk'
 import { CATEGORY_LABELS } from '../../core/types'
 import type { TAppCategory, TAppDefinition } from '../../core/types'
 import { GeneratedArt } from '../../ui/generated-art'
-import { APPS } from '../registry'
+import { appList } from '../registry'
 import { openHelpTopic } from '../help/state'
 
 const ALL = 'todos'
@@ -20,8 +21,9 @@ function matches(app: TAppDefinition, query: string): boolean {
 function Vitrine() {
 	const [query, setQuery] = useState('')
 	const [category, setCategory] = useState<TAppCategory | typeof ALL>(ALL)
-	const categories = useMemo(() => [...new Set(APPS.map((app) => app.category))], [])
-	const visible = APPS.filter((app) => app.id !== 'vitrine' && (category === ALL || app.category === category) && matches(app, query))
+	const apps = useReactive(appList)
+	const categories = useMemo(() => [...new Set(apps.map((app) => app.category))], [apps])
+	const visible = apps.filter((app) => app.id !== 'vitrine' && (category === ALL || app.category === category) && matches(app, query))
 
 	return (
 		<div className="page">

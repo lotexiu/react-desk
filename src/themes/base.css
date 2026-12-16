@@ -202,3 +202,11 @@ p { margin: 0; }
 .lens[data-visible] { opacity: 1; }
 .lens[data-refract='false'] { backdrop-filter: blur(1px) saturate(1.35) brightness(1.1); }
 .lens::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(ellipse 42% 26% at 30% 20%, rgba(255, 255, 255, 0.6), transparent 70%), radial-gradient(ellipse 60% 30% at 62% 90%, rgba(255, 255, 255, 0.22), transparent 70%); }
+.code-editor { position: relative; height: 340px; border: var(--border-width) solid var(--outline); border-radius: var(--radius); background: var(--control-bg, var(--raised)); overflow: hidden; }
+.code-editor > pre, .code-editor > textarea { position: absolute; inset: 0; margin: 0; padding: 10px; border: 0; font-family: var(--font-mono); font-size: 12px; line-height: 1.6; letter-spacing: normal; tab-size: 2; white-space: pre; }
+.code-editor > pre { overflow: hidden; pointer-events: none; color: var(--text); }
+.code-editor > textarea { width: 100%; height: 100%; overflow: auto; resize: none; background: transparent; color: transparent; caret-color: var(--text); }
+.code-editor span[data-kind='keyword'] { color: var(--accent); }
+.code-editor span[data-kind='string'], .code-editor span[data-kind='template'] { color: var(--success); }
+.code-editor span[data-kind='number'] { color: var(--warning); }
+.code-editor span[data-kind$='Comment'], .code-editor span[data-kind='jsdoc'], .code-editor span[data-kind='punctuation'] { color: var(--muted); }

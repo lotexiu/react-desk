@@ -1,7 +1,8 @@
 import { StringUtils } from '@lotexiu/typescript'
+import { useReactive } from '@lotexiu/react'
 import { openApp } from '../../../core/desk'
 import { HELP_TOPICS } from '../../help/topics'
-import { APPS } from '../../registry'
+import { appList } from '../../registry'
 import type { TPageProps } from './types'
 
 const simplify = (text: string) => StringUtils.noAccent(text).toLocaleLowerCase()
@@ -9,7 +10,7 @@ const simplify = (text: string) => StringUtils.noAccent(text).toLocaleLowerCase(
 export function SearchPage({ query }: TPageProps) {
 	const wanted = simplify(query)
 	const matches = (...texts: readonly string[]) => simplify(texts.join(' ')).includes(wanted)
-	const apps = APPS.filter((app) => matches(app.title, app.summary, ...app.libraries))
+	const apps = useReactive(appList).filter((app) => matches(app.title, app.summary, ...app.libraries))
 	const topics = HELP_TOPICS.filter((topic) => matches(topic.title, topic.summary))
 	return (
 		<div className="grid">

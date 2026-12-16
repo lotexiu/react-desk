@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react'
 import type { LucideIcon } from 'lucide-react'
 
-export type TAppCategory = 'janelas' | 'controles' | 'dados' | 'aparencia' | 'sistema' | 'ajuda'
+export type TAppCategory = 'janelas' | 'controles' | 'dados' | 'aparencia' | 'sistema' | 'ajuda' | 'meus'
 
 export type TAppDefinition = {
 	readonly id: string
@@ -26,4 +26,5 @@ export const CATEGORY_LABELS: Readonly<Record<TAppCategory, string>> = {
 	aparencia: 'Aparência',
 	sistema: 'Sistema',
 	ajuda: 'Ajuda',
+	meus: 'Meus apps',
 }
