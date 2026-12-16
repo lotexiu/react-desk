@@ -1,18 +1,21 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
-import { BIQUAD_GAIN_TYPES, BiquadUtils, LinearScale, LogScale, PathBuilder } from '@lotexiu/typescript'
+import { BIQUAD_GAIN_TYPES, LinearScale, LogScale, PathBuilder } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
 import { useElementWidth } from '../../ui/use-element-width'
-import { LIMITS, addBand, equalizerBands, equalizerChosenBand, equalizerEnabled, equalizerPreamp, equalizerSelected, formatFrequency, removeBand, updateBand } from './state'
-import type { TBand } from './state'
+import { frequencyRange, responseOf, activeBands } from './filters'
+import { levelAt } from './formats'
+import { LIMITS } from './limits'
+import { addBand, equalizerBands, equalizerChosenBand, equalizerComparison, equalizerEnabled, equalizerPreamp, equalizerSelected, formatFrequency, measurementCurve, originalShown, removeBand, selectedLineShown, targetCurve, updateBand } from './state'
+import type { TBand } from './types'
 
 const HEIGHT = 230
 const MARGIN = { top: 10, right: 10, bottom: 18, left: 34 }
-const SAMPLE_RATE = 48000
 const SAMPLES = 240
-const GAIN_TICKS = [-18, -12, -6, 0, 6, 12, 18]
+const GAIN_TICKS = [-24, -18, -12, -6, 0, 6, 12, 18, 24]
+const LINE_REACH = 14
 
-const FREQUENCIES = Array.from({ length: SAMPLES }, (_unused, index) => LIMITS.frequency.minimum * (LIMITS.frequency.maximum / LIMITS.frequency.minimum) ** (index / (SAMPLES - 1)))
+const FREQUENCIES = frequencyRange(SAMPLES)
 
 const heightOf = (band: TBand) => (BIQUAD_GAIN_TYPES.includes(band.type) ? band.gain : 0)
 
@@ -24,17 +27,34 @@ export function ResponseGraph() {
 	const selected = useReactive(equalizerSelected)
 	const preamp = useReactive(equalizerPreamp)
 	const enabled = useReactive(equalizerEnabled)
+	const comparison = useReactive(equalizerComparison)
+	const measurement = useReactive(measurementCurve)
+	const target = useReactive(targetCurve)
+	const showOriginal = useReactive(originalShown)
+	const showSelected = useReactive(selectedLineShown)
+	const [hover, setHover] = useState<{ x: number; y: number; frequency: number } | null>(null)
 	const frequencyAxis = new LogScale([LIMITS.frequency.minimum, LIMITS.frequency.maximum], [MARGIN.left, width - MARGIN.right])
 	const gainAxis = new LinearScale([LIMITS.gain.minimum, LIMITS.gain.maximum], [HEIGHT - MARGIN.bottom, MARGIN.top], { clamp: true })
 	const curve = (values: readonly number[]) => PathBuilder.polygon(values.map((value, index) => ({ x: frequencyAxis.map(FREQUENCIES[index]), y: gainAxis.map(value) })), false)
-	const total = BiquadUtils.response(bands, FREQUENCIES, SAMPLE_RATE).map((value) => value + preamp)
-	const single = BiquadUtils.response([bands[selected]], FREQUENCIES, SAMPLE_RATE).map((value) => value + preamp)
+	const measured = FREQUENCIES.map((frequency) => levelAt(measurement, frequency))
+	const original = measured.map((level) => level + preamp)
+	const total = responseOf(activeBands(bands), FREQUENCIES).map((value, index) => value + original[index])
+	const single = responseOf([bands[selected]], FREQUENCIES).map((value, index) => value + original[index])
+	const compared = comparison === undefined ? undefined : responseOf(activeBands(comparison.bands), FREQUENCIES).map((value, index) => value + measured[index] + comparison.preamp)
+	const wanted = target === undefined ? undefined : FREQUENCIES.map((frequency) => levelAt(target, frequency) + preamp)
+	const lineAt = (frequency: number) => responseOf(activeBands(bands), [frequency])[0] + preamp + levelAt(measurement, frequency)
 
 	const pointOf = (event: { clientX: number; clientY: number }) => {
 		const bounds = graphReference.current!.getBoundingClientRect()
 		const horizontal = ((event.clientX - bounds.left) / bounds.width) * width
 		const vertical = ((event.clientY - bounds.top) / bounds.height) * HEIGHT
-		return { frequency: frequencyAxis.invert(horizontal), gain: gainAxis.invert(vertical) }
+		return { horizontal, vertical, frequency: frequencyAxis.invert(horizontal), gain: gainAxis.invert(vertical) }
+	}
+
+	const lineUnder = (event: PointerEvent) => {
+		if (event.target instanceof SVGCircleElement || bands.length >= LIMITS.bands) return null
+		const { horizontal, vertical, frequency } = pointOf(event)
+		return Math.abs(vertical - gainAxis.map(lineAt(frequency))) <= LINE_REACH ? { x: horizontal, y: vertical, frequency } : null
 	}
 
 	useEffect(() => {
@@ -59,7 +79,18 @@ export function ResponseGraph() {
 		const index = draggedReference.current
 		if (index === null) return
 		const { frequency, gain } = pointOf(event)
-		updateBand(index, BIQUAD_GAIN_TYPES.includes(bands[index].type) ? { frequency, gain } : { frequency })
+		const dragged = equalizerBands()[index]
+		updateBand(index, BIQUAD_GAIN_TYPES.includes(dragged.type) ? { frequency, gain: gain - preamp - levelAt(measurement, frequency) } : { frequency })
+	}
+
+	const pull = (event: PointerEvent<SVGSVGElement>) => {
+		const found = event.button === 0 ? lineUnder(event) : null
+		if (found === null) return
+		const index = addBand(found.frequency, 0)
+		if (index === undefined) return
+		event.currentTarget.setPointerCapture(event.pointerId)
+		draggedReference.current = index
+		setHover(null)
 	}
 
 	const release = () => {
@@ -74,6 +105,7 @@ export function ResponseGraph() {
 			ArrowUp: () => updateBand(index, { gain: band.gain + 0.5 }),
 			ArrowDown: () => updateBand(index, { gain: band.gain - 0.5 }),
 			Delete: () => removeBand(index),
+			Backspace: () => removeBand(index),
 		}
 		const move = moves[event.key]
 		if (move === undefined) return
@@ -90,11 +122,19 @@ export function ResponseGraph() {
 				height={HEIGHT}
 				role="group"
 				aria-label="Curva do equalizador"
-				style={{ display: 'block', touchAction: 'none', cursor: 'crosshair' }}
+				style={{ display: 'block', touchAction: 'none', cursor: hover === null ? 'crosshair' : 'copy' }}
+				onPointerDown={pull}
+				onPointerMove={(event) => {
+					if (draggedReference.current === null) setHover(lineUnder(event))
+					else drag(event)
+				}}
+				onPointerUp={release}
+				onPointerCancel={release}
+				onPointerLeave={() => setHover(null)}
 				onDoubleClick={(event) => {
-					if (event.target instanceof SVGCircleElement) return
+					if (event.target instanceof SVGCircleElement || hover !== null) return
 					const { frequency, gain } = pointOf(event)
-					addBand(frequency, gain - preamp)
+					addBand(frequency, gain - preamp - levelAt(measurement, frequency))
 				}}
 			>
 				{GAIN_TICKS.map((tick) => (
@@ -109,13 +149,16 @@ export function ResponseGraph() {
 						<text x={frequencyAxis.map(tick)} y={HEIGHT - 5} textAnchor="middle" fontSize="10" fill="var(--muted)">{tick < 1000 ? tick : `${tick / 1000}k`}</text>
 					</g>
 				))}
-				<path d={curve(single)} fill="none" stroke="var(--muted)" strokeWidth="1.5" strokeDasharray="6 4" />
+				{wanted !== undefined && <path d={curve(wanted)} fill="none" stroke="var(--muted)" strokeWidth="2" strokeDasharray="2 3" />}
+				{showOriginal && <path d={curve(original)} fill="none" stroke="var(--success)" strokeWidth="1.5" />}
+				{compared !== undefined && <path d={curve(compared)} fill="none" stroke="var(--warning)" strokeWidth="2" strokeDasharray="10 3" />}
+				{showSelected && <path d={curve(single)} fill="none" stroke="var(--muted)" strokeWidth="1.5" strokeDasharray="6 4" />}
 				<path d={curve(total)} fill="none" stroke="var(--accent)" strokeWidth="3" strokeLinejoin="round" opacity={enabled ? 1 : 0.35} />
 				{bands.map((band, index) => (
 					<circle
 						key={index}
 						cx={frequencyAxis.map(band.frequency)}
-						cy={gainAxis.map(heightOf(band) + preamp)}
+						cy={gainAxis.map(heightOf(band) + preamp + levelAt(measurement, band.frequency))}
 						r={index === selected ? 9 : 7}
 						fill={index === selected ? 'var(--accent)' : 'var(--raised)'}
 						stroke="var(--accent)"
@@ -127,13 +170,17 @@ export function ResponseGraph() {
 						style={{ cursor: 'grab', outline: 'none' }}
 						onFocus={() => equalizerChosenBand.set(index)}
 						onPointerDown={(event) => grab(event, index)}
-						onPointerMove={drag}
-						onPointerUp={release}
-						onPointerCancel={release}
 						onDoubleClick={() => removeBand(index)}
 						onKeyDown={(event) => steer(event, index)}
 					/>
 				))}
+				{hover !== null && (
+					<g pointerEvents="none">
+						<circle cx={hover.x} cy={hover.y} r="8" fill="var(--raised)" stroke="var(--accent)" strokeWidth="2" />
+						<path d={`M${hover.x - 4} ${hover.y}h8M${hover.x} ${hover.y - 4}v8`} stroke="var(--accent)" strokeWidth="2" />
+						<text x={Math.min(hover.x + 12, width - 56)} y={hover.y - 8} fontSize="11" fill="var(--text)">{formatFrequency(hover.frequency)}</text>
+					</g>
+				)}
 			</svg>
 		</div>
 	)

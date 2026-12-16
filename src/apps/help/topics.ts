@@ -168,6 +168,7 @@ export const HELP_TOPICS: readonly THelpTopic[] = [
 			{ paragraphs: ['Cada banda é um filtro de segunda ordem. O BiquadUtils calcula quantos decibéis ele soma em cada frequência com as mesmas fórmulas que o BiquadFilterNode do navegador usa, então a curva desenhada é o que toca.'] },
 			{ heading: 'Curva de várias bandas', paragraphs: ['A resposta de uma cadeia é a soma das respostas, em decibéis.'], code: "BiquadUtils.response([{ type: 'peaking', frequency: 1000, gain: 6, quality: 1.4 }], [100, 1000, 10000], 48000)" },
 			{ heading: 'Eixo de frequência', paragraphs: ['O ouvido percebe razões, não diferenças: a LogScale dá o mesmo espaço para 100–1000 Hz e 1–10 kHz.'], code: "const frequencyAxis = new LogScale([20, 20000], [0, 600])\nfrequencyAxis.map(200)\nfrequencyAxis.invert(400)" },
+			{ heading: 'Presets', paragraphs: ['Carrega e baixa presets do Easy Effects (.json), baixa a versão do Equalizer APO (.txt) e compara com outro preset, a medição de um fone ou uma curva alvo. Música e microfone guardam configurações separadas.'], code: "FileUtils.download('headset.json', preset, 'application/json')\nconst file = await FileUtils.choose({ accept: '.json' })" },
 		],
 	},
 	{

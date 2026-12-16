@@ -1,0 +1,40 @@
+import { useMemo } from 'react'
+import type { TWritable } from '@lotexiu/typescript'
+import { Slider } from '@lotexiu/typescript'
+import { useReactive } from '@lotexiu/react'
+import { SliderView } from '../../ui/controls'
+import { headroomFor, peakOf, activeBands } from './filters'
+import { LIMITS, clamp } from './limits'
+import { NumberField } from './number-field'
+import { equalizerBands, equalizerPreamp } from './state'
+
+export function GeneralPanel({ volume, report }: { volume: TWritable<number>; report: (message: string) => void }) {
+	const bands = useReactive(equalizerBands)
+	const preamp = useReactive(equalizerPreamp)
+	const preampSlider = useMemo(() => new Slider({ min: LIMITS.preamp.minimum, max: LIMITS.preamp.maximum, step: 0.5, value: equalizerPreamp, format: (value) => `${value} dB` }), [])
+	const volumeSlider = useMemo(() => new Slider({ min: 0, max: 1, step: 0.01, value: volume, format: (value) => `${Math.round(value * 100)}%` }), [volume])
+	const peak = peakOf(activeBands(bands), preamp)
+
+	const avoidClipping = () => {
+		const next = headroomFor(activeBands(bands))
+		equalizerPreamp.set(next)
+		report(`Entrada ajustada para ${next} dB.`)
+	}
+
+	return (
+		<div className="card">
+			<h3>Geral</h3>
+			<span className="small">Entrada (antes dos filtros)</span>
+			<div className="row equalizer-line">
+				<div className="grow"><SliderView control={preampSlider} label="Entrada" /></div>
+				<NumberField label="Entrada em dB" value={preamp} onCommit={(value) => equalizerPreamp.set(clamp(value, LIMITS.preamp))} />
+			</div>
+			<button type="button" className="btn" data-size="small" onClick={avoidClipping}>Evitar estouro</button>
+			<p className="small" role="status">
+				<span className="badge" data-tone={peak > 0.05 ? 'danger' : 'success'}>{peak > 0.05 ? `pico +${peak.toFixed(1)} dB: pode estourar` : `pico ${Math.min(peak, 0).toFixed(1)} dB: sem estouro`}</span>
+			</p>
+			<span className="small">Volume</span>
+			<SliderView control={volumeSlider} label="Volume" />
+		</div>
+	)
+}

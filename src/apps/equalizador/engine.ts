@@ -3,9 +3,8 @@ import type { TBiquadFilter } from '@lotexiu/typescript'
 import { createDemoLoop } from './demo-loop'
 
 export type TEqualizerSettings = {
-	readonly bands: readonly Required<TBiquadFilter>[]
+	readonly filters: readonly Required<TBiquadFilter>[]
 	readonly preamp: number
-	readonly enabled: boolean
 	readonly volume: number
 }
 
@@ -20,12 +19,21 @@ type TGraph = TAnalysers & {
 
 const SMOOTHING_SECONDS = 0.02
 
+type TRoutableContext = AudioContext & { setSinkId(deviceId: string): Promise<void> }
+
+export const canChooseOutput = typeof AudioContext !== 'undefined' && 'setSinkId' in AudioContext.prototype
+
+const routeTo = async (context: AudioContext, deviceId: string) => {
+	if (canChooseOutput) await (context as TRoutableContext).setSinkId(deviceId)
+}
+
 export class EqualizerEngine {
 	#graph: TGraph | null = null
 	#filters: BiquadFilterNode[] = []
 	#source: AudioNode | null = null
 	#stream: MediaStream | null = null
-	#settings: TEqualizerSettings = { bands: [], preamp: 0, enabled: true, volume: 0.6 }
+	#settings: TEqualizerSettings = { filters: [], preamp: 0, volume: 0.6 }
+	#outputDevice = ''
 	#audible = true
 	#request = 0
 
@@ -37,7 +45,7 @@ export class EqualizerEngine {
 		this.#settings = settings
 		if (this.#graph === null) return
 		const { context, preamp, output } = this.#graph
-		const active = settings.enabled ? settings.bands : []
+		const active = settings.filters
 		if (active.length !== this.#filters.length) this.#rebuild(active.length)
 		active.forEach((band, index) => {
 			const filter = this.#filters[index]
@@ -46,7 +54,7 @@ export class EqualizerEngine {
 			filter.gain.setTargetAtTime(band.gain, context.currentTime, SMOOTHING_SECONDS)
 			filter.Q.setTargetAtTime(BiquadUtils.nodeQuality(band.type, band.quality), context.currentTime, SMOOTHING_SECONDS)
 		})
-		preamp.gain.setTargetAtTime(10 ** ((settings.enabled ? settings.preamp : 0) / 20), context.currentTime, SMOOTHING_SECONDS)
+		preamp.gain.setTargetAtTime(10 ** (settings.preamp / 20), context.currentTime, SMOOTHING_SECONDS)
 		output.gain.setTargetAtTime(this.#audible ? settings.volume : 0, context.currentTime, SMOOTHING_SECONDS)
 	}
 
@@ -75,6 +83,11 @@ export class EqualizerEngine {
 		this.#stream = stream
 		stream.getAudioTracks()[0].addEventListener('ended', onEnd)
 		this.#connect(graph.context.createMediaStreamSource(stream), audible)
+	}
+
+	async setOutputDevice(deviceId: string) {
+		this.#outputDevice = deviceId
+		if (this.#graph !== null) await routeTo(this.#graph.context, deviceId)
 	}
 
 	setAudible(audible: boolean) {
@@ -106,6 +119,7 @@ export class EqualizerEngine {
 	async #resume(): Promise<TGraph> {
 		this.#graph ??= this.#create()
 		const graph = this.#graph
+		if (this.#outputDevice !== '') await routeTo(graph.context, this.#outputDevice)
 		await graph.context.resume()
 		return graph
 	}

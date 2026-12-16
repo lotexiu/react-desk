@@ -9,7 +9,7 @@ export const equalizadorApp: TAppDefinition = {
 	category: 'dados',
 	icon: AudioLines,
 	size: { width: 900, height: 680 },
-	libraries: ['BiquadUtils', 'LogScale', 'LinearScale', 'PathBuilder', 'Random', 'Select', 'Slider', 'Switch'],
+	libraries: ['BiquadUtils', 'LogScale', 'LinearScale', 'PathBuilder', 'Random', 'FileUtils', 'Disclosure', 'Select', 'Slider', 'Switch', 'Tabs', 'TextField'],
 	helpTopic: 'equalizador',
 	component: EqualizerLab,
 }

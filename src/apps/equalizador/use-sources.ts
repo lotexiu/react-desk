@@ -1,0 +1,141 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Select, signal, writable } from '@lotexiu/typescript'
+import { FileUtils } from '@lotexiu/dom'
+import { useReactive } from '@lotexiu/react'
+import { canChooseOutput } from './engine'
+import type { EqualizerEngine } from './engine'
+import { switchProfile } from './state'
+
+export type TSource = 'demo' | 'file' | 'microphone' | 'tab'
+
+type TDevice = { readonly value: string; readonly label: string }
+
+const RAW_AUDIO = { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+const ALIAS_OUTPUTS = ['default', 'communications']
+const SYSTEM_OUTPUT: TDevice = { value: 'system', label: 'Saída padrão do sistema' }
+
+const SOURCE_MESSAGES: Readonly<Record<TSource, string>> = {
+	demo: 'Tocando um loop sintetizado no navegador.',
+	file: 'Tocando o arquivo escolhido em repetição. Nada é enviado para fora do navegador.',
+	microphone: 'Ouvindo o microfone, com configuração separada da música. O retorno fica mudo; ligue só com fone.',
+	tab: 'Captando outra aba. Se ouvir o som dobrado, abaixe o volume da aba original.',
+}
+
+const devicesOf = async (kind: MediaDeviceKind, fallback: string): Promise<TDevice[]> =>
+	(await navigator.mediaDevices.enumerateDevices())
+		.filter((device) => device.kind === kind && device.deviceId !== '' && !(kind === 'audiooutput' && ALIAS_OUTPUTS.includes(device.deviceId)))
+		.map((device, index) => ({ value: device.deviceId, label: device.label === '' ? `${fallback} ${index + 1}` : device.label }))
+
+export function useSources(engine: EqualizerEngine, report: (message: string) => void) {
+	const [source, setSource] = useState<TSource | null>(null)
+	const model = useMemo(() => {
+		const microphones = signal<readonly TDevice[]>([])
+		const outputs = signal<readonly TDevice[]>([SYSTEM_OUTPUT])
+		const chosenMicrophone = signal<string | undefined>(undefined)
+		const chosenOutput = signal<string | undefined>(SYSTEM_OUTPUT.value)
+		const monitor = signal(false)
+		return { microphones, outputs, chosenMicrophone, chosenOutput, monitor }
+	}, [])
+	const monitor = useReactive(model.monitor)
+
+	const stop = () => {
+		engine.stop()
+		setSource(null)
+		report('Captura encerrada.')
+	}
+
+	const start = async (next: TSource, begin: () => Promise<void>) => {
+		setSource(null)
+		switchProfile(next === 'microphone' ? 'input' : 'output')
+		try {
+			await begin()
+			setSource(next)
+			report(SOURCE_MESSAGES[next])
+		} catch (error) {
+			engine.stop()
+			report(error instanceof Error ? error.message : 'Não foi possível abrir essa fonte de áudio.')
+		}
+	}
+
+	const playDemo = () => start('demo', () => engine.playDemo())
+
+	const playFile = async () => {
+		const file = await FileUtils.choose({ accept: 'audio/*' })
+		if (file !== undefined) await start('file', () => engine.playFile(file))
+	}
+
+	const captureTab = () =>
+		start('tab', async () => {
+			const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: RAW_AUDIO })
+			if (stream.getAudioTracks().length === 0) {
+				stream.getTracks().forEach((track) => track.stop())
+				throw new Error('A captura veio sem áudio. Escolha uma aba e marque a opção de compartilhar o áudio.')
+			}
+			await engine.listen(stream, true, stop)
+		})
+
+	const listOutputs = async () => {
+		model.outputs.set([SYSTEM_OUTPUT, ...(await devicesOf('audiooutput', 'Saída'))])
+	}
+
+	const listen = (deviceId?: string) =>
+		start('microphone', async () => {
+			model.monitor.set(false)
+			const stream = await navigator.mediaDevices.getUserMedia({ audio: deviceId === undefined ? RAW_AUDIO : { ...RAW_AUDIO, deviceId: { exact: deviceId } } })
+			await engine.listen(stream, false, stop)
+			model.microphones.set(await devicesOf('audioinput', 'Microfone'))
+			model.chosenMicrophone.set(stream.getAudioTracks()[0].getSettings().deviceId)
+			await listOutputs()
+		})
+
+	const microphoneSelect = useMemo(
+		() =>
+			new Select<unknown, string>({
+				items: model.microphones,
+				value: writable<string | undefined>(
+					() => model.chosenMicrophone(),
+					(deviceId) => {
+						if (deviceId !== undefined && deviceId !== model.chosenMicrophone()) void listen(deviceId)
+					},
+				),
+			}),
+		[model],
+	)
+
+	const outputSelect = useMemo(
+		() =>
+			new Select<unknown, string>({
+				items: model.outputs,
+				value: writable<string | undefined>(
+					() => model.chosenOutput(),
+					(deviceId) => {
+						if (deviceId === undefined) return
+						model.chosenOutput.set(deviceId)
+						engine.setOutputDevice(deviceId === SYSTEM_OUTPUT.value ? '' : deviceId).catch(() => report('Não consegui usar essa saída.'))
+					},
+				),
+			}),
+		[engine, model],
+	)
+
+	const revealOutputs = async () => {
+		try {
+			const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+			stream.getTracks().forEach((track) => track.stop())
+			await listOutputs()
+			report('Agora escolha a saída na lista.')
+		} catch {
+			report('Sem a permissão de áudio o navegador não mostra as saídas.')
+		}
+	}
+
+	useEffect(() => {
+		if (canChooseOutput) void listOutputs()
+	}, [model])
+
+	useEffect(() => {
+		if (source === 'microphone') engine.setAudible(monitor)
+	}, [engine, source, monitor])
+
+	return { source, stop, playDemo, playFile, captureTab, listen: () => listen(), monitor: model.monitor, microphoneSelect, outputSelect, revealOutputs, canChooseOutput }
+}

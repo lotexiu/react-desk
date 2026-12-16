@@ -1,13 +1,12 @@
 import { useEffect, useRef } from 'react'
 import { LinearScale, LogScale } from '@lotexiu/typescript'
 import type { EqualizerEngine } from './engine'
-import { LIMITS } from './state'
+import { LIMITS } from './limits'
 
 const HEIGHT = 120
-const FRAME_MILLISECONDS = 1000 / 30
 const LEVELS: readonly [number, number] = [-100, -10]
 
-export function Spectrum({ engine, playing }: { engine: EqualizerEngine; playing: boolean }) {
+export function Spectrum({ engine, playing, framesPerSecond }: { engine: EqualizerEngine; playing: boolean; framesPerSecond: number }) {
 	const canvasReference = useRef<HTMLCanvasElement>(null)
 
 	useEffect(() => {
@@ -23,7 +22,7 @@ export function Spectrum({ engine, playing }: { engine: EqualizerEngine; playing
 		let levels = new Float32Array(0)
 		const paint = (now: number) => {
 			frame = requestAnimationFrame(paint)
-			if (now - painted < FRAME_MILLISECONDS - 1) return
+			if (now - painted < 1000 / framesPerSecond - 1) return
 			painted = now
 			const width = canvas.clientWidth
 			const ratio = devicePixelRatio
@@ -67,7 +66,7 @@ export function Spectrum({ engine, playing }: { engine: EqualizerEngine; playing
 		}
 		frame = requestAnimationFrame(paint)
 		return () => cancelAnimationFrame(frame)
-	}, [engine, playing])
+	}, [engine, playing, framesPerSecond])
 
 	return <canvas ref={canvasReference} role="img" aria-label="Espectro do som original e do processado" style={{ width: '100%', height: HEIGHT, display: 'block' }} />
 }

@@ -1,0 +1,105 @@
+import { useMemo, useRef } from 'react'
+import type { KeyboardEvent } from 'react'
+import { Copy, Download, Undo2, Upload } from 'lucide-react'
+import { BIQUAD_GAIN_TYPES, Select } from '@lotexiu/typescript'
+import { FileUtils } from '@lotexiu/dom'
+import { useReactive } from '@lotexiu/react'
+import { SelectView } from '../../ui/choice-controls'
+import { activeBands } from './filters'
+import { readEasyEffects, writeEasyEffects, writeEqualizerApo } from './formats'
+import { TYPE_GUIDE, regionOf } from './guide-texts'
+import { NumberField } from './number-field'
+import { PRESETS } from './presets'
+import { applySetting, currentSetting, distributeBands, equalizerBands, equalizerProfile, equalizerSelected, equalizerUndo, flattenGains, formatFrequency, removeBand, selectBand, selectedPreset, setBandCount, undoSetting } from './state'
+import type { TBand } from './types'
+
+const FILE_NAMES = { output: 'headset', input: 'microfone' } as const
+
+const summaryOf = (band: TBand) => (BIQUAD_GAIN_TYPES.includes(band.type) ? `${band.gain > 0 ? '+' : ''}${band.gain} dB` : TYPE_GUIDE[band.type].label)
+
+export function BandBar({ report }: { report: (message: string) => void }) {
+	const bands = useReactive(equalizerBands)
+	const selected = useReactive(equalizerSelected)
+	const previous = useReactive(equalizerUndo)
+	const stripReference = useRef<HTMLDivElement>(null)
+	const preset = useMemo(() => new Select<unknown, string>({ items: Object.entries(PRESETS).map(([value, { label }]) => ({ value, label })), value: selectedPreset }), [])
+	const active = activeBands(bands)
+
+	const load = async () => {
+		const file = await FileUtils.choose({ accept: '.json,application/json' })
+		if (file === undefined) return
+		try {
+			const loaded = readEasyEffects(await file.text())
+			applySetting(loaded)
+			const warning = loaded.approximated === 0 ? '' : ` ${loaded.approximated} banda(s) usam um tipo ou modo que não existe aqui e foram aproximadas.`
+			report(`Preset ${file.name} carregado.${warning}`)
+		} catch {
+			report('Não consegui ler esse arquivo. Use um preset .json do Easy Effects que tenha equalizador.')
+		}
+	}
+
+	const savePreset = () => {
+		const profile = equalizerProfile()
+		const name = `${FILE_NAMES[profile]}.json`
+		FileUtils.download(name, writeEasyEffects(currentSetting(), profile), 'application/json')
+		report(`${name} baixado. Importe nos presets de ${profile === 'input' ? 'entrada' : 'saída'} do Easy Effects.`)
+	}
+
+	const saveApo = () => {
+		const name = `${FILE_NAMES[equalizerProfile()]}-apo.txt`
+		FileUtils.download(name, writeEqualizerApo(currentSetting()))
+		report(`${name} baixado. No Easy Effects, abra o Equalizador e use “Import APO”.`)
+	}
+
+	const copy = () => {
+		navigator.clipboard.writeText(writeEasyEffects(currentSetting(), equalizerProfile())).then(
+			() => report('Preset copiado.'),
+			() => report('O navegador não deixou copiar. Use “Baixar preset”.'),
+		)
+	}
+
+	const removeFromStrip = (event: KeyboardEvent) => {
+		if (event.key !== 'Delete' && event.key !== 'Backspace') return
+		event.preventDefault()
+		event.stopPropagation()
+		removeBand(equalizerSelected())
+		requestAnimationFrame(() => stripReference.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus())
+	}
+
+	return (
+		<div className="card">
+			<div className="row">
+				<span className="small">Bandas</span>
+				<NumberField label="Quantidade de bandas" value={bands.length} onCommit={setBandCount} />
+				<button type="button" className="btn" data-size="small" title="Redistribui as frequências de 20 Hz a 20 kHz" onClick={distributeBands}>Distribuir</button>
+				<button type="button" className="btn" data-size="small" onClick={flattenGains}>Zerar ganhos</button>
+				<div className="equalizer-wide"><SelectView control={preset} label="Preset" placeholder="Personalizado" /></div>
+				{previous !== undefined && <button type="button" className="btn" data-size="small" onClick={undoSetting}><Undo2 size={14} aria-hidden /> Desfazer preset</button>}
+			</div>
+			<div className="row">
+				<button type="button" className="btn" data-size="small" onClick={() => void load()}><Upload size={14} aria-hidden /> Carregar preset</button>
+				<button type="button" className="btn" data-size="small" onClick={savePreset}><Download size={14} aria-hidden /> Baixar preset (.json)</button>
+				<button type="button" className="btn" data-size="small" onClick={saveApo}><Download size={14} aria-hidden /> Baixar APO (.txt)</button>
+				<button type="button" className="btn" data-size="small" onClick={copy}><Copy size={14} aria-hidden /> Copiar preset</button>
+			</div>
+			<div ref={stripReference} className="equalizer-strip" role="toolbar" aria-label="Bandas" onKeyDown={removeFromStrip}>
+				{bands.map((band, index) => (
+					<button
+						key={index}
+						type="button"
+						className="btn equalizer-chip"
+						data-kind={index === selected ? 'primary' : undefined}
+						data-inactive={active.includes(band) ? undefined : ''}
+						aria-pressed={index === selected}
+						title={`Banda ${index + 1} · ${formatFrequency(band.frequency)} · ${regionOf(band.frequency).name}`}
+						onClick={() => selectBand(index)}
+					>
+						<b>{index + 1}</b>
+						<span>{formatFrequency(band.frequency)}</span>
+						<span>{summaryOf(band)}</span>
+					</button>
+				))}
+			</div>
+		</div>
+	)
+}

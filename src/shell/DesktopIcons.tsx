@@ -12,6 +12,8 @@ import { deskArea } from '../core/viewport'
 import { APP_BY_ID } from '../apps/registry'
 import { shortcutDialog } from './ShortcutDialog'
 
+const ICON_GAP = 6
+
 type TSelectionBox = { readonly startX: number; readonly startY: number; readonly endX: number; readonly endY: number }
 
 function openShortcut(shortcut: TShortcut): void {
@@ -56,7 +58,7 @@ function DesktopIcon({ shortcut, selection }: { shortcut: TShortcut; selection: 
 			type="button"
 			className="desk-icon"
 			data-selected={selected ? '' : undefined}
-			style={{ translate: `${shortcut.x}px ${shortcut.y}px` }}
+			style={{ translate: `${shortcut.x}px ${shortcut.y}px`, width: ICON_CELL.width, height: ICON_CELL.height - ICON_GAP }}
 			title={`${shortcut.label} — duplo clique para abrir`}
 			onKeyDown={drag.keydown}
 			onPointerDownCapture={() => {

@@ -14,4 +14,4 @@ html[data-animated='false'] [data-style='cutout'] .window[data-framed] { animati
 [data-style='cutout'] .window-title { font-weight: 800; }
 [data-style='cutout'] .taskbar { border-top: 5px solid #fffdf5; }
 [data-style='cutout'] .desk-icon svg { filter: drop-shadow(2px 0 0 #fffdf5) drop-shadow(-2px 0 0 #fffdf5) drop-shadow(0 2px 0 #fffdf5) drop-shadow(0 -2px 0 #fffdf5) drop-shadow(3px 4px 0 rgba(20, 10, 40, 0.35)); color: #2b1f4a; }
-[data-style='cutout'] .desk-icon span { padding: 1px 6px; border-radius: 8px; background: #fffdf5; color: #2b1f4a; text-shadow: none; }
+[data-style='cutout'] .desk-icon span { padding: 1px 3px; border-radius: 8px; background: #fffdf5; color: #2b1f4a; text-shadow: none; }

@@ -13,7 +13,7 @@ Essa é a **versão de desenvolvimento**: é compilada no monorepo com o estado 
 - Barra de tarefas com menu de aplicativos, calendário no relógio, posição, altura, modo flutuante, centralizado e ocultação automática.
 - Estilos visuais, papel de parede com imagem ou vídeo, cursores e tela de bloqueio.
 - Notificações com histórico e sons opcionais.
-- Equalizador de áudio, um navegador de mentira (que também toca vídeos do YouTube) e um criador de apps em HTML, CSS e JavaScript.
+- Equalizador paramétrico com presets do Easy Effects e do Equalizer APO, um navegador de mentira (que também toca vídeos do YouTube) e um criador de apps em HTML, CSS e JavaScript.
 - Feedback: o app "Enviar feedback" abre uma issue já preenchida.
 
 ## Como rodar
