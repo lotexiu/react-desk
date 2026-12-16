@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Select, signal, writable } from '@lotexiu/typescript'
 import { FileUtils } from '@lotexiu/dom'
 import { useReactive } from '@lotexiu/react'
@@ -11,6 +11,7 @@ export type TSource = 'demo' | 'file' | 'microphone' | 'tab'
 type TDevice = { readonly value: string; readonly label: string }
 
 const RAW_AUDIO = { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+const SMALL_VIDEO = { frameRate: { max: 1 }, width: { max: 320 } }
 const ALIAS_OUTPUTS = ['default', 'communications']
 const SYSTEM_OUTPUT: TDevice = { value: 'system', label: 'Saída padrão do sistema' }
 
@@ -37,21 +38,26 @@ export function useSources(engine: EqualizerEngine, report: (message: string) =>
 		return { microphones, outputs, chosenMicrophone, chosenOutput, monitor }
 	}, [])
 	const monitor = useReactive(model.monitor)
+	const attemptReference = useRef(0)
 
 	const stop = () => {
+		attemptReference.current++
 		engine.stop()
 		setSource(null)
 		report('Captura encerrada.')
 	}
 
-	const start = async (next: TSource, begin: () => Promise<void>) => {
+	const start = async (next: TSource, begin: () => Promise<boolean>) => {
+		const attempt = ++attemptReference.current
 		setSource(null)
-		switchProfile(next === 'microphone' ? 'input' : 'output')
 		try {
-			await begin()
+			const started = await begin()
+			if (!started || attempt !== attemptReference.current) return
+			switchProfile(next === 'microphone' ? 'input' : 'output')
 			setSource(next)
 			report(SOURCE_MESSAGES[next])
 		} catch (error) {
+			if (attempt !== attemptReference.current) return
 			engine.stop()
 			report(error instanceof Error ? error.message : 'Não foi possível abrir essa fonte de áudio.')
 		}
@@ -66,12 +72,13 @@ export function useSources(engine: EqualizerEngine, report: (message: string) =>
 
 	const captureTab = () =>
 		start('tab', async () => {
-			const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: RAW_AUDIO })
-			if (stream.getAudioTracks().length === 0) {
+			const capture = async () => {
+				const stream = await navigator.mediaDevices.getDisplayMedia({ video: SMALL_VIDEO, audio: RAW_AUDIO })
+				if (stream.getAudioTracks().length > 0) return stream
 				stream.getTracks().forEach((track) => track.stop())
 				throw new Error('A captura veio sem áudio. Escolha uma aba e marque a opção de compartilhar o áudio.')
 			}
-			await engine.listen(stream, true, stop)
+			return (await engine.listen(capture, true, stop)) !== undefined
 		})
 
 	const listOutputs = async () => {
@@ -81,11 +88,12 @@ export function useSources(engine: EqualizerEngine, report: (message: string) =>
 	const listen = (deviceId?: string) =>
 		start('microphone', async () => {
 			model.monitor.set(false)
-			const stream = await navigator.mediaDevices.getUserMedia({ audio: deviceId === undefined ? RAW_AUDIO : { ...RAW_AUDIO, deviceId: { exact: deviceId } } })
-			await engine.listen(stream, false, stop)
+			const stream = await engine.listen(() => navigator.mediaDevices.getUserMedia({ audio: deviceId === undefined ? RAW_AUDIO : { ...RAW_AUDIO, deviceId: { exact: deviceId } } }), false, stop)
+			if (stream === undefined) return false
 			model.microphones.set(await devicesOf('audioinput', 'Microfone'))
 			model.chosenMicrophone.set(stream.getAudioTracks()[0].getSettings().deviceId)
 			await listOutputs()
+			return true
 		})
 
 	const microphoneSelect = useMemo(

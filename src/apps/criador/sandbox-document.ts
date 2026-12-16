@@ -6,7 +6,8 @@ const BASE_STYLE = `body { margin: 0; padding: 16px; font-family: system-ui, san
 button, input, select, textarea { font: inherit; padding: 6px 12px; border-radius: var(--radius); border: 1px solid var(--outline); background: var(--raised); color: var(--text); }
 button { cursor: pointer; }`
 
-const BOOTSTRAP = `const channel = '${SANDBOX_CHANNEL}'
+const bootstrap = (identity: string) => `const channel = '${SANDBOX_CHANNEL}'
+addEventListener('pagehide', () => parent.postMessage({ channel, leaving: '${identity}' }, '*'))
 const describe = (value) => {
 	try {
 		return typeof value === 'string' ? value : (JSON.stringify(value) ?? String(value))
@@ -24,9 +25,9 @@ addEventListener('message', (event) => {
 	document.documentElement.style.colorScheme = event.data.scheme
 })`
 
-const POLICY = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:"
+const POLICY = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'"
 
-export function sandboxDocument({ html, style, script }: TAppSource): string {
+export function sandboxDocument({ html, style, script }: TAppSource, identity: string): string {
 	return `<!doctype html>
 <html>
 <head>
@@ -34,7 +35,7 @@ export function sandboxDocument({ html, style, script }: TAppSource): string {
 <meta http-equiv="Content-Security-Policy" content="${POLICY}">
 <style>${BASE_STYLE}</style>
 <style>${style.replaceAll('</style', '<\\/style')}</style>
-<script>${BOOTSTRAP}</script>
+<script>${bootstrap(identity)}</script>
 </head>
 <body>
 ${html}

@@ -36,6 +36,7 @@ export class EqualizerEngine {
 	#outputDevice = ''
 	#audible = true
 	#request = 0
+	#closed = false
 
 	get analysers(): TAnalysers | null {
 		return this.#source === null ? null : this.#graph
@@ -58,31 +59,42 @@ export class EqualizerEngine {
 		output.gain.setTargetAtTime(this.#audible ? settings.volume : 0, context.currentTime, SMOOTHING_SECONDS)
 	}
 
-	async playDemo() {
-		const request = this.#begin()
-		const graph = await this.#resume()
-		if (request !== this.#request) return
-		this.#playBuffer(graph, createDemoLoop(graph.context))
+	open() {
+		this.#closed = false
 	}
 
-	async playFile(file: File) {
+	async playDemo(): Promise<boolean> {
+		if (this.#closed) return false
+		const request = this.#begin()
+		const graph = await this.#resume()
+		if (request !== this.#request) return false
+		this.#playBuffer(graph, createDemoLoop(graph.context))
+		return true
+	}
+
+	async playFile(file: File): Promise<boolean> {
+		if (this.#closed) return false
 		const request = this.#begin()
 		const graph = await this.#resume()
 		const buffer = await graph.context.decodeAudioData(await file.arrayBuffer())
-		if (request !== this.#request) return
+		if (request !== this.#request) return false
 		this.#playBuffer(graph, buffer)
+		return true
 	}
 
-	async listen(stream: MediaStream, audible: boolean, onEnd: () => void) {
+	async listen(capture: () => Promise<MediaStream>, audible: boolean, onEnd: () => void): Promise<MediaStream | undefined> {
+		if (this.#closed) return undefined
 		const request = this.#begin()
 		const graph = await this.#resume()
+		const stream = await capture()
 		if (request !== this.#request) {
 			stream.getTracks().forEach((track) => track.stop())
-			return
+			return undefined
 		}
 		this.#stream = stream
 		stream.getAudioTracks()[0].addEventListener('ended', onEnd)
 		this.#connect(graph.context.createMediaStreamSource(stream), audible)
+		return stream
 	}
 
 	async setOutputDevice(deviceId: string) {
@@ -105,6 +117,7 @@ export class EqualizerEngine {
 	}
 
 	dispose() {
+		this.#closed = true
 		this.stop()
 		void this.#graph?.context.close()
 		this.#graph = null

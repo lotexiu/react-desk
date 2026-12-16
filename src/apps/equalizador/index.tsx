@@ -35,7 +35,10 @@ export function EqualizerLab() {
 	const showSpectrum = useReactive(spectrumShown)
 	const rate = useReactive(spectrumRate)
 
-	useEffect(() => () => engine.dispose(), [engine])
+	useEffect(() => {
+		engine.open()
+		return () => engine.dispose()
+	}, [engine])
 	useEffect(() => {
 		const heard = hearing && comparison !== undefined ? comparison : { bands, preamp }
 		engine.apply({ filters: enabled ? filtersFor(heard.bands) : [], preamp: enabled ? heard.preamp : 0, volume })

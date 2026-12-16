@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { IdUtils } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
 import { deskTheme } from '../../themes/engine'
 import { SANDBOX_CHANNEL, sandboxDocument } from './sandbox-document'
@@ -10,6 +11,9 @@ export function AppSandbox({ source, title, onMessage }: { source: TAppSource; t
 	const frameReference = useRef<HTMLIFrameElement>(null)
 	const variables = useReactive(deskTheme.tokens) as Readonly<Record<string, string>>
 	const scheme = useReactive(deskTheme.mode)
+	const [left, setLeft] = useState<string | null>(null)
+	const { html, style, script } = source
+	const identity = useMemo(() => IdUtils.short(), [html, style, script])
 
 	const paint = useCallback(() => {
 		frameReference.current?.contentWindow?.postMessage({ channel: SANDBOX_CHANNEL, variables, scheme }, '*')
@@ -19,19 +23,26 @@ export function AppSandbox({ source, title, onMessage }: { source: TAppSource; t
 
 	useEffect(() => {
 		const receive = (event: MessageEvent) => {
-			if (event.source !== frameReference.current?.contentWindow || event.data?.channel !== SANDBOX_CHANNEL) return
+			if (event.data?.channel !== SANDBOX_CHANNEL) return
+			if (event.data.leaving !== undefined) {
+				if (event.data.leaving === identity) setLeft(identity)
+				return
+			}
+			if (event.source !== frameReference.current?.contentWindow) return
 			onMessage?.({ level: event.data.level, text: String(event.data.text) })
 		}
 		window.addEventListener('message', receive)
 		return () => window.removeEventListener('message', receive)
-	}, [onMessage])
+	}, [onMessage, identity])
+
+	if (left === identity) return <p className="muted small" role="alert">O app tentou abrir outro endereço e foi interrompido.</p>
 
 	return (
 		<iframe
 			ref={frameReference}
 			title={title}
 			sandbox="allow-scripts allow-forms"
-			srcDoc={sandboxDocument(source)}
+			srcDoc={sandboxDocument({ html, style, script }, identity)}
 			onLoad={paint}
 			style={{ width: '100%', height: '100%', border: 0, display: 'block' }}
 		/>

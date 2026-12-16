@@ -31,7 +31,7 @@ const changeDraft = (field: keyof TAppSource | 'name', value: string) => draft.s
 export function AppCreator() {
 	const current = useReactive(draft)
 	const saved = useReactive(userApps)
-	const [running, setRunning] = useState(() => ({ run: 0, source: draft() as TAppSource }))
+	const [running, setRunning] = useState<{ readonly run: number; readonly source: TAppSource | null }>({ run: 0, source: null })
 	const [messages, setMessages] = useState<readonly TAppMessage[]>([])
 	const name = useMemo(() => new TextField<unknown>({ maxLength: 28, value: writable(() => draft().name, (value) => changeDraft('name', value)) }), [])
 	const tabs = useMemo(() => new Tabs<{ value: string; label: string }, string>({ items: LANGUAGES }), [])
@@ -57,6 +57,11 @@ export function AppCreator() {
 	function run(source: TAppSource) {
 		setMessages([])
 		setRunning((previous) => ({ run: previous.run + 1, source }))
+	}
+
+	function stop() {
+		setMessages([])
+		setRunning((previous) => ({ run: previous.run + 1, source: null }))
 	}
 
 	const save = () => {
@@ -93,7 +98,7 @@ export function AppCreator() {
 				</div>
 				<div className="card">
 					<div style={{ height: 300 }}>
-						<AppSandbox key={running.run} source={running.source} title="Pré-visualização" onMessage={collect} />
+						{running.source === null ? <p className="muted small">O código não roda sozinho. Clique em Executar para ver o app.</p> : <AppSandbox key={running.run} source={running.source} title="Pré-visualização" onMessage={collect} />}
 					</div>
 					<span className="small muted">Console</span>
 					<div className="code" style={{ height: 90 }}>
@@ -115,7 +120,7 @@ export function AppCreator() {
 								data-size="small"
 								onClick={() => {
 									draft.set(app)
-									run(app)
+									stop()
 								}}
 							>
 								<Pencil size={14} aria-hidden /> Editar
