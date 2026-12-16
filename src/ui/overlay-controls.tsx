@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { Dialog, Popover } from '@lotexiu/typescript'
-import { useFloating, useFocusTrap, useOutsidePointer, usePart, useReactive } from '@lotexiu/react'
+import { useFloating, useFocusTrap, useLayer, useOutsidePointer, usePart, useReactive } from '@lotexiu/react'
 
 export function DialogView({ control, title, description, actions }: { control: Dialog; title: string; description?: string; actions: ReactNode }) {
 	const backdrop = usePart(() => control.parts.backdrop(), [control])
@@ -12,6 +12,7 @@ export function DialogView({ control, title, description, actions }: { control: 
 	const open = useReactive(control.value)
 	const panelReference = useRef<HTMLDivElement>(null)
 	useFocusTrap(panelReference, open)
+	useLayer(control, control.value)
 	if (!open) return null
 	return createPortal(
 		<div {...backdrop} className="scrim" onPointerDown={(event) => { if (event.target === event.currentTarget) control.interactOutside() }}>
@@ -33,6 +34,7 @@ export function PopoverView({ control, triggerLabel, triggerName, triggerClassNa
 	const contentReference = useRef<HTMLDivElement>(null)
 	const position = useFloating(control, triggerReference, contentReference)
 	useOutsidePointer([triggerReference, contentReference], control.interactOutside, open)
+	useLayer(control, control.value)
 	return (
 		<>
 			<button type="button" {...trigger} ref={triggerReference} className={triggerClassName} aria-label={triggerName} title={triggerName} onClick={control.toggle}>{triggerLabel}</button>

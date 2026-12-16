@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Menu } from '@lotexiu/typescript'
-import { useOutsidePointer, usePart, useReactive, useSubscribe } from '@lotexiu/react'
+import { useLayer, useOutsidePointer, usePart, useReactive, useSubscribe } from '@lotexiu/react'
 import { closeContextMenu, contextMenu } from '../core/context-menu'
 import type { TContextMenuState } from '../core/context-menu'
 import { MenuEntry } from '../ui/navigation-controls'
@@ -34,6 +34,7 @@ function OpenContextMenu({ state }: { state: TContextMenuState }) {
 		if (!open && contextMenu() === state) closeContextMenu()
 	})
 	useOutsidePointer([rootReference], control.interactOutside, true)
+	useLayer(control, control.value)
 	return (
 		<div {...menu} ref={rootReference} tabIndex={-1} className="popup" style={{ left: position.x, top: position.y }} onKeyDown={control.keydown} onContextMenu={(event) => event.preventDefault()}>
 			{entries.map((entry) => (

@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import type { MouseEvent } from 'react'
 import { Check, ChevronDown } from 'lucide-react'
 import type { Combobox, Listbox, Select } from '@lotexiu/typescript'
-import { useOutsidePointer, usePart, useReactive } from '@lotexiu/react'
+import { useLayer, useOutsidePointer, usePart, useReactive } from '@lotexiu/react'
 
 type TChoiceControl = Select<unknown, string> | Combobox<unknown, string> | Listbox<unknown, string>
 
@@ -25,6 +25,7 @@ export function SelectView({ control, label, placeholder = 'Selecione…' }: { c
 	const entries = useReactive(control.collection.entries)
 	const selectedLabel = useReactive(control.selectedLabel)
 	const open = useReactive(control.open)
+	useLayer(control, control.open)
 	return (
 		<div style={{ position: 'relative', width: '100%' }}>
 			<span {...labelPart} hidden>{label}</span>
@@ -50,6 +51,7 @@ export function ComboboxView({ control, label }: { control: Combobox<unknown, st
 	const open = useReactive(control.open)
 	const rootReference = useRef<HTMLDivElement>(null)
 	useOutsidePointer([rootReference], control.interactOutside, open)
+	useLayer(control, control.open)
 	return (
 		<div ref={rootReference} style={{ position: 'relative', width: '100%' }}>
 			<input {...input} className="field" aria-label={label} value={text} placeholder="Digite para buscar…" onChange={(event) => control.input(event.target.value)} onKeyDown={control.keydown} onBlur={control.commit} onClick={control.show} />

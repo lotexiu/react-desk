@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Menu, Pagination, Tabs } from '@lotexiu/typescript'
-import { useOutsidePointer, usePart, useReactive } from '@lotexiu/react'
+import { useLayer, useOutsidePointer, usePart, useReactive } from '@lotexiu/react'
 
 function TabButton({ control, tabKey, label }: { control: Tabs<unknown, string>; tabKey: string; label: string }) {
 	const tab = usePart(() => control.parts.tab(tabKey), [control, tabKey])
@@ -51,6 +51,7 @@ export function MenuView({ control, label }: { control: Menu<unknown, string>; l
 	const rootReference = useRef<HTMLDivElement>(null)
 	const listReference = useRef<HTMLDivElement>(null)
 	useOutsidePointer([rootReference], control.interactOutside, open)
+	useLayer(control, control.value)
 	return (
 		<div ref={rootReference} style={{ position: 'relative', display: 'inline-block' }}>
 			<button type="button" {...trigger} className="btn" onClick={() => { control.toggle(); listReference.current?.focus() }} onKeyDown={(event) => { if (control.keydown(event)) listReference.current?.focus() }}>
