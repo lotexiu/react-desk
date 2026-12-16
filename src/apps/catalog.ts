@@ -1,4 +1,5 @@
 import { registerApps } from './registry'
+import { equalizadorApp } from './equalizador/definition'
 import { vitrineApp } from './vitrine/definition'
 import { janelasApp } from './janelas/definition'
 import { monitorApp } from './monitor/definition'
@@ -27,6 +28,7 @@ registerApps([
 	formularioApp,
 	graficosApp,
 	visualizadorApp,
+	equalizadorApp,
 	janelasApp,
 	virtualApp,
 	monitorApp,

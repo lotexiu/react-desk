@@ -159,6 +159,18 @@ export const HELP_TOPICS: readonly THelpTopic[] = [
 		],
 	},
 	{
+		id: 'equalizador',
+		title: 'Equalizador e áudio',
+		group: 'Dados',
+		summary: 'Filtros biquad, escala logarítmica e Web Audio.',
+		related: ['graficos', 'headless'],
+		sections: [
+			{ paragraphs: ['Cada banda é um filtro de segunda ordem. O BiquadUtils calcula quantos decibéis ele soma em cada frequência com as mesmas fórmulas que o BiquadFilterNode do navegador usa, então a curva desenhada é o que toca.'] },
+			{ heading: 'Curva de várias bandas', paragraphs: ['A resposta de uma cadeia é a soma das respostas, em decibéis.'], code: "BiquadUtils.response([{ type: 'peaking', frequency: 1000, gain: 6, quality: 1.4 }], [100, 1000, 10000], 48000)" },
+			{ heading: 'Eixo de frequência', paragraphs: ['O ouvido percebe razões, não diferenças: a LogScale dá o mesmo espaço para 100–1000 Hz e 1–10 kHz.'], code: "const x = new LogScale([20, 20000], [0, 600])\nx.map(200)\nx.invert(400)" },
+		],
+	},
+	{
 		id: 'atalhos',
 		title: 'Atalhos e teclado',
 		group: 'Começando',
