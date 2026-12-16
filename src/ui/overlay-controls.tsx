@@ -25,7 +25,7 @@ export function DialogView({ control, title, description, actions }: { control: 
 	)
 }
 
-export function PopoverView({ control, triggerLabel, children }: { control: Popover; triggerLabel: string; children: ReactNode }) {
+export function PopoverView({ control, triggerLabel, triggerName, triggerClassName = 'btn', children }: { control: Popover; triggerLabel: ReactNode; triggerName?: string; triggerClassName?: string; children: ReactNode }) {
 	const trigger = usePart(() => control.parts.trigger(), [control])
 	const content = usePart(() => control.parts.content(), [control])
 	const open = useReactive(control.value)
@@ -35,7 +35,7 @@ export function PopoverView({ control, triggerLabel, children }: { control: Popo
 	useOutsidePointer([triggerReference, contentReference], control.interactOutside, open)
 	return (
 		<>
-			<button type="button" {...trigger} ref={triggerReference} className="btn" onClick={control.toggle}>{triggerLabel}</button>
+			<button type="button" {...trigger} ref={triggerReference} className={triggerClassName} aria-label={triggerName} title={triggerName} onClick={control.toggle}>{triggerLabel}</button>
 			{open && createPortal(
 				<div {...content} ref={contentReference} className="popup" style={{ left: position?.x ?? 0, top: position?.y ?? 0, visibility: position === undefined ? 'hidden' : 'visible' }} onKeyDown={control.keydown}>
 					{children}

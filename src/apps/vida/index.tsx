@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Eraser, Play, Pause, Shuffle, StepForward } from 'lucide-react'
-import { Matrix, Random, Series, Signal, Slider, signal, ticker } from '@lotexiu/typescript'
+import { Matrix, Random, Series, Signal, Slider, signal } from '@lotexiu/typescript'
 import { useReactive, useSubscribe } from '@lotexiu/react'
+import { useTicker } from '../../ui/use-ticker'
 import { SliderView } from '../../ui/controls'
 import { LineChart } from '../../ui/line-chart'
 import { PageHeader } from '../../ui/page-header'
@@ -38,7 +39,7 @@ export function LifeLab() {
 	const speed = useMemo(() => new Slider({ min: 0, max: SPEEDS.length - 1, step: 1, value: 2, format: (index) => `${SPEEDS[index]} ms` }), [])
 	const speedIndex = useReactive(speed.value)
 	const [running, setRunning] = useState(false)
-	const clock = useMemo(() => ticker(SPEEDS[speedIndex], { autoStart: running }), [speedIndex, running])
+	const clock = useTicker(SPEEDS[speedIndex], running)
 	const generationValue = useReactive(generation)
 	const populationValues = useReactive(population.values)
 	const latestPopulation = useReactive(population.latest)
@@ -82,7 +83,6 @@ export function LifeLab() {
 
 	useSubscribe(world.data, draw)
 	useSubscribe(clock.count, step)
-	useEffect(() => () => clock.dispose(), [clock])
 	useEffect(() => draw())
 
 	const cellAt = (event: React.PointerEvent<HTMLCanvasElement>): [number, number] => {

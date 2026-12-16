@@ -1,13 +1,12 @@
 import { useReactive } from '@lotexiu/react'
 import { desk } from '../../core/desk'
-import { allProfiles, profileVersion } from '../../core/profiles'
+import { profileSnapshot } from '../../core/profiles'
 
 export function Processes() {
-	useReactive(profileVersion)
 	const windows = useReactive(desk.windows)
-	const profiles = allProfiles()
+	const profiles = useReactive(profileSnapshot)
 	const rows = windows.map((managed) => {
-		const profile = profiles.find((candidate) => candidate.appId === managed.data.app.id)
+		const profile = profiles.get(managed.data.app.id)
 		return { id: managed.id, app: managed.data.app, profile }
 	}).sort((left, right) => (right.profile?.totalMilliseconds ?? 0) - (left.profile?.totalMilliseconds ?? 0))
 	const grandTotal = rows.reduce((sum, row) => sum + (row.profile?.totalMilliseconds ?? 0), 0)

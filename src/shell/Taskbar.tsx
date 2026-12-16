@@ -1,24 +1,58 @@
-import { LayoutGrid, Moon, Palette, Sparkles, Sun } from 'lucide-react'
-import { ticker } from '@lotexiu/typescript'
+import { Moon, Palette, Sparkles, Sun, Monitor } from 'lucide-react'
 import { useReactive } from '@lotexiu/react'
-import { useMemo } from 'react'
+import type { TManagedWindow } from '@lotexiu/typescript'
+import type { TAppWindowData } from '../core/types'
+import { openContextMenu } from '../core/context-menu'
 import { desk, openApp } from '../core/desk'
 import { framesPerSecond } from '../core/metrics'
+import { PANEL_FLOAT_MARGIN, panelAlignment, panelAutoHide, panelFitContent, panelFloating, panelFrameRate, panelLabels, panelPosition, panelSize, panelThickness } from '../core/panel'
+import type { TPanelPosition } from '../core/panel'
 import { EFFECT_CHOICE_BY_ID, cycleEffect, mouseEffect } from '../effects/registry'
 import { deskTheme } from '../themes/engine'
 import { APP_BY_ID } from '../apps/registry'
-
-const clockFormat = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-
-function Clock() {
-	const clock = useMemo(() => ticker(1000, { autoStart: true }), [])
-	useReactive(clock.count)
-	return <span>{clockFormat.format(new Date())}</span>
-}
+import { ClockPopup } from './ClockPopup'
+import { StartMenu } from './StartMenu'
 
 function FrameRate() {
 	const latest = useReactive(framesPerSecond.latest)
-	return <span title="Quadros por segundo">{latest === undefined ? '— fps' : `${Math.round(latest)} fps`}</span>
+	return <span title="Quadros por segundo">{latest === undefined ? '—' : Math.round(latest)} fps</span>
+}
+
+function openById(appId: string): void {
+	const app = APP_BY_ID.get(appId)
+	if (app !== undefined) openApp(app)
+}
+
+function showDesktop(): void {
+	const windows = desk.windows()
+	const anyVisible = windows.some((managed) => managed.frame.state() !== 'minimized')
+	for (const managed of windows) {
+		if (anyVisible) managed.frame.minimize()
+		else managed.frame.restore()
+	}
+}
+
+function TaskButton({ managed, active, showLabel }: { managed: TManagedWindow<TAppWindowData>; active: boolean; showLabel: boolean }) {
+	const state = useReactive(managed.frame.state)
+	const Icon = managed.data.app.icon
+	return (
+		<button
+			type="button"
+			className="task"
+			title={managed.data.app.title}
+			data-active={active ? '' : undefined}
+			data-minimized={state === 'minimized' ? '' : undefined}
+			onClick={() => desk.toggle(managed.id)}
+			onContextMenu={(event) => openContextMenu(event, [
+				{ label: 'Minimizar', run: () => managed.frame.minimize() },
+				{ label: 'Maximizar / restaurar', run: () => { desk.focus(managed.id); managed.frame.toggleMaximize() } },
+				{ label: 'Fechar', run: () => desk.close(managed.id) },
+			])}
+		>
+			<Icon size={16} aria-hidden />
+			{showLabel && <span>{managed.data.app.title}</span>}
+		</button>
+	)
 }
 
 export function Taskbar() {
@@ -26,44 +60,61 @@ export function Taskbar() {
 	const active = useReactive(desk.active)
 	const mode = useReactive(deskTheme.mode)
 	const effect = useReactive(mouseEffect)
+	const position = useReactive(panelPosition) as TPanelPosition
+	const size = useReactive(panelSize)
+	const floating = useReactive(panelFloating)
+	const fitContent = useReactive(panelFitContent)
+	const autoHide = useReactive(panelAutoHide)
+	const alignment = useReactive(panelAlignment)
+	const labels = useReactive(panelLabels)
+	const showFrameRate = useReactive(panelFrameRate)
 	const stableOrder = [...windows].sort((left, right) => left.id.localeCompare(right.id))
-	const gallery = APP_BY_ID.get('vitrine')
-	const themes = APP_BY_ID.get('temas')
+	const vertical = position === 'left' || position === 'right'
+	const thickness = panelThickness(position, size)
 
 	return (
-		<footer className="taskbar" role="toolbar" aria-label="Barra de tarefas">
-			<button className="btn" data-kind="primary" onClick={() => gallery && openApp(gallery)}>
-				<LayoutGrid size={16} aria-hidden /> Vitrine
-			</button>
-			<div className="taskbar-tasks">
-				{stableOrder.map((managed) => {
-					const Icon = managed.data.app.icon
-					return (
-						<button
-							key={managed.id}
-							className="task"
-							data-active={active?.id === managed.id ? '' : undefined}
-							data-minimized={managed.frame.state() === 'minimized' ? '' : undefined}
-							onClick={() => desk.toggle(managed.id)}
-						>
-							<Icon size={16} aria-hidden />
-							<span>{managed.data.app.title}</span>
-						</button>
-					)
-				})}
-			</div>
-			<div className="taskbar-tray">
-				<FrameRate />
-				<button className="btn" data-icon aria-label="Trocar efeito do mouse" title={`Efeito do mouse: ${EFFECT_CHOICE_BY_ID.get(effect)?.label ?? 'nenhum'}`} data-kind={effect === 'none' ? undefined : 'primary'} onClick={cycleEffect}>
-					<Sparkles size={16} aria-hidden />
-				</button>
-				<button className="btn" data-icon aria-label="Abrir temas" title="Temas" onClick={() => themes && openApp(themes)}>
-					<Palette size={16} aria-hidden />
-				</button>
-				<button className="btn" data-icon aria-label={mode === 'dark' ? 'Usar modo claro' : 'Usar modo escuro'} title="Claro / escuro" onClick={() => deskTheme.mode.set(mode === 'dark' ? 'light' : 'dark')}>
-					{mode === 'dark' ? <Sun size={16} aria-hidden /> : <Moon size={16} aria-hidden />}
-				</button>
-				<Clock />
+		<footer
+			className="taskbar"
+			role="toolbar"
+			aria-label="Barra de tarefas"
+			data-position={position}
+			data-floating={floating ? '' : undefined}
+			data-fit={fitContent ? '' : undefined}
+			data-autohide={autoHide ? '' : undefined}
+			data-align={alignment}
+			style={{ ...(vertical ? { width: thickness } : { height: thickness }), ['--panel-margin' as string]: `${floating ? PANEL_FLOAT_MARGIN : 0}px` }}
+			onContextMenu={(event) => openContextMenu(event, [
+				{ label: 'Configurar painel…', run: () => openById('configuracoes') },
+				{ label: 'Mostrar a área de trabalho', run: showDesktop },
+				{ label: floating ? 'Encostar na borda' : 'Deixar flutuante', run: () => panelFloating.set(!floating) },
+				{ label: alignment === 'center' ? 'Alinhar ao início' : 'Centralizar', run: () => panelAlignment.set(alignment === 'center' ? 'start' : 'center') },
+				{ label: autoHide ? 'Sempre visível' : 'Ocultar automaticamente', run: () => panelAutoHide.set(!autoHide) },
+				{ label: 'Monitor de recursos', run: () => openById('monitor') },
+			])}
+		>
+			<div className="taskbar-content">
+				<StartMenu position={position} />
+				<div className="taskbar-tasks">
+					{stableOrder.map((managed) => (
+						<TaskButton key={managed.id} managed={managed} active={active?.id === managed.id} showLabel={labels && !vertical} />
+					))}
+				</div>
+				<div className="taskbar-tray">
+					{showFrameRate && <FrameRate />}
+					<button type="button" className="btn" data-icon aria-label="Trocar efeito do mouse" title={`Efeito do mouse: ${EFFECT_CHOICE_BY_ID.get(effect)?.label ?? 'nenhum'}`} data-kind={effect === 'none' ? undefined : 'primary'} onClick={cycleEffect}>
+						<Sparkles size={16} aria-hidden />
+					</button>
+					<button type="button" className="btn" data-icon aria-label="Abrir temas" title="Temas" onClick={() => openById('temas')}>
+						<Palette size={16} aria-hidden />
+					</button>
+					<button type="button" className="btn" data-icon aria-label={mode === 'dark' ? 'Usar modo claro' : 'Usar modo escuro'} title="Claro / escuro" onClick={() => deskTheme.mode.set(mode === 'dark' ? 'light' : 'dark')}>
+						{mode === 'dark' ? <Sun size={16} aria-hidden /> : <Moon size={16} aria-hidden />}
+					</button>
+					<ClockPopup position={position} />
+					<button type="button" className="btn" data-icon aria-label="Mostrar a área de trabalho" title="Mostrar a área de trabalho" onClick={showDesktop}>
+						<Monitor size={16} aria-hidden />
+					</button>
+				</div>
 			</div>
 		</footer>
 	)

@@ -1,5 +1,3 @@
-export const TASKBAR_HEIGHT = 52
-
 export const STORAGE_KEYS = {
 	STYLE: 'atlas.style',
 	MODE: 'atlas.mode',

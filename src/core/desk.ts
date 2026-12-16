@@ -14,6 +14,7 @@ export function openApp(app: TAppDefinition): void {
 		return
 	}
 	const slot = desk.windows().length % CASCADE_SLOTS
-	const rect = { x: CASCADE_ORIGIN.x + slot * CASCADE_STEP, y: CASCADE_ORIGIN.y + slot * CASCADE_STEP, ...app.size }
+	const area = deskArea()
+	const rect = { x: area.x + CASCADE_ORIGIN.x + slot * CASCADE_STEP, y: area.y + CASCADE_ORIGIN.y + slot * CASCADE_STEP, ...app.size }
 	desk.open(app.id, { rect, minimum: { width: 280, height: 160 }, data: { app } })
 }

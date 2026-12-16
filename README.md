@@ -1,77 +1,27 @@
-# React + TypeScript + Vite
+# Atlas — react-desk
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Vitrine das bibliotecas [`@lotexiu`](https://github.com/lotexiu/ts-monorepo) em forma de área de trabalho: janelas, barra de tarefas configurável, temas, gráficos, controles headless, monitor de recursos e ajuda, tudo em React.
 
-Currently, two official plugins are available:
+**Ver funcionando:** https://lotexiu.github.io/ts-monorepo/react-desk/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Essa é a **versão de desenvolvimento**: é compilada no monorepo com o estado mais recente das bibliotecas (`workspace:*`), que pode estar à frente do que foi publicado no npm.
 
-## React Compiler
+## O que tem
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+- Janelas com arrastar, redimensionar, maximizar e minimizar.
+- Área de trabalho com atalhos arrastáveis, seleção por área, menu de contexto e atalhos criados por você.
+- Barra de tarefas com menu de aplicativos, calendário no relógio, posição, altura, modo flutuante, centralizado e ocultação automática.
+- Estilos visuais, papel de parede com imagem ou vídeo, cursores e tela de bloqueio.
+- Feedback: o app "Enviar feedback" abre uma issue já preenchida.
 
-Note: This will impact Vite dev & build performances.
+## Como rodar
 
-## Expanding the ESLint configuration
+Este repositório é um submódulo do monorepo e depende das bibliotecas por `workspace:*`, então rode a partir dele:
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+git clone https://github.com/lotexiu/ts-monorepo.git
+cd ts-monorepo
+pnpm start
+pnpm build
+pnpm --filter react-desk dev
 ```

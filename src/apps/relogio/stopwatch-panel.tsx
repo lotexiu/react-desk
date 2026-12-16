@@ -1,7 +1,8 @@
-import { useEffect, useMemo } from 'react'
+import { useMemo } from 'react'
 import { Flag, Pause, Play, RotateCcw } from 'lucide-react'
-import { StopWatch, signal, ticker } from '@lotexiu/typescript'
-import { useReactive } from '@lotexiu/react'
+import { StopWatch, signal } from '@lotexiu/typescript'
+import { useReactive, useTracked } from '@lotexiu/react'
+import { useTicker } from '../../ui/use-ticker'
 
 const REFRESH_MILLISECONDS = 33
 const SECONDS_PER_MINUTE = 60
@@ -17,13 +18,14 @@ function formatDuration(milliseconds: number): string {
 export function StopwatchPanel() {
 	const stopwatch = useMemo(() => new StopWatch(), [])
 	const state = useMemo(() => signal<'idle' | 'running' | 'paused'>('idle'), [])
-	const refresh = useMemo(() => ticker(REFRESH_MILLISECONDS, { autoStart: true }), [])
-	useEffect(() => () => refresh.dispose(), [refresh])
+	const refresh = useTicker(REFRESH_MILLISECONDS)
 	const status = useReactive(state)
 	const laps = useReactive(stopwatch.laps)
 	const average = useReactive(stopwatch.average)
-	useReactive(refresh.count)
-	const current = status === 'idle' ? 0 : stopwatch.current()
+	const current = useTracked(() => {
+		refresh.count()
+		return status === 'idle' ? 0 : stopwatch.current()
+	}, [status])
 	const total = laps.reduce((sum, lap) => sum + lap, 0) + current
 	const best = laps.length === 0 ? undefined : Math.min(...laps)
 	return (

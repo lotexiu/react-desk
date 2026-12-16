@@ -17,6 +17,8 @@ import { buscaApp } from './busca/definition'
 import { dinheiroApp } from './dinheiro/definition'
 import { vidaApp } from './vida/definition'
 import { papelDeParedeApp } from './papel-de-parede/definition'
+import { configuracoesApp } from './configuracoes/definition'
+import { feedbackApp } from './feedback/definition'
 import { ajudaApp } from './help/definition'
 
 registerApps([
@@ -39,4 +41,6 @@ registerApps([
 	dinheiroApp,
 	vidaApp,
 	papelDeParedeApp,
+	configuracoesApp,
+	feedbackApp,
 ])

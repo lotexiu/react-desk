@@ -1,4 +1,4 @@
-import { Series, signal } from '@lotexiu/typescript'
+import { computed, Series, signal } from '@lotexiu/typescript'
 
 const PROFILE_SAMPLES_KEPT = 60
 const NOTIFY_INTERVAL_MILLISECONDS = 500
@@ -12,7 +12,7 @@ export type TRenderProfile = {
 }
 
 const profiles = new Map<string, TRenderProfile>()
-export const profileVersion = signal(0)
+const profileVersion = signal(0)
 let notifyScheduled = false
 
 export function recordRender(appId: string, milliseconds: number): void {
@@ -33,10 +33,7 @@ export function recordRender(appId: string, milliseconds: number): void {
 	}, NOTIFY_INTERVAL_MILLISECONDS)
 }
 
-export function profileOf(appId: string): TRenderProfile | undefined {
-	return profiles.get(appId)
-}
-
-export function allProfiles(): readonly TRenderProfile[] {
-	return [...profiles.values()]
-}
+export const profileSnapshot = computed<ReadonlyMap<string, TRenderProfile>>(() => {
+	profileVersion()
+	return new Map([...profiles].map(([appId, profile]) => [appId, { ...profile }]))
+})

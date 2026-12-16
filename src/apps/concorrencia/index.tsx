@@ -1,6 +1,7 @@
-import { useEffect, useMemo } from 'react'
-import { Random, Slider, signal, ticker } from '@lotexiu/typescript'
+import { useMemo } from 'react'
+import { Random, Slider, signal } from '@lotexiu/typescript'
 import { useReactive, useSubscribe } from '@lotexiu/react'
+import { useTicker } from '../../ui/use-ticker'
 import { SliderView } from '../../ui/controls'
 import { PageHeader } from '../../ui/page-header'
 import { PRIORITY_LABELS, Scheduler } from './scheduler'
@@ -29,11 +30,10 @@ export function ConcurrencyLab() {
 	const scheduler = useMemo(() => new Scheduler(permits), [permits])
 	const random = useMemo(() => new Random(8), [])
 	const tasks = useReactive(scheduler.tasks)
-	const refresh = useMemo(() => ticker(50, { autoStart: true }), [])
+	const refresh = useTicker(50)
 	const clock = useMemo(() => signal(0), [])
 	useSubscribe(refresh.count, () => clock.set(performance.now()))
 	const now = useReactive(clock)
-	useEffect(() => () => refresh.dispose(), [refresh])
 	const running = tasks.filter((task) => task.state === 'running')
 	const queued = tasks.filter((task) => task.state === 'queued').sort((left, right) => PRIORITIES.indexOf(left.priority) - PRIORITIES.indexOf(right.priority) || left.id - right.id)
 	const finished = tasks.filter((task) => task.state === 'done')

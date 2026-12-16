@@ -1,11 +1,10 @@
 import { useReactive } from '@lotexiu/react'
 import { describeLibrary } from '../core/library-info'
-import { profileOf, profileVersion } from '../core/profiles'
+import { profileSnapshot } from '../core/profiles'
 import type { TAppDefinition } from '../core/types'
 
 export function WindowInfo({ app }: { app: TAppDefinition }) {
-	useReactive(profileVersion)
-	const profile = profileOf(app.id)
+	const profile = useReactive(profileSnapshot).get(app.id)
 	const average = profile === undefined || profile.renders === 0 ? undefined : profile.totalMilliseconds / profile.renders
 	return (
 		<aside className="window-info" aria-label={`O que ${app.title} usa`}>

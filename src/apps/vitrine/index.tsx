@@ -9,6 +9,7 @@ import { APPS } from '../registry'
 import { openHelpTopic } from '../help/state'
 
 const ALL = 'todos'
+const FROM_NPM = import.meta.env.VITE_CHANNEL === 'npm'
 
 function matches(app: TAppDefinition, query: string): boolean {
 	if (query === '') return true
@@ -26,7 +27,10 @@ function Vitrine() {
 		<div className="page">
 			<div className="row">
 				<div className="grow">
-					<h1>Atlas</h1>
+					<div className="row" style={{ gap: 10 }}>
+						<h1>Atlas</h1>
+						{!FROM_NPM && <span className="badge" data-tone="warning" title="Compilada no monorepo, com o estado mais recente das bibliotecas (workspace:*), antes de irem para o npm">versão dev</span>}
+					</div>
 					<p className="muted">Exemplos vivos de tudo o que as bibliotecas @lotexiu fazem. Abra, mexa, leia o código e a explicação.</p>
 				</div>
 				<button className="btn" onClick={() => openHelpTopic('inicio')}>Como usar</button>

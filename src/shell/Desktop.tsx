@@ -1,13 +1,17 @@
 import { useEffect } from 'react'
 import { useReactive } from '@lotexiu/react'
-import { desk, openApp } from '../core/desk'
+import { desk } from '../core/desk'
 import { deskTheme } from '../themes/engine'
 import type { TStyleInfo } from '../themes/types'
-import { APPS, DESKTOP_SHORTCUTS } from '../apps/registry'
 import { PhysicsLayer } from '../effects/PhysicsLayer'
 import { WallpaperLayer } from '../ui/wallpaper-layer'
 import { wallpaper, wallpaperEnabled } from '../core/wallpaper'
 import { Taskbar } from './Taskbar'
+import { DesktopIcons } from './DesktopIcons'
+import { ContextMenuHost } from './ContextMenuHost'
+import { LockScreen } from './LockScreen'
+import { ShortcutDialog } from './ShortcutDialog'
+import { cursorChoice } from '../core/panel'
 import { WindowView } from './WindowView'
 
 const SHEEN_SELECTOR = '.window-sheen'
@@ -43,6 +47,10 @@ function useMouseVariables(): void {
 export function Desktop() {
 	useMouseVariables()
 	const windows = useReactive(desk.windows)
+	const cursor = useReactive(cursorChoice)
+	useEffect(() => {
+		document.documentElement.dataset.cursor = cursor ?? 'default'
+	}, [cursor])
 	const info = useReactive(deskTheme.components) as TStyleInfo
 	const Background = info.Background
 	const wallpaperOn = useReactive(wallpaperEnabled)
@@ -53,24 +61,15 @@ export function Desktop() {
 	return (
 		<div className="desk">
 			<div className="desk-background">{showWallpaper ? <WallpaperLayer /> : Background === undefined ? null : <Background />}</div>
-			<nav className="desk-icons" aria-label="Atalhos">
-				{DESKTOP_SHORTCUTS.map((id) => {
-					const app = APPS.find((candidate) => candidate.id === id)
-					if (app === undefined) return null
-					const Icon = app.icon
-					return (
-						<button key={id} className="desk-icon" onDoubleClick={() => openApp(app)} onClick={(event) => event.detail === 0 && openApp(app)} title={`${app.title} — duplo clique para abrir`}>
-							<Icon size={30} aria-hidden />
-							<span>{app.title}</span>
-						</button>
-					)
-				})}
-			</nav>
+			<DesktopIcons />
 			{stableOrder.map((managed) => (
 				<WindowView key={managed.id} managed={managed} />
 			))}
 			<PhysicsLayer />
 			<Taskbar />
+			<ShortcutDialog />
+			<ContextMenuHost />
+			<LockScreen />
 		</div>
 	)
 }

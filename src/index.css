@@ -1,4 +1,5 @@
 @import './themes/base.css';
+@import './themes/cursors.css';
 @import './themes/styles/aurora.css';
 @import './themes/styles/terminal.css';
 @import './themes/styles/paper.css';
