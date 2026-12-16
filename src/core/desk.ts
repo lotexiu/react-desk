@@ -18,8 +18,15 @@ export const workspaceOf = (id: string) => windowWorkspaces().get(id) ?? WORKSPA
 
 export const windowsHere = () => desk.windows().filter((managed) => workspaceOf(managed.id) === currentWorkspace())
 
+function focusTopHere(): void {
+	const visible = windowsHere().filter((managed) => managed.frame.state() !== 'minimized')
+	const top = visible.sort((left, right) => desk.layerOf(right.id) - desk.layerOf(left.id))[0]
+	if (top !== undefined) desk.focus(top.id)
+}
+
 export function moveToWorkspace(id: string, workspace: string): void {
 	windowWorkspaces.set(new Map(windowWorkspaces()).set(id, workspace))
+	focusTopHere()
 }
 
 desk.windows.subscribe(() => {
@@ -27,11 +34,7 @@ desk.windows.subscribe(() => {
 	windowWorkspaces.set(new Map(desk.windows().map((managed) => [managed.id, known.get(managed.id) ?? currentWorkspace() ?? WORKSPACES[0]])))
 })
 
-currentWorkspace.subscribe(() => {
-	const visible = windowsHere().filter((managed) => managed.frame.state() !== 'minimized')
-	const top = visible.sort((left, right) => desk.layerOf(right.id) - desk.layerOf(left.id))[0]
-	if (top !== undefined) desk.focus(top.id)
-})
+currentWorkspace.subscribe(focusTopHere)
 
 export function openApp(app: TAppDefinition): void {
 	if (desk.get(app.id) !== undefined) {

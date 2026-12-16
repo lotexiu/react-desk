@@ -89,14 +89,16 @@ export async function analyzeWallpaper(current: TWallpaper): Promise<void> {
 	wallpaperProblem.set(undefined)
 	try {
 		const frames = await withTimeout(current.kind === 'video' ? readVideoPixels(current.url) : readImagePixels(current.url))
+		if (wallpaper() !== current) return
 		const colors = ColorExtractionUtils.extract(joinPixels(frames), { count: WALLPAPER_DEFAULTS.COLOR_COUNT })
 		wallpaperColors.set(colors)
 		if (wallpaperFollowing()) applySuggestedAccent()
 	} catch (error) {
+		if (wallpaper() !== current) return
 		wallpaperColors.set([])
 		wallpaperProblem.set(error instanceof Error ? error.message : 'Falha ao analisar o arquivo.')
 	} finally {
-		wallpaperAnalyzing.set(false)
+		if (wallpaper() === current) wallpaperAnalyzing.set(false)
 	}
 }
 
@@ -138,6 +140,7 @@ export async function chooseWallpaperFile(file: File): Promise<void> {
 export function clearWallpaper(): void {
 	replaceWallpaper(undefined)
 	wallpaperColors.set([])
+	wallpaperAnalyzing.set(false)
 	removeStored(WALLPAPER_DATABASE.CURRENT_KEY).catch(() => undefined)
 }
 
@@ -170,7 +173,7 @@ export function initWallpaper(): () => void {
 	const stops = [wallpaperEnabled, wallpaperDim, wallpaperBlur, wallpaperFit, wallpaperFollowing].map((source) => source.subscribe(writeSettings))
 	loadStored<TStoredWallpaper>(WALLPAPER_DATABASE.CURRENT_KEY)
 		.then((stored) => {
-			if (stored === undefined) return
+			if (stored === undefined || wallpaper() !== undefined) return
 			const restored: TWallpaper = { kind: stored.kind, name: stored.name, url: URL.createObjectURL(stored.blob) }
 			replaceWallpaper(restored)
 			return analyzeWallpaper(restored)

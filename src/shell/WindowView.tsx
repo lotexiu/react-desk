@@ -54,7 +54,9 @@ export function WindowView({ managed }: { managed: TManagedWindow<TAppWindowData
 		>
 			{Frame !== undefined && <Frame width={rectangle.width} height={rectangle.height} seed={id} />}
 			<i className="window-sheen" aria-hidden />
-			<header {...parts.titlebar} className="titlebar" onDoubleClick={() => frame.toggleMaximize()}>
+			<header {...parts.titlebar} className="titlebar" onDoubleClick={(event) => {
+				if ((event.target as Element).closest('button') === null) frame.toggleMaximize()
+			}}>
 				<span {...parts.title} className="window-title">
 					<Icon size={16} aria-hidden />
 					{app.title}

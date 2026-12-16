@@ -6,7 +6,7 @@ import { useDrag, useReactive } from '@lotexiu/react'
 import { openContextMenu } from '../core/context-menu'
 import { openApp } from '../core/desk'
 import { lockScreen } from '../core/lock'
-import { arrangeShortcuts, ICON_CELL, moveShortcuts, removeShortcuts, restoreDefaultShortcuts, selectedShortcuts, shortcuts } from '../core/shortcuts'
+import { arrangeShortcuts, ICON_CELL, moveShortcuts, placedShortcuts, removeShortcuts, restoreDefaultShortcuts, selectedShortcuts, settleShortcuts } from '../core/shortcuts'
 import type { TShortcut } from '../core/shortcuts'
 import { deskArea } from '../core/viewport'
 import { APP_BY_ID } from '../apps/registry'
@@ -35,11 +35,11 @@ function DesktopIcon({ shortcut, selection }: { shortcut: TShortcut; selection: 
 	const drag = useMemo(() => {
 		const position = writable(
 			() => {
-				const current = shortcuts().find((candidate) => candidate.id === shortcut.id)
+				const current = placedShortcuts().find((candidate) => candidate.id === shortcut.id)
 				return { x: current?.x ?? 0, y: current?.y ?? 0 }
 			},
 			(next) => {
-				const current = shortcuts().find((candidate) => candidate.id === shortcut.id)
+				const current = placedShortcuts().find((candidate) => candidate.id === shortcut.id)
 				if (current === undefined) return
 				const moving = selectedShortcuts().has(shortcut.id) ? selectedShortcuts() : new Set([shortcut.id])
 				moveShortcuts(moving, next.x - current.x, next.y - current.y, deskArea())
@@ -61,9 +61,12 @@ function DesktopIcon({ shortcut, selection }: { shortcut: TShortcut; selection: 
 			style={{ translate: `${shortcut.x}px ${shortcut.y}px`, width: ICON_CELL.width, height: ICON_CELL.height - ICON_GAP }}
 			title={`${shortcut.label} — duplo clique para abrir`}
 			onKeyDown={drag.keydown}
-			onPointerDownCapture={() => {
-				if (!selected) selectedShortcuts.set(new Set([shortcut.id]))
+			aria-pressed={selected}
+			onPointerDownCapture={(event) => {
+				if (event.ctrlKey || event.metaKey || event.shiftKey) selectedShortcuts.set(new Set(selected ? [...selection].filter((id) => id !== shortcut.id) : [...selection, shortcut.id]))
+				else if (!selected) selectedShortcuts.set(new Set([shortcut.id]))
 			}}
+			onPointerUp={() => settleShortcuts(selectedShortcuts().has(shortcut.id) ? selectedShortcuts() : new Set([shortcut.id]), deskArea())}
 			onDoubleClick={() => openShortcut(shortcut)}
 			onClick={(event) => event.detail === 0 && openShortcut(shortcut)}
 			onContextMenu={(event) => {
@@ -89,10 +92,11 @@ function touches(box: TSelectionBox, shortcut: TShortcut): boolean {
 }
 
 export function DesktopIcons() {
-	const list = useReactive(shortcuts)
+	const list = useReactive(placedShortcuts)
 	const area = useReactive(deskArea)
 	const selection = useReactive(selectedShortcuts)
 	const [box, setBox] = useState<TSelectionBox | undefined>(undefined)
+	const keptReference = useRef<readonly string[]>([])
 
 	const localPoint = (event: ReactPointerEvent) => {
 		const bounds = event.currentTarget.getBoundingClientRect()
@@ -103,7 +107,8 @@ export function DesktopIcons() {
 		if (event.button !== 0 || event.target !== event.currentTarget) return
 		event.currentTarget.setPointerCapture(event.pointerId)
 		const { x, y } = localPoint(event)
-		selectedShortcuts.set(new Set())
+		keptReference.current = event.ctrlKey || event.metaKey || event.shiftKey ? [...selection] : []
+		selectedShortcuts.set(new Set(keptReference.current))
 		setBox({ startX: x, startY: y, endX: x, endY: y })
 	}
 
@@ -112,7 +117,7 @@ export function DesktopIcons() {
 		const { x, y } = localPoint(event)
 		const next = { ...box, endX: x, endY: y }
 		setBox(next)
-		selectedShortcuts.set(new Set(list.filter((shortcut) => touches(next, shortcut)).map((shortcut) => shortcut.id)))
+		selectedShortcuts.set(new Set([...keptReference.current, ...list.filter((shortcut) => touches(next, shortcut)).map((shortcut) => shortcut.id)]))
 	}
 
 	const finishSelection = () => setBox(undefined)
