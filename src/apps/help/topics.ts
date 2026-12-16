@@ -178,6 +178,7 @@ export const HELP_TOPICS: readonly THelpTopic[] = [
 		related: ['formularios', 'headless'],
 		sections: [
 			{ paragraphs: ['Cada aba tem um ValueHistory: visitar adiciona um endereço, voltar e avançar andam por ele, e visitar depois de voltar descarta o que seria avançado.'], code: "const historico = new ValueHistory()\nhistorico.add('atlas://inicio')\nhistorico.add('atlas://loja')\nhistorico.undo()\nhistorico.current().value" },
+			{ heading: 'Sites de verdade', paragraphs: ['Um endereço da web só carrega depois de um clique, dentro de um iframe isolado. Vídeos e playlists do YouTube usam o player incorporado; muitos outros sites se recusam a aparecer dentro de outra página e ficam em branco.'] },
 			{ heading: 'Horários', paragraphs: ['PlainTime é uma hora sem data nem fuso; Duration é uma quantidade de tempo.'], code: "PlainTime.parse('21:30').add({ minutes: 135 }).toString()" },
 		],
 	},
