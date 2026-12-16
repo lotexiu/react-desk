@@ -23,18 +23,19 @@ export function GeneralPanel({ volume, report }: { volume: TWritable<number>; re
 
 	return (
 		<div className="card">
-			<h3>Geral</h3>
-			<span className="small">Entrada (antes dos filtros)</span>
-			<div className="row equalizer-line">
+			<div className="row equalizer-line" data-typed title="Volume antes dos filtros">
+				<span className="small equalizer-label">Entrada</span>
 				<div className="grow"><SliderView control={preampSlider} label="Entrada" /></div>
 				<NumberField label="Entrada em dB" value={preamp} onCommit={(value) => equalizerPreamp.set(clamp(value, LIMITS.preamp))} />
 			</div>
-			<button type="button" className="btn" data-size="small" onClick={avoidClipping}>Evitar estouro</button>
-			<p className="small" role="status">
-				<span className="badge" data-tone={peak > 0.05 ? 'danger' : 'success'}>{peak > 0.05 ? `pico +${peak.toFixed(1)} dB: pode estourar` : `pico ${Math.min(peak, 0).toFixed(1)} dB: sem estouro`}</span>
-			</p>
-			<span className="small">Volume</span>
-			<SliderView control={volumeSlider} label="Volume" />
+			<div className="row equalizer-line">
+				<span className="small equalizer-label">Volume</span>
+				<div className="grow"><SliderView control={volumeSlider} label="Volume" /></div>
+			</div>
+			<div className="row">
+				<button type="button" className="btn" data-size="small" onClick={avoidClipping}>Evitar estouro</button>
+				<span className="badge" role="status" data-tone={peak > 0.05 ? 'danger' : 'success'}>{peak > 0.05 ? `pico +${peak.toFixed(1)} dB: estoura` : `pico ${Math.min(peak, 0).toFixed(1)} dB: ok`}</span>
+			</div>
 		</div>
 	)
 }

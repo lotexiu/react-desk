@@ -2,17 +2,18 @@ import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 import { BIQUAD_GAIN_TYPES, LinearScale, LogScale, PathBuilder } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
-import { useElementWidth } from '../../ui/use-element-width'
+import { useElementSize } from '../../ui/use-element-size'
 import { frequencyRange, responseOf, activeBands } from './filters'
 import { levelAt } from './formats'
 import { LIMITS } from './limits'
 import { addBand, equalizerBands, equalizerChosenBand, equalizerComparison, equalizerEnabled, equalizerPreamp, equalizerSelected, formatFrequency, measurementCurve, originalShown, removeBand, selectedLineShown, targetCurve, updateBand } from './state'
 import type { TBand } from './types'
 
-const HEIGHT = 230
+const COMPACT_HEIGHT = 170
 const MARGIN = { top: 10, right: 10, bottom: 18, left: 34 }
 const SAMPLES = 240
 const GAIN_TICKS = [-24, -18, -12, -6, 0, 6, 12, 18, 24]
+const COMPACT_GAIN_TICKS = [-24, -12, 0, 12, 24]
 const LINE_REACH = 14
 
 const FREQUENCIES = frequencyRange(SAMPLES)
@@ -20,7 +21,7 @@ const FREQUENCIES = frequencyRange(SAMPLES)
 const heightOf = (band: TBand) => (BIQUAD_GAIN_TYPES.includes(band.type) ? band.gain : 0)
 
 export function ResponseGraph() {
-	const [reference, width] = useElementWidth(720)
+	const [reference, { width, height }] = useElementSize(720, 230)
 	const graphReference = useRef<SVGSVGElement>(null)
 	const draggedReference = useRef<number | null>(null)
 	const bands = useReactive(equalizerBands)
@@ -34,7 +35,7 @@ export function ResponseGraph() {
 	const showSelected = useReactive(selectedLineShown)
 	const [hover, setHover] = useState<{ x: number; y: number; frequency: number } | null>(null)
 	const frequencyAxis = new LogScale([LIMITS.frequency.minimum, LIMITS.frequency.maximum], [MARGIN.left, width - MARGIN.right])
-	const gainAxis = new LinearScale([LIMITS.gain.minimum, LIMITS.gain.maximum], [HEIGHT - MARGIN.bottom, MARGIN.top], { clamp: true })
+	const gainAxis = new LinearScale([LIMITS.gain.minimum, LIMITS.gain.maximum], [height - MARGIN.bottom, MARGIN.top], { clamp: true })
 	const curve = (values: readonly number[]) => PathBuilder.polygon(values.map((value, index) => ({ x: frequencyAxis.map(FREQUENCIES[index]), y: gainAxis.map(value) })), false)
 	const measured = FREQUENCIES.map((frequency) => levelAt(measurement, frequency))
 	const original = measured.map((level) => level + preamp)
@@ -47,7 +48,7 @@ export function ResponseGraph() {
 	const pointOf = (event: { clientX: number; clientY: number }) => {
 		const bounds = graphReference.current!.getBoundingClientRect()
 		const horizontal = ((event.clientX - bounds.left) / bounds.width) * width
-		const vertical = ((event.clientY - bounds.top) / bounds.height) * HEIGHT
+		const vertical = ((event.clientY - bounds.top) / bounds.height) * height
 		return { horizontal, vertical, frequency: frequencyAxis.invert(horizontal), gain: gainAxis.invert(vertical) }
 	}
 
@@ -115,14 +116,14 @@ export function ResponseGraph() {
 	}
 
 	return (
-		<div ref={reference} style={{ width: '100%', minWidth: 0, overflow: 'hidden' }}>
+		<div ref={reference} className="equalizer-plot">
 			<svg
 				ref={graphReference}
 				width={width}
-				height={HEIGHT}
+				height={height}
 				role="group"
 				aria-label="Curva do equalizador"
-				style={{ display: 'block', touchAction: 'none', cursor: hover === null ? 'crosshair' : 'copy' }}
+				style={{ position: 'absolute', inset: 0, touchAction: 'none', cursor: hover === null ? 'crosshair' : 'copy' }}
 				onPointerDown={pull}
 				onPointerMove={(event) => {
 					if (draggedReference.current === null) setHover(lineUnder(event))
@@ -137,7 +138,7 @@ export function ResponseGraph() {
 					addBand(frequency, gain - preamp - levelAt(measurement, frequency))
 				}}
 			>
-				{GAIN_TICKS.map((tick) => (
+				{(height < COMPACT_HEIGHT ? COMPACT_GAIN_TICKS : GAIN_TICKS).map((tick) => (
 					<g key={tick}>
 						<line x1={MARGIN.left} x2={width - MARGIN.right} y1={gainAxis.map(tick)} y2={gainAxis.map(tick)} stroke="var(--outline)" strokeDasharray={tick === 0 ? undefined : '3 4'} opacity="0.6" />
 						<text x={MARGIN.left - 6} y={gainAxis.map(tick) + 4} textAnchor="end" fontSize="10" fill="var(--muted)">{tick}</text>
@@ -145,8 +146,8 @@ export function ResponseGraph() {
 				))}
 				{frequencyAxis.ticks().map((tick) => (
 					<g key={tick}>
-						<line x1={frequencyAxis.map(tick)} x2={frequencyAxis.map(tick)} y1={MARGIN.top} y2={HEIGHT - MARGIN.bottom} stroke="var(--outline)" opacity="0.35" />
-						<text x={frequencyAxis.map(tick)} y={HEIGHT - 5} textAnchor="middle" fontSize="10" fill="var(--muted)">{tick < 1000 ? tick : `${tick / 1000}k`}</text>
+						<line x1={frequencyAxis.map(tick)} x2={frequencyAxis.map(tick)} y1={MARGIN.top} y2={height - MARGIN.bottom} stroke="var(--outline)" opacity="0.35" />
+						<text x={frequencyAxis.map(tick)} y={height - 5} textAnchor="middle" fontSize="10" fill="var(--muted)">{tick < 1000 ? tick : `${tick / 1000}k`}</text>
 					</g>
 				))}
 				{wanted !== undefined && <path d={curve(wanted)} fill="none" stroke="var(--muted)" strokeWidth="2" strokeDasharray="2 3" />}

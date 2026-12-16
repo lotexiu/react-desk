@@ -81,13 +81,13 @@ export function ComparePanel({ report }: { report: (message: string) => void }) 
 	}
 
 	return (
-		<div style={{ display: 'grid', gap: 8 }}>
-			<button type="button" {...trigger} className="btn" data-size="small" onClick={disclosure.toggle} style={{ justifySelf: 'start' }}>
+		<div className="equalizer-compare">
+			<button type="button" {...trigger} className="btn" data-size="small" onClick={disclosure.toggle}>
 				Comparar <ChevronDown size={14} aria-hidden />
 			</button>
 			<div {...content}>
 				{open && (
-					<div style={{ display: 'grid', gap: 8 }}>
+					<div className="card equalizer-compare-panel">
 						<div className="row">
 							<span className="small">Linha original</span>
 							<SwitchView control={original} label="Mostrar linha original" />

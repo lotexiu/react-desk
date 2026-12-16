@@ -54,7 +54,7 @@ export function BandBar({ report }: { report: (message: string) => void }) {
 	const copy = () => {
 		navigator.clipboard.writeText(writeEasyEffects(currentSetting(), equalizerProfile())).then(
 			() => report('Preset copiado.'),
-			() => report('O navegador não deixou copiar. Use “Baixar preset”.'),
+			() => report('O navegador não deixou copiar. Use o botão “.json”.'),
 		)
 	}
 
@@ -67,20 +67,18 @@ export function BandBar({ report }: { report: (message: string) => void }) {
 	}
 
 	return (
-		<div className="card">
-			<div className="row">
+		<div className="card equalizer-dock">
+			<div className="row equalizer-tools">
 				<span className="small">Bandas</span>
 				<NumberField label="Quantidade de bandas" value={bands.length} onCommit={setBandCount} />
 				<button type="button" className="btn" data-size="small" title="Redistribui as frequências de 20 Hz a 20 kHz" onClick={distributeBands}>Distribuir</button>
 				<button type="button" className="btn" data-size="small" onClick={flattenGains}>Zerar ganhos</button>
-				<div className="equalizer-wide"><SelectView control={preset} label="Preset" placeholder="Personalizado" /></div>
+				<div className="equalizer-wide"><SelectView control={preset} label="Preset" placeholder="Personalizado" opensUpward /></div>
 				{previous !== undefined && <button type="button" className="btn" data-size="small" onClick={undoSetting}><Undo2 size={14} aria-hidden /> Desfazer preset</button>}
-			</div>
-			<div className="row">
-				<button type="button" className="btn" data-size="small" onClick={() => void load()}><Upload size={14} aria-hidden /> Carregar preset</button>
-				<button type="button" className="btn" data-size="small" onClick={savePreset}><Download size={14} aria-hidden /> Baixar preset (.json)</button>
-				<button type="button" className="btn" data-size="small" onClick={saveApo}><Download size={14} aria-hidden /> Baixar APO (.txt)</button>
-				<button type="button" className="btn" data-size="small" onClick={copy}><Copy size={14} aria-hidden /> Copiar preset</button>
+				<button type="button" className="btn" data-size="small" onClick={() => void load()}><Upload size={14} aria-hidden /> Carregar</button>
+				<button type="button" className="btn" data-size="small" title="Baixar preset para o Easy Effects" onClick={savePreset}><Download size={14} aria-hidden /> .json</button>
+				<button type="button" className="btn" data-size="small" title="Baixar no formato do Equalizer APO" onClick={saveApo}><Download size={14} aria-hidden /> APO</button>
+				<button type="button" className="btn" data-size="small" title="Copiar o preset" onClick={copy}><Copy size={14} aria-hidden /> Copiar</button>
 			</div>
 			<div ref={stripReference} className="equalizer-strip" role="toolbar" aria-label="Bandas" onKeyDown={removeFromStrip}>
 				{bands.map((band, index) => (

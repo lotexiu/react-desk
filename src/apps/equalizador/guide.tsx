@@ -27,6 +27,7 @@ export function Guide({ onApply }: { onApply: (recipe: TRecipe) => void }) {
 	return (
 		<div style={{ display: 'grid', gap: 'var(--gap)' }}>
 			<p className="muted small">Um equalizador é uma fila de filtros. Cada banda é um filtro: a frequência diz onde ele atua, o tipo diz o formato, o ganho diz quanto aumenta ou reduz e o Q diz quão estreito ele é.</p>
+			<p className="muted small">A curva é calculada pelo BiquadUtils com as fórmulas do Web Audio, então o desenho é o que se ouve. Puxe a linha para criar uma banda, role para mudar o Q e use Delete para remover.</p>
 			<h3>Tipos de filtro</h3>
 			<div className="grid equalizer-cards">
 				{(Object.keys(TYPE_GUIDE) as TBiquadType[]).map((type) => (

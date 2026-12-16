@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import type { RefObject } from 'react'
-import { AudioLines, FileAudio, Maximize, Mic, MonitorSpeaker, Music, Square } from 'lucide-react'
+import { AudioLines, FileAudio, Maximize, Mic, MonitorSpeaker, Music, RefreshCw, Square } from 'lucide-react'
 import { Select, Switch } from '@lotexiu/typescript'
 import type { TWritable } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
@@ -16,9 +16,10 @@ type TSourceBarProps = {
 	spectrumRate: TWritable<string | undefined>
 	screenReference: RefObject<HTMLDivElement | null>
 	report: (message: string) => void
+	message: string
 }
 
-export function SourceBar({ sources, spectrumShown, spectrumRate, screenReference, report }: TSourceBarProps) {
+export function SourceBar({ sources, spectrumShown, spectrumRate, screenReference, report, message }: TSourceBarProps) {
 	const power = useMemo(() => new Switch({ value: equalizerEnabled }), [])
 	const spectrum = useMemo(() => new Switch({ value: spectrumShown }), [spectrumShown])
 	const monitor = useMemo(() => new Switch({ value: sources.monitor }), [sources.monitor])
@@ -29,7 +30,7 @@ export function SourceBar({ sources, spectrumShown, spectrumRate, screenReferenc
 
 	const choices = [
 		{ key: 'demo', label: 'Demonstração', Icon: Music, choose: sources.playDemo },
-		{ key: 'file', label: 'Arquivo de áudio', Icon: FileAudio, choose: sources.playFile },
+		{ key: 'file', label: 'Arquivo', Icon: FileAudio, choose: sources.playFile },
 		{ key: 'microphone', label: 'Microfone', Icon: Mic, choose: sources.listen },
 		{ key: 'tab', label: 'Outra aba', Icon: MonitorSpeaker, choose: sources.captureTab },
 	]
@@ -40,22 +41,20 @@ export function SourceBar({ sources, spectrumShown, spectrumRate, screenReferenc
 	}
 
 	return (
-		<>
-			<div className="row">
+		<div className="card">
+			<div className="row equalizer-tools">
 				{choices.map(({ key, label, Icon, choose }) => (
-					<button key={key} type="button" className="btn" data-kind={source === key ? 'primary' : undefined} onClick={() => void choose()}>
+					<button key={key} type="button" className="btn" data-size="small" data-kind={source === key ? 'primary' : undefined} onClick={() => void choose()}>
 						<Icon size={16} aria-hidden /> {label}
 					</button>
 				))}
-				<button type="button" className="btn" onClick={sources.stop} disabled={source === null}><Square size={16} aria-hidden /> Parar</button>
-				<button type="button" className="btn" onClick={toggleScreen}><Maximize size={16} aria-hidden /> Tela cheia</button>
+				<button type="button" className="btn" data-size="small" onClick={sources.stop} disabled={source === null}><Square size={16} aria-hidden /> Parar</button>
+				<button type="button" className="btn" data-size="small" onClick={toggleScreen}><Maximize size={16} aria-hidden /> Tela cheia</button>
 				{comparison !== undefined && (
-					<button type="button" className="btn" aria-pressed={hearing} data-kind={hearing ? 'primary' : undefined} onClick={() => hearingComparison.set(!hearing)}>
+					<button type="button" className="btn" data-size="small" aria-pressed={hearing} data-kind={hearing ? 'primary' : undefined} onClick={() => hearingComparison.set(!hearing)}>
 						<AudioLines size={16} aria-hidden /> {hearing ? `Ouvindo: ${comparison.name}` : 'Ouvindo: o seu'}
 					</button>
 				)}
-			</div>
-			<div className="row">
 				<span className="small">EQ</span>
 				<SwitchView control={power} label="Equalizador ligado" />
 				<span className="small">Espectro</span>
@@ -71,10 +70,11 @@ export function SourceBar({ sources, spectrumShown, spectrumRate, screenReferenc
 				{sources.canChooseOutput && (
 					<>
 						<div className="equalizer-wide"><SelectView control={sources.outputSelect} label="Saída de áudio" /></div>
-						<button type="button" className="btn" data-size="small" onClick={() => void sources.revealOutputs()}>Listar saídas</button>
+						<button type="button" className="btn" data-size="small" data-icon aria-label="Listar saídas de áudio" title="Listar saídas de áudio" onClick={() => void sources.revealOutputs()}><RefreshCw size={14} aria-hidden /></button>
 					</>
 				)}
+				<p className="muted small equalizer-message" role="status" title={message}>{message}</p>
 			</div>
-		</>
+		</div>
 	)
 }

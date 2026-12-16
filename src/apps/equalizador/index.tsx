@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Tabs, signal } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
 import { TabsView } from '../../ui/navigation-controls'
-import { PageHeader } from '../../ui/page-header'
 import { BandBar } from './band-bar'
 import { BandPanel } from './band-panel'
 import { ComparePanel } from './compare-panel'
@@ -46,33 +45,50 @@ export function EqualizerLab() {
 	}, [engine, bands, preamp, enabled, comparison, hearing, volume])
 
 	return (
-		<div ref={screenReference} className="page equalizer">
-			<PageHeader title="Equalizador" summary="A curva é calculada pelo BiquadUtils com as fórmulas do Web Audio, então o desenho é o que se ouve. Puxe a linha para criar uma banda, role para mudar o Q e use Delete para remover." />
-			<div className="card">
-				<SourceBar sources={sources} spectrumShown={spectrumShown} spectrumRate={spectrumRate} screenReference={screenReference} report={report} />
-				<p className="muted small" role="status">{message}</p>
-			</div>
+		<div ref={screenReference} className="equalizer">
 			<TabsView control={sections} label="Seções do equalizador">
 				{(section) =>
 					section === 'guide' ? (
-						<Guide
-							onApply={(recipe) => {
-								applyBands(recipe.bands)
-								report(`Receita aplicada: ${recipe.name}.`)
-								sections.choose('studio')
-							}}
-						/>
+						<div className="equalizer-guide">
+							<Guide
+								onApply={(recipe) => {
+									applyBands(recipe.bands)
+									report(`Receita aplicada: ${recipe.name}.`)
+									sections.choose('studio')
+								}}
+							/>
+						</div>
 					) : (
-						<div style={{ display: 'grid', gap: 'var(--gap)' }}>
-							<div className="card">
-								{showSpectrum && <Spectrum engine={engine} playing={sources.source !== null} framesPerSecond={Number(rate)} />}
-								<ResponseGraph />
-								<p className="muted small">No espectro, a área colorida é o som processado e a linha cinza o original. Na curva: linha grossa é o resultado, tracejado é só a banda selecionada, verde o original, pontilhado o alvo.</p>
-								<ComparePanel report={report} />
-							</div>
-							<div className="grid equalizer-panels">
-								<BandPanel />
-								<GeneralPanel volume={volumeValue} report={report} />
+						<div className="equalizer-studio">
+							<SourceBar sources={sources} spectrumShown={spectrumShown} spectrumRate={spectrumRate} screenReference={screenReference} report={report} message={message} />
+							<div className="equalizer-main">
+								<div className="equalizer-graphs">
+									{showSpectrum && (
+										<div className="card equalizer-graph">
+											<p className="equalizer-legend">
+												<span style={{ color: 'var(--accent)' }}>━ processado</span>
+												<span className="muted">━ original</span>
+												<span className="muted">espectro do que está tocando</span>
+											</p>
+											<div className="equalizer-plot">
+												<Spectrum engine={engine} playing={sources.source !== null} framesPerSecond={Number(rate)} />
+											</div>
+										</div>
+									)}
+									<div className="card equalizer-graph equalizer-curve">
+										<p className="equalizer-legend">
+											<span style={{ color: 'var(--success)' }}>━ original</span>
+											<span style={{ color: 'var(--accent)' }}>━ com todas as bandas</span>
+											<span className="muted">┅ só a selecionada</span>
+										</p>
+										<ResponseGraph />
+										<ComparePanel report={report} />
+									</div>
+								</div>
+								<div className="equalizer-side">
+									<BandPanel />
+									<GeneralPanel volume={volumeValue} report={report} />
+								</div>
 							</div>
 							<BandBar report={report} />
 						</div>

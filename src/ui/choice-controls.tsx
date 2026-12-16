@@ -18,7 +18,7 @@ function ChoiceOption({ control, optionKey, label, onChoose }: { control: TChoic
 	)
 }
 
-export function SelectView({ control, label, placeholder = 'Selecione…' }: { control: Select<unknown, string>; label: string; placeholder?: string }) {
+export function SelectView({ control, label, placeholder = 'Selecione…', opensUpward = false }: { control: Select<unknown, string>; label: string; placeholder?: string; opensUpward?: boolean }) {
 	const labelPart = usePart(() => control.parts.label(), [control])
 	const trigger = usePart(() => control.parts.trigger(), [control])
 	const listbox = usePart(() => control.parts.listbox(), [control])
@@ -33,7 +33,7 @@ export function SelectView({ control, label, placeholder = 'Selecione…' }: { c
 				<span>{selectedLabel ?? placeholder}</span>
 				<ChevronDown size={16} />
 			</div>
-			<div {...listbox} className="listbox" hidden={!open} style={{ position: 'absolute', zIndex: 20, top: 'calc(100% + 4px)', left: 0, right: 0 }}>
+			<div {...listbox} className="listbox" hidden={!open} style={{ position: 'absolute', zIndex: 20, [opensUpward ? 'bottom' : 'top']: 'calc(100% + 4px)', left: 0, right: 0 }}>
 				{entries.map((entry) => (
 					<ChoiceOption key={entry.key} control={control} optionKey={entry.key} label={entry.label} onChoose={() => control.choose(entry.key)} />
 				))}
