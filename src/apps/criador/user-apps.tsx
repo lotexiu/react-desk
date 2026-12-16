@@ -1,6 +1,7 @@
 import { AppWindow } from 'lucide-react'
 import { useReactive } from '@lotexiu/react'
 import { desk } from '../../core/desk'
+import { notify } from '../../core/notifications'
 import { shortcuts } from '../../core/shortcuts'
 import type { TAppDefinition } from '../../core/types'
 import { registerApps, unregisterApp } from '../registry'
@@ -35,6 +36,7 @@ export function saveUserApp(app: TUserApp) {
 	const renamed = userApps().find((candidate) => candidate.id === app.id)?.name !== app.name
 	userApps.set([...others, app])
 	if (!renamed) return
+	notify('App salvo', `${app.name} agora está no menu iniciar.`)
 	if (desk.get(app.id) !== undefined) desk.close(app.id)
 	unregisterApp(app.id)
 	registerApps([definitionOf(app)])

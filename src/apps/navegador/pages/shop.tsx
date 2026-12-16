@@ -3,6 +3,7 @@ import { Minus, Plus } from 'lucide-react'
 import { cep, detectPersonOrCompany, phone, UF_LIST } from '@lotexiu/br'
 import { IdUtils, Select, signal, TextField } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
+import { notify } from '../../../core/notifications'
 import { SelectView } from '../../../ui/choice-controls'
 import { TextFieldView } from '../../../ui/text-controls'
 
@@ -36,6 +37,11 @@ export function ShopPage() {
 	const change = (id: string, amount: number) => {
 		setOrder(null)
 		setCart((current) => ({ ...current, [id]: Math.max(0, (current[id] ?? 0) + amount) }))
+	}
+	const buy = () => {
+		const id = IdUtils.short({ size: 8 })
+		setOrder(id)
+		notify('Loja Fictícia', `Pedido de mentira ${id} confirmado.`)
 	}
 	const fill = () => {
 		name.input(EXAMPLE.name)
@@ -71,7 +77,7 @@ export function ShopPage() {
 				<SelectView control={state} label="UF" placeholder="UF" />
 				<div className="row">
 					<button type="button" className="btn" onClick={fill}>Dados de exemplo</button>
-					<button type="button" className="btn" data-kind="primary" disabled={!ready} onClick={() => setOrder(IdUtils.short({ size: 8 }))}>Fazer pedido</button>
+					<button type="button" className="btn" data-kind="primary" disabled={!ready} onClick={buy}>Fazer pedido</button>
 				</div>
 				{order !== null && <p role="status">Pedido de mentira <strong className="mono">{order}</strong> confirmado.</p>}
 			</div>

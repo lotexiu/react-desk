@@ -24,9 +24,9 @@ export function ResponseGraph() {
 	const selected = useReactive(equalizerSelected)
 	const preamp = useReactive(equalizerPreamp)
 	const enabled = useReactive(equalizerEnabled)
-	const x = new LogScale([LIMITS.frequency.minimum, LIMITS.frequency.maximum], [MARGIN.left, width - MARGIN.right])
-	const y = new LinearScale([LIMITS.gain.minimum, LIMITS.gain.maximum], [HEIGHT - MARGIN.bottom, MARGIN.top], { clamp: true })
-	const curve = (values: readonly number[]) => PathBuilder.polygon(values.map((value, index) => ({ x: x.map(FREQUENCIES[index]), y: y.map(value) })), false)
+	const frequencyAxis = new LogScale([LIMITS.frequency.minimum, LIMITS.frequency.maximum], [MARGIN.left, width - MARGIN.right])
+	const gainAxis = new LinearScale([LIMITS.gain.minimum, LIMITS.gain.maximum], [HEIGHT - MARGIN.bottom, MARGIN.top], { clamp: true })
+	const curve = (values: readonly number[]) => PathBuilder.polygon(values.map((value, index) => ({ x: frequencyAxis.map(FREQUENCIES[index]), y: gainAxis.map(value) })), false)
 	const total = BiquadUtils.response(bands, FREQUENCIES, SAMPLE_RATE).map((value) => value + preamp)
 	const single = BiquadUtils.response([bands[selected]], FREQUENCIES, SAMPLE_RATE).map((value) => value + preamp)
 
@@ -34,7 +34,7 @@ export function ResponseGraph() {
 		const bounds = graphReference.current!.getBoundingClientRect()
 		const horizontal = ((event.clientX - bounds.left) / bounds.width) * width
 		const vertical = ((event.clientY - bounds.top) / bounds.height) * HEIGHT
-		return { frequency: x.invert(horizontal), gain: y.invert(vertical) }
+		return { frequency: frequencyAxis.invert(horizontal), gain: gainAxis.invert(vertical) }
 	}
 
 	useEffect(() => {
@@ -99,14 +99,14 @@ export function ResponseGraph() {
 			>
 				{GAIN_TICKS.map((tick) => (
 					<g key={tick}>
-						<line x1={MARGIN.left} x2={width - MARGIN.right} y1={y.map(tick)} y2={y.map(tick)} stroke="var(--outline)" strokeDasharray={tick === 0 ? undefined : '3 4'} opacity="0.6" />
-						<text x={MARGIN.left - 6} y={y.map(tick) + 4} textAnchor="end" fontSize="10" fill="var(--muted)">{tick}</text>
+						<line x1={MARGIN.left} x2={width - MARGIN.right} y1={gainAxis.map(tick)} y2={gainAxis.map(tick)} stroke="var(--outline)" strokeDasharray={tick === 0 ? undefined : '3 4'} opacity="0.6" />
+						<text x={MARGIN.left - 6} y={gainAxis.map(tick) + 4} textAnchor="end" fontSize="10" fill="var(--muted)">{tick}</text>
 					</g>
 				))}
-				{x.ticks().map((tick) => (
+				{frequencyAxis.ticks().map((tick) => (
 					<g key={tick}>
-						<line x1={x.map(tick)} x2={x.map(tick)} y1={MARGIN.top} y2={HEIGHT - MARGIN.bottom} stroke="var(--outline)" opacity="0.35" />
-						<text x={x.map(tick)} y={HEIGHT - 5} textAnchor="middle" fontSize="10" fill="var(--muted)">{tick < 1000 ? tick : `${tick / 1000}k`}</text>
+						<line x1={frequencyAxis.map(tick)} x2={frequencyAxis.map(tick)} y1={MARGIN.top} y2={HEIGHT - MARGIN.bottom} stroke="var(--outline)" opacity="0.35" />
+						<text x={frequencyAxis.map(tick)} y={HEIGHT - 5} textAnchor="middle" fontSize="10" fill="var(--muted)">{tick < 1000 ? tick : `${tick / 1000}k`}</text>
 					</g>
 				))}
 				<path d={curve(single)} fill="none" stroke="var(--muted)" strokeWidth="1.5" strokeDasharray="6 4" />
@@ -114,8 +114,8 @@ export function ResponseGraph() {
 				{bands.map((band, index) => (
 					<circle
 						key={index}
-						cx={x.map(band.frequency)}
-						cy={y.map(heightOf(band) + preamp)}
+						cx={frequencyAxis.map(band.frequency)}
+						cy={gainAxis.map(heightOf(band) + preamp)}
 						r={index === selected ? 9 : 7}
 						fill={index === selected ? 'var(--accent)' : 'var(--raised)'}
 						stroke="var(--accent)"

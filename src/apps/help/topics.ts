@@ -167,7 +167,7 @@ export const HELP_TOPICS: readonly THelpTopic[] = [
 		sections: [
 			{ paragraphs: ['Cada banda é um filtro de segunda ordem. O BiquadUtils calcula quantos decibéis ele soma em cada frequência com as mesmas fórmulas que o BiquadFilterNode do navegador usa, então a curva desenhada é o que toca.'] },
 			{ heading: 'Curva de várias bandas', paragraphs: ['A resposta de uma cadeia é a soma das respostas, em decibéis.'], code: "BiquadUtils.response([{ type: 'peaking', frequency: 1000, gain: 6, quality: 1.4 }], [100, 1000, 10000], 48000)" },
-			{ heading: 'Eixo de frequência', paragraphs: ['O ouvido percebe razões, não diferenças: a LogScale dá o mesmo espaço para 100–1000 Hz e 1–10 kHz.'], code: "const x = new LogScale([20, 20000], [0, 600])\nx.map(200)\nx.invert(400)" },
+			{ heading: 'Eixo de frequência', paragraphs: ['O ouvido percebe razões, não diferenças: a LogScale dá o mesmo espaço para 100–1000 Hz e 1–10 kHz.'], code: "const frequencyAxis = new LogScale([20, 20000], [0, 600])\nfrequencyAxis.map(200)\nfrequencyAxis.invert(400)" },
 		],
 	},
 	{
@@ -192,6 +192,17 @@ export const HELP_TOPICS: readonly THelpTopic[] = [
 			{ paragraphs: ['O código roda em um iframe isolado: não enxerga a mesa nem o armazenamento dela e não acessa a internet. As cores do estilo atual chegam como variáveis CSS (--accent, --text, --raised, --outline, --radius).'] },
 			{ heading: 'Realce e erros', paragraphs: ['O realce do JavaScript vem do motor de linguagem da lib com a gramática de TypeScript, que também avisa quando um bloco fica aberto.'], code: "Language.define(TypescriptLang).analyze(codigo).tokens" },
 			{ heading: 'Cuidado', paragraphs: ['Um laço que nunca termina pode travar a aba do navegador. Salvar não executa o código; ele só roda em Executar ou quando o app é aberto.'] },
+		],
+	},
+	{
+		id: 'sistema',
+		title: 'Áreas de trabalho, notificações e sons',
+		group: 'Começando',
+		summary: 'As partes da mesa que lembram um sistema operacional.',
+		related: ['janelas', 'atalhos'],
+		sections: [
+			{ paragraphs: ['Há três áreas de trabalho, escolhidas no painel. O menu de contexto de uma tarefa move a janela para outra área; as janelas das outras áreas continuam funcionando, só ficam escondidas.'] },
+			{ paragraphs: ['As notificações ficam guardadas no sino do painel. Os sons começam desligados e são ligados em Configurações.'] },
 		],
 	},
 	{

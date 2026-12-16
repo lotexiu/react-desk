@@ -1,8 +1,10 @@
 import { useMemo } from 'react'
 import type { ReactNode } from 'react'
-import { Lock } from 'lucide-react'
+import { Bell, Lock } from 'lucide-react'
 import { RadioGroup, Slider, Switch } from '@lotexiu/typescript'
 import { lockScreen } from '../../core/lock'
+import { doNotDisturb, notify } from '../../core/notifications'
+import { soundsEnabled } from '../../core/sounds'
 import { CURSOR_CHOICES, PANEL_ALIGNMENTS, PANEL_POSITIONS, PANEL_SIZE, cursorChoice, panelAlignment, panelAutoHide, panelFitContent, panelFloating, panelFrameRate, panelLabels, panelPosition, panelSize } from '../../core/panel'
 import { restoreDefaultShortcuts } from '../../core/shortcuts'
 import { PageHeader } from '../../ui/page-header'
@@ -42,6 +44,8 @@ export function SettingsLab() {
 	const autoHide = useMemo(() => new Switch({ value: panelAutoHide }), [])
 	const labels = useMemo(() => new Switch({ value: panelLabels }), [])
 	const frameRate = useMemo(() => new Switch({ value: panelFrameRate }), [])
+	const sounds = useMemo(() => new Switch({ value: soundsEnabled }), [])
+	const silence = useMemo(() => new Switch({ value: doNotDisturb }), [])
 	return (
 		<div className="page">
 			<PageHeader title="Configurações" summary="Cada opção é um signal guardado no navegador; os controles headless escrevem direto nele e a mesa reage." />
@@ -59,6 +63,14 @@ export function SettingsLab() {
 			<div className="card">
 				<h3>Cursor</h3>
 				<RadioGroupView control={cursor} />
+			</div>
+			<div className="card">
+				<h3>Sons e notificações</h3>
+				<Setting label="Sons do sistema"><SwitchView control={sounds} label="Sons do sistema" /></Setting>
+				<Setting label="Não perturbe"><SwitchView control={silence} label="Não perturbe" /></Setting>
+				<div className="row">
+					<button type="button" className="btn" onClick={() => notify('Teste', 'É assim que uma notificação aparece.')}><Bell size={16} aria-hidden /> Testar notificação</button>
+				</div>
 			</div>
 			<div className="card">
 				<h3>Sessão</h3>

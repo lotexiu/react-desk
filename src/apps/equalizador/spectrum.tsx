@@ -36,20 +36,20 @@ export function Spectrum({ engine, playing }: { engine: EqualizerEngine; playing
 			const analysers = engine.analysers
 			if (analysers === null) return
 			const style = getComputedStyle(canvas)
-			const x = new LogScale([LIMITS.frequency.minimum, LIMITS.frequency.maximum], [0, width])
-			const y = new LinearScale(LEVELS, [HEIGHT, 0], { clamp: true })
+			const frequencyAxis = new LogScale([LIMITS.frequency.minimum, LIMITS.frequency.maximum], [0, width])
+			const levelAxis = new LinearScale(LEVELS, [HEIGHT, 0], { clamp: true })
 			const draw = (analyser: AnalyserNode, color: string, filled: boolean) => {
 				if (levels.length !== analyser.frequencyBinCount) levels = new Float32Array(analyser.frequencyBinCount)
 				analyser.getFloatFrequencyData(levels)
 				const binWidth = analysers.sampleRate / analyser.fftSize
 				painter.beginPath()
 				for (let pixel = 0; pixel <= width; pixel += 2) {
-					const first = Math.floor(x.invert(pixel) / binWidth)
-					const end = Math.max(first + 1, Math.floor(x.invert(pixel + 2) / binWidth))
+					const first = Math.floor(frequencyAxis.invert(pixel) / binWidth)
+					const end = Math.max(first + 1, Math.floor(frequencyAxis.invert(pixel + 2) / binWidth))
 					let loudest = LEVELS[0]
 					for (let bin = first; bin < end && bin < levels.length; bin++) loudest = Math.max(loudest, levels[bin])
-					if (pixel === 0) painter.moveTo(pixel, y.map(loudest))
-					else painter.lineTo(pixel, y.map(loudest))
+					if (pixel === 0) painter.moveTo(pixel, levelAxis.map(loudest))
+					else painter.lineTo(pixel, levelAxis.map(loudest))
 				}
 				painter.strokeStyle = color
 				painter.lineWidth = 1.5

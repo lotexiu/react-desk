@@ -8,10 +8,12 @@ Essa é a **versão de desenvolvimento**: é compilada no monorepo com o estado 
 
 ## O que tem
 
-- Janelas com arrastar, redimensionar, maximizar e minimizar.
+- Janelas com arrastar, redimensionar, maximizar e minimizar, em três áreas de trabalho.
 - Área de trabalho com atalhos arrastáveis, seleção por área, menu de contexto e atalhos criados por você.
 - Barra de tarefas com menu de aplicativos, calendário no relógio, posição, altura, modo flutuante, centralizado e ocultação automática.
 - Estilos visuais, papel de parede com imagem ou vídeo, cursores e tela de bloqueio.
+- Notificações com histórico e sons opcionais.
+- Equalizador de áudio, um navegador de mentira (que também toca vídeos do YouTube) e um criador de apps em HTML, CSS e JavaScript.
 - Feedback: o app "Enviar feedback" abre uma issue já preenchida.
 
 ## Como rodar

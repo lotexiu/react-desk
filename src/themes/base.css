@@ -210,3 +210,15 @@ p { margin: 0; }
 .code-editor span[data-kind='string'], .code-editor span[data-kind='template'] { color: var(--success); }
 .code-editor span[data-kind='number'] { color: var(--warning); }
 .code-editor span[data-kind$='Comment'], .code-editor span[data-kind='jsdoc'], .code-editor span[data-kind='punctuation'] { color: var(--muted); }
+.window[data-away] { display: none; }
+.taskbar-workspaces .row { flex-wrap: nowrap; }
+.taskbar:is([data-position='left'], [data-position='right']) .taskbar-workspaces .row { flex-direction: column; }
+.btn.notification-bell { position: relative; width: 34px; padding: 0; justify-content: center; }
+.notification-bell .badge { position: absolute; top: -5px; right: -5px; height: 16px; min-width: 16px; justify-content: center; padding: 0 4px; background: var(--accent); color: var(--on-accent); }
+.notification-history { display: grid; gap: 8px; width: min(300px, 80vw); max-height: 360px; overflow: auto; padding: 8px; align-content: start; }
+.toasts { position: fixed; z-index: 150000; display: grid; gap: 8px; width: min(320px, 90vw); pointer-events: none; }
+.toasts[data-corner='top'] { top: 12px; }
+.toasts[data-corner='bottom'] { bottom: 12px; }
+.toasts[data-side='right'] { right: 12px; }
+.toasts[data-side='left'] { left: 12px; }
+.toast { position: static; padding: 10px 12px; pointer-events: auto; display: grid; gap: 4px; }

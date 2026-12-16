@@ -1,16 +1,20 @@
+import { useMemo } from 'react'
 import { Moon, Palette, Sparkles, Sun, Monitor } from 'lucide-react'
+import { RadioGroup } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
 import type { TManagedWindow } from '@lotexiu/typescript'
 import type { TAppWindowData } from '../core/types'
 import { openContextMenu } from '../core/context-menu'
-import { desk, openApp } from '../core/desk'
+import { WORKSPACES, currentWorkspace, desk, moveToWorkspace, openApp, windowWorkspaces, windowsHere, workspaceOf } from '../core/desk'
 import { framesPerSecond } from '../core/metrics'
 import { PANEL_FLOAT_MARGIN, panelAlignment, panelAutoHide, panelFitContent, panelFloating, panelFrameRate, panelLabels, panelPosition, panelSize, panelThickness } from '../core/panel'
 import type { TPanelPosition } from '../core/panel'
 import { EFFECT_CHOICE_BY_ID, cycleEffect, mouseEffect } from '../effects/registry'
 import { deskTheme } from '../themes/engine'
 import { APP_BY_ID } from '../apps/registry'
+import { RadioGroupView } from '../ui/controls'
 import { ClockPopup } from './ClockPopup'
+import { NotificationBell } from './Notifications'
 import { StartMenu } from './StartMenu'
 
 function FrameRate() {
@@ -24,7 +28,7 @@ function openById(appId: string): void {
 }
 
 function showDesktop(): void {
-	const windows = desk.windows()
+	const windows = windowsHere()
 	const anyVisible = windows.some((managed) => managed.frame.state() !== 'minimized')
 	for (const managed of windows) {
 		if (anyVisible) managed.frame.minimize()
@@ -46,6 +50,7 @@ function TaskButton({ managed, active, showLabel }: { managed: TManagedWindow<TA
 			onContextMenu={(event) => openContextMenu(event, [
 				{ label: 'Minimizar', run: () => managed.frame.minimize() },
 				{ label: 'Maximizar / restaurar', run: () => { desk.focus(managed.id); managed.frame.toggleMaximize() } },
+				...WORKSPACES.filter((workspace) => workspace !== workspaceOf(managed.id)).map((workspace) => ({ label: `Mover para a área ${workspace}`, run: () => moveToWorkspace(managed.id, workspace) })),
 				{ label: 'Fechar', run: () => desk.close(managed.id) },
 			])}
 		>
@@ -68,7 +73,10 @@ export function Taskbar() {
 	const alignment = useReactive(panelAlignment)
 	const labels = useReactive(panelLabels)
 	const showFrameRate = useReactive(panelFrameRate)
-	const stableOrder = [...windows].sort((left, right) => left.id.localeCompare(right.id))
+	const workspace = useReactive(currentWorkspace)
+	const assignments = useReactive(windowWorkspaces)
+	const pager = useMemo(() => new RadioGroup<string, string>({ items: WORKSPACES, label: (key) => key, value: currentWorkspace }), [])
+	const stableOrder = windows.filter((managed) => (assignments.get(managed.id) ?? WORKSPACES[0]) === workspace).sort((left, right) => left.id.localeCompare(right.id))
 	const vertical = position === 'left' || position === 'right'
 	const thickness = panelThickness(position, size)
 
@@ -100,6 +108,9 @@ export function Taskbar() {
 					))}
 				</div>
 				<div className="taskbar-tray">
+					<div className="taskbar-workspaces" title="Áreas de trabalho">
+						<RadioGroupView control={pager} />
+					</div>
 					{showFrameRate && <FrameRate />}
 					<button type="button" className="btn" data-icon aria-label="Trocar efeito do mouse" title={`Efeito do mouse: ${EFFECT_CHOICE_BY_ID.get(effect)?.label ?? 'nenhum'}`} data-kind={effect === 'none' ? undefined : 'primary'} onClick={cycleEffect}>
 						<Sparkles size={16} aria-hidden />
@@ -110,6 +121,7 @@ export function Taskbar() {
 					<button type="button" className="btn" data-icon aria-label={mode === 'dark' ? 'Usar modo claro' : 'Usar modo escuro'} title="Claro / escuro" onClick={() => deskTheme.mode.set(mode === 'dark' ? 'light' : 'dark')}>
 						{mode === 'dark' ? <Sun size={16} aria-hidden /> : <Moon size={16} aria-hidden />}
 					</button>
+					<NotificationBell position={position} />
 					<ClockPopup position={position} />
 					<button type="button" className="btn" data-icon aria-label="Mostrar a área de trabalho" title="Mostrar a área de trabalho" onClick={showDesktop}>
 						<Monitor size={16} aria-hidden />

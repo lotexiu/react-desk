@@ -1,4 +1,5 @@
 import { signal } from '@lotexiu/typescript'
+import { notify } from './notifications'
 import { persistedSignal } from './persisted'
 
 export type TShortcut = {
@@ -61,6 +62,7 @@ export function firstFreeCell(area: { height: number }): { x: number; y: number 
 export function addShortcut(shortcut: Omit<TShortcut, 'id' | 'x' | 'y'>, area: { height: number }): void {
 	const id = `${shortcut.appId ?? 'link'}-${Date.now()}`
 	shortcuts.update((list) => [...list, { ...shortcut, id, ...firstFreeCell(area) }])
+	notify('Atalho criado', `${shortcut.label} está na área de trabalho.`)
 }
 
 export function removeShortcuts(ids: ReadonlySet<string>): void {

@@ -2,7 +2,7 @@ import { Profiler, useRef, useState } from 'react'
 import { CircleHelp, Info, Minus, Square, SquareStack, X } from 'lucide-react'
 import { useReactive, useTracked, useWindowFrame } from '@lotexiu/react'
 import type { TManagedWindow, TResizeDirection } from '@lotexiu/typescript'
-import { desk } from '../core/desk'
+import { currentWorkspace, desk, workspaceOf } from '../core/desk'
 import { liveBlurLimit } from '../core/quality'
 import type { TAppWindowData } from '../core/types'
 import { openHelpTopic } from '../apps/help/state'
@@ -23,14 +23,15 @@ export function WindowView({ managed }: { managed: TManagedWindow<TAppWindowData
 	const state = useReactive(frame.state)
 	const active = useTracked(() => desk.active()?.id === id, [id])
 	const layer = useTracked(() => desk.layerOf(id), [id])
-	const windowsAbove = useTracked(() => desk.windows().filter((other) => other.id !== id && other.frame.state() !== 'minimized' && desk.layerOf(other.id) > desk.layerOf(id)).length, [id])
+	const windowsAbove = useTracked(() => desk.windows().filter((other) => other.id !== id && other.frame.state() !== 'minimized' && workspaceOf(other.id) === currentWorkspace() && desk.layerOf(other.id) > desk.layerOf(id)).length, [id])
+	const away = useTracked(() => workspaceOf(id) !== currentWorkspace(), [id])
 	const liveLimit = useReactive(liveBlurLimit)
 	const live = windowsAbove < liveLimit
 	const { app } = data
 	const styleName = useReactive(deskTheme.style).name
 	const { Frame } = useReactive(deskTheme.components) as TStyleInfo
 	const adjustments = useReactive(deskTheme.activeAdjustments)
-	const refracting = glassRefracts && styleName === 'glass' && adjustments.refraction !== false && state === 'normal' && live
+	const refracting = glassRefracts && styleName === 'glass' && adjustments.refraction !== false && state === 'normal' && live && !away
 	const [showInfo, setShowInfo] = useState(false)
 	const Content = app.component
 	const Icon = app.icon
@@ -43,6 +44,7 @@ export function WindowView({ managed }: { managed: TManagedWindow<TAppWindowData
 			{...parts.root}
 			className="window"
 			data-active={active ? '' : undefined}
+			data-away={away ? '' : undefined}
 			data-lod={live ? 'live' : 'flat'}
 			data-framed={Frame === undefined ? undefined : ''}
 			style={{ translate: `${rectangle.x}px ${rectangle.y}px`, width: rectangle.width, height: rectangle.height, zIndex: layer + 1 }}

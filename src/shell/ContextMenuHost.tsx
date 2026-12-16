@@ -19,15 +19,17 @@ function OpenContextMenu({ state }: { state: TContextMenuState }) {
 	const entries = useReactive(control.collection.entries)
 	const rootReference = useRef<HTMLDivElement>(null)
 	const [position, setPosition] = useState({ x: state.x, y: state.y })
+	const open = useReactive(control.value)
 	useEffect(() => {
 		control.show()
-		rootReference.current?.focus()
 	}, [control])
 	useLayoutEffect(() => {
-		const bounds = rootReference.current?.getBoundingClientRect()
-		if (bounds === undefined) return
-		setPosition({ x: Math.min(state.x, window.innerWidth - bounds.width - EDGE_GAP), y: Math.min(state.y, window.innerHeight - bounds.height - EDGE_GAP) })
-	}, [state])
+		const element = rootReference.current
+		if (!open || element === null) return
+		const bounds = element.getBoundingClientRect()
+		setPosition({ x: Math.max(EDGE_GAP, Math.min(state.x, window.innerWidth - bounds.width - EDGE_GAP)), y: Math.max(EDGE_GAP, Math.min(state.y, window.innerHeight - bounds.height - EDGE_GAP)) })
+		element.focus()
+	}, [state, open])
 	useSubscribe(control.value, (open) => {
 		if (!open && contextMenu() === state) closeContextMenu()
 	})

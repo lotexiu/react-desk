@@ -13,6 +13,8 @@ import { LockScreen } from './LockScreen'
 import { ShortcutDialog } from './ShortcutDialog'
 import { cursorChoice } from '../core/panel'
 import { WindowView } from './WindowView'
+import { NotificationToasts } from './Notifications'
+import { installSounds } from '../core/sounds'
 
 const SHEEN_SELECTOR = '.window-sheen'
 const SHEEN_REACH = 300
@@ -46,6 +48,7 @@ function useMouseVariables(): void {
 
 export function Desktop() {
 	useMouseVariables()
+	useEffect(() => installSounds(), [])
 	const windows = useReactive(desk.windows)
 	const cursor = useReactive(cursorChoice)
 	useEffect(() => {
@@ -69,6 +72,7 @@ export function Desktop() {
 			<Taskbar />
 			<ShortcutDialog />
 			<ContextMenuHost />
+			<NotificationToasts />
 			<LockScreen />
 		</div>
 	)
