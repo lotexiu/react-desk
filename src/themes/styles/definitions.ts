@@ -1,5 +1,6 @@
 import { createDeskStyle } from '../style-factory'
 import { EXTRA_STYLES } from './definitions-extra'
+import { CUTOUT, SKETCH } from './definitions-paper'
 import { AuroraBackground } from '../backgrounds/aurora'
 import { TerminalBackground } from '../backgrounds/terminal'
 import { BrutalBackground, NeonBackground, PaperBackground, RetroBackground } from '../backgrounds/css-backgrounds'
@@ -148,4 +149,4 @@ export const RETRO = createDeskStyle({
 	Background: RetroBackground,
 })
 
-export const DESK_STYLES = [AURORA, TERMINAL, PAPER, NEON, BRUTAL, RETRO, ...EXTRA_STYLES]
+export const DESK_STYLES = [AURORA, TERMINAL, PAPER, NEON, BRUTAL, RETRO, ...EXTRA_STYLES, SKETCH, CUTOUT]

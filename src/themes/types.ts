@@ -1,6 +1,12 @@
 import type { ComponentType } from 'react'
 import type { TColor, TPresetRole, TPresetTones, TThemeMode } from '@lotexiu/typescript'
 
+export type TFrameProps = {
+	readonly width: number
+	readonly height: number
+	readonly seed: string
+}
+
 export type TStyleContext = {
 	readonly mode: TThemeMode
 	readonly animated: boolean
@@ -19,6 +25,7 @@ export type TStyleSpec = {
 	readonly tones: TPresetTones
 	readonly decorate: (context: TStyleContext) => Readonly<Record<string, string>>
 	readonly Background?: ComponentType
+	readonly Frame?: ComponentType<TFrameProps>
 }
 
 export type TStyleInfo = {
@@ -27,4 +34,5 @@ export type TStyleInfo = {
 	readonly description: string
 	readonly inspiration: string
 	readonly Background?: ComponentType
+	readonly Frame?: ComponentType<TFrameProps>
 }

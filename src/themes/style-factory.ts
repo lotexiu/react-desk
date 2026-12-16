@@ -16,7 +16,7 @@ const ADJUSTMENTS = {
 } as const
 
 function createDeskStyle(spec: TStyleSpec) {
-	const info: TStyleInfo = { id: spec.id, label: spec.label, description: spec.description, inspiration: spec.inspiration, Background: spec.Background }
+	const info: TStyleInfo = { id: spec.id, label: spec.label, description: spec.description, inspiration: spec.inspiration, Background: spec.Background, Frame: spec.Frame }
 	const preset = new StylePreset({
 		name: spec.id,
 		accent: spec.seed,

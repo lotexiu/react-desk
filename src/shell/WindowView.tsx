@@ -8,6 +8,7 @@ import type { TAppWindowData } from '../core/types'
 import { openHelpTopic } from '../apps/help/state'
 import { recordRender } from '../core/profiles'
 import { deskTheme } from '../themes/engine'
+import type { TStyleInfo } from '../themes/types'
 import { GlassRim, glassRefracts } from '../themes/glass/GlassRim'
 import { WindowInfo } from './WindowInfo'
 
@@ -27,6 +28,7 @@ export function WindowView({ managed }: { managed: TManagedWindow<TAppWindowData
 	const live = windowsAbove < liveLimit
 	const { app } = data
 	const styleName = useReactive(deskTheme.style).name
+	const { Frame } = useReactive(deskTheme.components) as TStyleInfo
 	const adjustments = useReactive(deskTheme.activeAdjustments)
 	const refracting = glassRefracts && styleName === 'glass' && adjustments.refraction !== false && state === 'normal' && live
 	const [showInfo, setShowInfo] = useState(false)
@@ -42,11 +44,13 @@ export function WindowView({ managed }: { managed: TManagedWindow<TAppWindowData
 			className="window"
 			data-active={active ? '' : undefined}
 			data-lod={live ? 'live' : 'flat'}
+			data-framed={Frame === undefined ? undefined : ''}
 			style={{ translate: `${rectangle.x}px ${rectangle.y}px`, width: rectangle.width, height: rectangle.height, zIndex: layer + 1 }}
 			onPointerDownCapture={() => {
 				if (!active) desk.focus(id)
 			}}
 		>
+			{Frame !== undefined && <Frame width={rectangle.width} height={rectangle.height} seed={id} />}
 			<i className="window-sheen" aria-hidden />
 			<header {...parts.titlebar} className="titlebar" onDoubleClick={() => frame.toggleMaximize()}>
 				<span {...parts.title} className="window-title">
