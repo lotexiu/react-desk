@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 import { LinearScale, LogScale, PathBuilder } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
 import { useElementSize } from '../../ui/use-element-size'
-import { activeBands, frequencyRange, gainToReach, responseOf } from './filters'
+import { activeBands, frequencyRange, responseOf } from './filters'
+import { heatColors, bandColor } from './heat'
 import { hasGain, usesControl } from './kinds'
 import { levelAt } from './formats'
 import { LIMITS } from './limits'
@@ -50,7 +51,8 @@ export function ResponseGraph() {
 	const wanted = target === undefined ? undefined : FREQUENCIES.map((frequency) => levelAt(target, frequency) + preamp)
 	const activeList = activeBands(bands)
 	const lineAt = (frequency: number) => responseOf(activeList, [frequency])[0] + preamp + levelAt(measurement, frequency)
-	const dotLevel = (band: TBand) => (activeList.includes(band) ? lineAt(band.frequency) : heightOf(band) + preamp + levelAt(measurement, band.frequency))
+	const heat = heatColors(bands, FREQUENCIES)
+	const heatIdentifier = useId()
 
 	const pointOf = (event: { clientX: number; clientY: number }) => {
 		const bounds = graphReference.current!.getBoundingClientRect()
@@ -90,10 +92,8 @@ export function ResponseGraph() {
 		const index = draggedReference.current
 		if (index === null) return
 		const { frequency, gain } = pointOf(event)
-		const current = equalizerBands()
-		const moved = current.map((band, position) => (position === index ? { ...band, frequency } : band))
-		const level = gain - preamp - levelAt(measurement, frequency)
-		updateBand(index, hasGain(current[index].type) ? { frequency, gain: gainToReach(moved, index, level) } : { frequency })
+		const dragged = equalizerBands()[index]
+		updateBand(index, hasGain(dragged.type) ? { frequency, gain: gain - preamp - levelAt(measurement, frequency) } : { frequency })
 	}
 
 	const pull = (event: PointerEvent<SVGSVGElement>) => {
@@ -166,15 +166,22 @@ export function ResponseGraph() {
 				{showOriginal && <path d={curve(original)} fill="none" stroke="var(--success)" strokeWidth="1.5" />}
 				{compared !== undefined && <path d={curve(compared)} fill="none" stroke="var(--warning)" strokeWidth="2" strokeDasharray="10 3" />}
 				{showSelected && <path d={curve(single)} fill="none" stroke="var(--muted)" strokeWidth="1.5" strokeDasharray="6 4" />}
-				<path d={curve(total)} fill="none" stroke="var(--accent)" strokeWidth="3" strokeLinejoin="round" opacity={enabled ? 1 : 0.35} />
+				<defs>
+					<linearGradient id={heatIdentifier} gradientUnits="userSpaceOnUse" x1={MARGIN.left} x2={width - MARGIN.right} y1="0" y2="0">
+						{heat.map((color, index) => (
+							<stop key={index} offset={index / (heat.length - 1)} stopColor={color} />
+						))}
+					</linearGradient>
+				</defs>
+				<path d={curve(total)} fill="none" stroke={`url(#${heatIdentifier})`} strokeWidth="3" strokeLinejoin="round" opacity={enabled ? 1 : 0.35} />
 				{bands.map((band, index) => (
 					<circle
 						key={index}
 						cx={frequencyAxis.map(band.frequency)}
-						cy={gainAxis.map(dotLevel(band))}
+						cy={gainAxis.map(heightOf(band) + preamp + levelAt(measurement, band.frequency))}
 						r={index === selected ? 9 : 7}
-						fill={index === selected ? 'var(--accent)' : 'var(--raised)'}
-						stroke={activeList.includes(band) ? 'var(--accent)' : 'var(--muted)'}
+						fill={index === selected ? bandColor(bands, band) : 'var(--raised)'}
+						stroke={activeList.includes(band) ? bandColor(bands, band) : 'var(--muted)'}
 						strokeWidth="2"
 						tabIndex={0}
 						role="button"

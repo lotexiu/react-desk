@@ -1,10 +1,11 @@
 import { useMemo, useRef } from 'react'
 import type { KeyboardEvent } from 'react'
-import { Copy, Download, Undo2, Upload } from 'lucide-react'
+import { Copy, Download, Shuffle, Undo2, Upload } from 'lucide-react'
 import { Select } from '@lotexiu/typescript'
 import { FileUtils } from '@lotexiu/dom'
 import { useReactive } from '@lotexiu/react'
 import { SelectView } from '../../ui/choice-controls'
+import { toBiquadBands } from './convert'
 import { activeBands } from './filters'
 import { readEasyEffects, writeEasyEffects, writeEqualizerApo } from './formats'
 import { TYPE_GUIDE, regionOf } from './guide-texts'
@@ -47,6 +48,20 @@ export function BandBar({ report }: { report: (message: string) => void }) {
 		report(`${name} baixado. Importe nos presets de ${profile === 'input' ? 'entrada' : 'saída'} do Easy Effects.`)
 	}
 
+	const savePresetBiquad = () => {
+		const profile = equalizerProfile()
+		const name = `${FILE_NAMES[profile]}-biquad.json`
+		FileUtils.download(name, writeEasyEffects(currentSetting(), profile, 'biquad'), 'application/json')
+		report(`${name} baixado no modo APO (DR) do Easy Effects, só com filtros biquad. Importe nos presets de ${profile === 'input' ? 'entrada' : 'saída'}.`)
+	}
+
+	const convertToBiquad = () => {
+		const { bands: converted, approximated } = toBiquadBands(bands)
+		applySetting({ bands: converted, preamp: currentSetting().preamp })
+		const warning = approximated === 0 ? ' A curva continua a mesma.' : ` ${approximated} banda(s) não têm equivalente exato em biquad (Bandpass, ou bordas além de 22 kHz) e ficaram aproximadas.`
+		report(`Convertido para filtros biquad: ${converted.length} banda(s).${warning}`)
+	}
+
 	const saveApo = () => {
 		const name = `${FILE_NAMES[equalizerProfile()]}-apo.txt`
 		const { text, filters, skipped } = writeEqualizerApo(currentSetting())
@@ -82,6 +97,8 @@ export function BandBar({ report }: { report: (message: string) => void }) {
 				{previous !== undefined && <button type="button" className="btn" data-size="small" onClick={undoSetting}><Undo2 size={14} aria-hidden /> Desfazer preset</button>}
 				<button type="button" className="btn" data-size="small" onClick={() => void load()}><Upload size={14} aria-hidden /> Carregar</button>
 				<button type="button" className="btn" data-size="small" title="Baixar preset para o Easy Effects" onClick={savePreset}><Download size={14} aria-hidden /> .json</button>
+				<button type="button" className="btn" data-size="small" title="Reescreve as bandas só com filtros biquad (Bell, shelves, pass, notch); Ladder-pass vira dois shelves e a curva continua a mesma" onClick={convertToBiquad}><Shuffle size={14} aria-hidden /> Converter</button>
+				<button type="button" className="btn" data-size="small" title="Baixar o preset no modo APO (DR) do Easy Effects, só com filtros biquad" onClick={savePresetBiquad}><Download size={14} aria-hidden /> Biquad</button>
 				<button type="button" className="btn" data-size="small" title="Baixar no formato do Equalizer APO" onClick={saveApo}><Download size={14} aria-hidden /> APO</button>
 				<button type="button" className="btn" data-size="small" title="Copiar o preset" onClick={copy}><Copy size={14} aria-hidden /> Copiar</button>
 			</div>
