@@ -10,7 +10,7 @@ import { activeBands } from './filters'
 import { GeneralPanel } from './general-panel'
 import { Guide } from './guide'
 import { ResponseGraph } from './response-graph'
-import { SPECTRUM_RATES } from './limits'
+import { DEFAULT_VOLUME, SPECTRUM_RATES } from './limits'
 import { SourceBar } from './source-bar'
 import { Spectrum } from './spectrum'
 import { applyBands, equalizerBands, equalizerComparison, equalizerEnabled, equalizerPreamp, hearingComparison } from './state'
@@ -18,7 +18,7 @@ import { useSources } from './use-sources'
 
 export function EqualizerLab() {
 	const engine = useMemo(() => new EqualizerEngine(), [])
-	const volumeValue = useMemo(() => signal(0.6), [])
+	const volumeValue = useMemo(() => signal(DEFAULT_VOLUME), [])
 	const spectrumShown = useMemo(() => signal(true), [])
 	const spectrumRate = useMemo(() => signal<string | undefined>(String(SPECTRUM_RATES[1])), [])
 	const sections = useMemo(() => new Tabs<unknown, string>({ items: [{ value: 'studio', label: 'Estúdio' }, { value: 'guide', label: 'Guia e receitas' }] }), [])
