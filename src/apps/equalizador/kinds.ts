@@ -1,25 +1,32 @@
-export type TBandKind = 'off' | 'bell' | 'highpass' | 'highshelf' | 'lowpass' | 'lowshelf' | 'notch' | 'resonance' | 'allpass' | 'bandpass' | 'ladderpass' | 'ladderrejection'
+import { ANALOG_BAND_CONTROLS, ANALOG_BAND_TYPES } from '@lotexiu/typescript'
+import type { TAnalogBandControl, TAnalogBandType } from '@lotexiu/typescript'
 
-export type TBandControl = 'frequency' | 'gain' | 'quality' | 'width'
+export type TBandKind = TAnalogBandType
+
+export type TBandControl = TAnalogBandControl
 
 export type TBandKindInfo = { readonly label: string; readonly presetName: string; readonly controls: readonly TBandControl[] }
 
-export const BAND_KINDS: Readonly<Record<TBandKind, TBandKindInfo>> = {
-	off: { label: 'Desligado', presetName: 'Off', controls: [] },
-	bell: { label: 'Bell', presetName: 'Bell', controls: ['frequency', 'gain', 'quality'] },
-	highpass: { label: 'High-pass', presetName: 'Hi-pass', controls: ['frequency', 'quality'] },
-	highshelf: { label: 'High-shelf', presetName: 'Hi-shelf', controls: ['frequency', 'gain', 'quality'] },
-	lowpass: { label: 'Low-pass', presetName: 'Lo-pass', controls: ['frequency', 'quality'] },
-	lowshelf: { label: 'Low-shelf', presetName: 'Lo-shelf', controls: ['frequency', 'gain', 'quality'] },
-	notch: { label: 'Notch', presetName: 'Notch', controls: ['frequency', 'quality'] },
-	resonance: { label: 'Resonance', presetName: 'Resonance', controls: ['frequency', 'gain', 'quality'] },
-	allpass: { label: 'Allpass', presetName: 'Allpass', controls: ['frequency'] },
-	bandpass: { label: 'Bandpass', presetName: 'Bandpass', controls: ['frequency', 'quality', 'width'] },
-	ladderpass: { label: 'Ladder-pass', presetName: 'Ladder-pass', controls: ['frequency', 'gain', 'quality', 'width'] },
-	ladderrejection: { label: 'Ladder-rejection', presetName: 'Ladder-rej', controls: ['frequency', 'gain', 'quality', 'width'] },
+const KIND_NAMES: Readonly<Record<TBandKind, { readonly label: string; readonly presetName: string }>> = {
+	off: { label: 'Desligado', presetName: 'Off' },
+	bell: { label: 'Bell', presetName: 'Bell' },
+	highpass: { label: 'High-pass', presetName: 'Hi-pass' },
+	highshelf: { label: 'High-shelf', presetName: 'Hi-shelf' },
+	lowpass: { label: 'Low-pass', presetName: 'Lo-pass' },
+	lowshelf: { label: 'Low-shelf', presetName: 'Lo-shelf' },
+	notch: { label: 'Notch', presetName: 'Notch' },
+	resonance: { label: 'Resonance', presetName: 'Resonance' },
+	allpass: { label: 'Allpass', presetName: 'Allpass' },
+	bandpass: { label: 'Bandpass', presetName: 'Bandpass' },
+	ladderpass: { label: 'Ladder-pass', presetName: 'Ladder-pass' },
+	ladderrejection: { label: 'Ladder-rejection', presetName: 'Ladder-rej' },
 }
 
-export const BAND_KIND_KEYS = Object.keys(BAND_KINDS) as TBandKind[]
+export const BAND_KINDS = Object.fromEntries(
+	ANALOG_BAND_TYPES.map((kind) => [kind, { ...KIND_NAMES[kind], controls: ANALOG_BAND_CONTROLS[kind] }]),
+) as Readonly<Record<TBandKind, TBandKindInfo>>
+
+export const BAND_KIND_KEYS: readonly TBandKind[] = ANALOG_BAND_TYPES
 
 export const usesControl = (kind: TBandKind, control: TBandControl) => BAND_KINDS[kind].controls.includes(control)
 

@@ -1,4 +1,4 @@
-import { digitalSections } from './analog'
+import { AnalogBandUtils } from '@lotexiu/typescript'
 import { createDemoLoop } from './demo-loop'
 import type { TBand } from './types'
 import { PROCESSOR_NAME, PROCESSOR_SOURCE } from './worklet'
@@ -47,7 +47,7 @@ export class EqualizerEngine {
 		this.#settings = settings
 		if (this.#graph === null) return
 		const { context, processor, output } = this.#graph
-		processor.port.postMessage({ gain: 10 ** (settings.preamp / 20), sections: digitalSections(settings.bands, context.sampleRate) })
+		processor.port.postMessage({ gain: 10 ** (settings.preamp / 20), sections: AnalogBandUtils.digitalSections(settings.bands, context.sampleRate) })
 		output.gain.setTargetAtTime(this.#audible ? settings.volume : 0, context.currentTime, SMOOTHING_SECONDS)
 	}
 

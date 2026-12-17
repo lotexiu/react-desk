@@ -1,11 +1,10 @@
 import { useMemo, useRef } from 'react'
 import type { KeyboardEvent } from 'react'
 import { Copy, Download, Shuffle, Undo2, Upload } from 'lucide-react'
-import { Select } from '@lotexiu/typescript'
+import { AnalogBandUtils, Select } from '@lotexiu/typescript'
 import { FileUtils } from '@lotexiu/dom'
 import { useReactive } from '@lotexiu/react'
 import { SelectView } from '../../ui/choice-controls'
-import { toBiquadBands } from './convert'
 import { activeBands } from './filters'
 import { readEasyEffects, writeEasyEffects, writeEqualizerApo } from './formats'
 import { TYPE_GUIDE, regionOf } from './guide-texts'
@@ -56,7 +55,7 @@ export function BandBar({ report }: { report: (message: string) => void }) {
 	}
 
 	const convertToBiquad = () => {
-		const { bands: converted, approximated } = toBiquadBands(bands)
+		const { bands: converted, approximated } = AnalogBandUtils.toBiquad(bands)
 		applySetting({ bands: converted, preamp: currentSetting().preamp })
 		const warning = approximated === 0 ? ' A curva continua a mesma.' : ` ${approximated} banda(s) não têm equivalente exato em biquad (Bandpass, ou bordas além de 22 kHz) e ficaram aproximadas.`
 		report(`Convertido para filtros biquad: ${converted.length} banda(s).${warning}`)

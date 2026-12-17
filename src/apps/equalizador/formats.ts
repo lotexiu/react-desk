@@ -1,4 +1,4 @@
-import { analogQuality, biquadQuality, needsQualityConversion, toBiquadBands } from './convert'
+import { AnalogBandUtils } from '@lotexiu/typescript'
 import { BAND_KINDS, hasGain, kindFromPresetName } from './kinds'
 import type { TBandKind } from './kinds'
 import { activeBands } from './filters'
@@ -16,7 +16,7 @@ const numberWithin = (value: unknown, range: { readonly minimum: number; readonl
 export type TExportModel = 'analog' | 'biquad'
 
 export function writeEasyEffects({ bands, preamp }: TSetting, profile: TProfile, model: TExportModel = 'analog'): string {
-	const exported = model === 'biquad' ? toBiquadBands(bands).bands : bands
+	const exported = model === 'biquad' ? AnalogBandUtils.toBiquad(bands).bands : bands
 	const channel = Object.fromEntries(
 		exported.map((band, index) => [
 			`band${index}`,
@@ -28,7 +28,7 @@ export function writeEasyEffects({ bands, preamp }: TSetting, profile: TProfile,
 				mute: band.mute,
 				gain: band.gain,
 				frequency: band.frequency,
-				q: model === 'biquad' && needsQualityConversion(band.type) ? Math.round(biquadQuality(band) * 10000) / 10000 : band.quality,
+				q: model === 'biquad' && AnalogBandUtils.needsQualityConversion(band.type) ? Math.round(AnalogBandUtils.biquadQuality(band) * 10000) / 10000 : band.quality,
 				width: band.width,
 			},
 		]),
@@ -65,7 +65,7 @@ export function readEasyEffects(text: string): TLoadedPreset {
 			type,
 			frequency: numberWithin(stored.frequency, LIMITS.storedFrequency, DEFAULT_FREQUENCY),
 			gain,
-			quality: biquad && needsQualityConversion(type) ? clamp(Math.round(analogQuality(type, storedQuality, gain, slope) * 100) / 100, LIMITS.quality) : storedQuality,
+			quality: biquad && AnalogBandUtils.needsQualityConversion(type) ? clamp(Math.round(AnalogBandUtils.analogQuality(type, storedQuality, gain, slope) * 100) / 100, LIMITS.quality) : storedQuality,
 			width: numberWithin(stored.width, LIMITS.width, DEFAULT_WIDTH),
 			slope,
 			solo: stored.solo === true,
@@ -81,7 +81,7 @@ export type TApoExport = { readonly text: string; readonly filters: number; read
 const APO_TYPES: Partial<Record<TBandKind, string>> = { bell: 'PK', lowshelf: 'LSC', highshelf: 'HSC', lowpass: 'LPQ', highpass: 'HPQ', notch: 'NO' }
 
 export function writeEqualizerApo({ bands, preamp }: TSetting): TApoExport {
-	const conversion = toBiquadBands(activeBands(bands))
+	const conversion = AnalogBandUtils.toBiquad(activeBands(bands))
 	const lines = [`Preamp: ${preamp.toFixed(1)} dB`]
 	let filters = 0
 	let skipped = 0
@@ -94,7 +94,7 @@ export function writeEqualizerApo({ bands, preamp }: TSetting): TApoExport {
 		const stages = band.type === 'bell' || band.type === 'lowshelf' || band.type === 'highshelf' ? band.slope : band.type === 'notch' ? 1 : band.slope
 		const stageGain = hasGain(band.type) ? band.gain / stages : 0
 		const gainText = hasGain(band.type) ? ` Gain ${stageGain.toFixed(2)} dB` : ''
-		for (let index = 0; index < stages; index++) lines.push(`Filter ${++filters}: ON ${apoType} Fc ${band.frequency.toFixed(1)} Hz${gainText} Q ${biquadQuality(band).toFixed(4)}`)
+		for (let index = 0; index < stages; index++) lines.push(`Filter ${++filters}: ON ${apoType} Fc ${band.frequency.toFixed(1)} Hz${gainText} Q ${AnalogBandUtils.biquadQuality(band).toFixed(4)}`)
 	}
 	return { text: `${lines.join('\n')}\n`, filters, skipped, approximated: conversion.approximated }
 }

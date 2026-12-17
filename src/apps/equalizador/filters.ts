@@ -1,4 +1,4 @@
-import { analogPrototype, prototypeLevel } from './analog'
+import { AnalogBandUtils } from '@lotexiu/typescript'
 import { LIMITS, clamp } from './limits'
 import type { TBand } from './types'
 
@@ -12,8 +12,7 @@ export function activeBands(bands: readonly TBand[]): readonly TBand[] {
 }
 
 export function responseOf(bands: readonly TBand[], frequencies: readonly number[]): number[] {
-	const prototypes = bands.map(analogPrototype)
-	return frequencies.map((frequency) => prototypes.reduce((total, prototype) => total + prototypeLevel(prototype, frequency), 0))
+	return AnalogBandUtils.response(bands, frequencies)
 }
 
 export const peakOf = (bands: readonly TBand[], preamp: number) => preamp + Math.max(...responseOf(bands, PEAK_FREQUENCIES))
