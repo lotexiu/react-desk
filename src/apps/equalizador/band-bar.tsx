@@ -1,13 +1,15 @@
 import { useMemo, useRef } from 'react'
 import type { KeyboardEvent } from 'react'
 import { Copy, Download, Undo2, Upload } from 'lucide-react'
-import { BIQUAD_GAIN_TYPES, Select } from '@lotexiu/typescript'
+import { Select } from '@lotexiu/typescript'
 import { FileUtils } from '@lotexiu/dom'
 import { useReactive } from '@lotexiu/react'
 import { SelectView } from '../../ui/choice-controls'
 import { activeBands } from './filters'
 import { readEasyEffects, writeEasyEffects, writeEqualizerApo } from './formats'
 import { TYPE_GUIDE, regionOf } from './guide-texts'
+import { hasGain } from './kinds'
+import { LIMITS } from './limits'
 import { NumberField } from './number-field'
 import { PRESETS } from './presets'
 import { applySetting, currentSetting, distributeBands, equalizerBands, equalizerProfile, equalizerSelected, equalizerUndo, flattenGains, formatFrequency, removeBand, selectBand, selectedPreset, setBandCount, undoSetting } from './state'
@@ -15,7 +17,7 @@ import type { TBand } from './types'
 
 const FILE_NAMES = { output: 'headset', input: 'microfone' } as const
 
-const summaryOf = (band: TBand) => (BIQUAD_GAIN_TYPES.includes(band.type) ? `${band.gain > 0 ? '+' : ''}${band.gain} dB` : TYPE_GUIDE[band.type].label)
+const summaryOf = (band: TBand) => (hasGain(band.type) ? `${band.gain > 0 ? '+' : ''}${band.gain} dB` : TYPE_GUIDE[band.type].label)
 
 export function BandBar({ report }: { report: (message: string) => void }) {
 	const bands = useReactive(equalizerBands)
@@ -31,7 +33,7 @@ export function BandBar({ report }: { report: (message: string) => void }) {
 		try {
 			const loaded = readEasyEffects(await file.text())
 			applySetting(loaded)
-			const warning = loaded.approximated === 0 ? '' : ` ${loaded.approximated} banda(s) usam um tipo ou modo que não existe aqui e foram aproximadas.`
+			const warning = loaded.otherMode === 0 ? '' : ` Há ${loaded.otherMode} banda(s) em outro modo; aqui elas são tratadas como RLC (BT).`
 			report(`Preset ${file.name} carregado.${warning}`)
 		} catch {
 			report('Não consegui ler esse arquivo. Use um preset .json do Easy Effects que tenha equalizador.')
@@ -47,8 +49,11 @@ export function BandBar({ report }: { report: (message: string) => void }) {
 
 	const saveApo = () => {
 		const name = `${FILE_NAMES[equalizerProfile()]}-apo.txt`
-		FileUtils.download(name, writeEqualizerApo(currentSetting()))
-		report(`${name} baixado. No Easy Effects, abra o Equalizador e use “Import APO”.`)
+		const { text, filters, skipped } = writeEqualizerApo(currentSetting())
+		FileUtils.download(name, text)
+		const skippedWarning = skipped === 0 ? '' : ` Ficaram de fora ${skipped} banda(s) de um tipo que não é convertido para APO; para elas use o .json.`
+		const limitWarning = filters > LIMITS.bands ? ' Passou de 32 filtros, o limite do equalizador.' : ''
+		report(`${name} baixado. No Easy Effects, abra o Equalizador e use “Import APO”.${skippedWarning}${limitWarning}`)
 	}
 
 	const copy = () => {

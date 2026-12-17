@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
-import { BIQUAD_GAIN_TYPES, LinearScale, LogScale, PathBuilder } from '@lotexiu/typescript'
+import { LinearScale, LogScale, PathBuilder } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
 import { useElementSize } from '../../ui/use-element-size'
-import { frequencyRange, responseOf, activeBands } from './filters'
+import { activeBands, frequencyRange, gainToReach, responseOf } from './filters'
+import { hasGain, usesControl } from './kinds'
 import { levelAt } from './formats'
 import { LIMITS } from './limits'
 import { addBand, equalizerBands, equalizerChosenBand, equalizerComparison, equalizerEnabled, equalizerPreamp, equalizerSelected, formatFrequency, measurementCurve, originalShown, removeBand, selectedLineShown, targetCurve, updateBand } from './state'
@@ -18,7 +19,11 @@ const LINE_REACH = 14
 
 const FREQUENCIES = frequencyRange(SAMPLES)
 
-const heightOf = (band: TBand) => (BIQUAD_GAIN_TYPES.includes(band.type) ? band.gain : 0)
+const QUALITY_WHEEL_STEP = 1.12
+const QUALITY_OFFSET = 0.05
+const MINIMUM_WHEEL_CEILING = 20
+
+const heightOf = (band: TBand) => (hasGain(band.type) ? band.gain : 0)
 
 export function ResponseGraph() {
 	const [reference, { width, height }] = useElementSize(720, 230)
@@ -43,7 +48,9 @@ export function ResponseGraph() {
 	const single = responseOf([bands[selected]], FREQUENCIES).map((value, index) => value + original[index])
 	const compared = comparison === undefined ? undefined : responseOf(activeBands(comparison.bands), FREQUENCIES).map((value, index) => value + measured[index] + comparison.preamp)
 	const wanted = target === undefined ? undefined : FREQUENCIES.map((frequency) => levelAt(target, frequency) + preamp)
-	const lineAt = (frequency: number) => responseOf(activeBands(bands), [frequency])[0] + preamp + levelAt(measurement, frequency)
+	const activeList = activeBands(bands)
+	const lineAt = (frequency: number) => responseOf(activeList, [frequency])[0] + preamp + levelAt(measurement, frequency)
+	const dotLevel = (band: TBand) => (activeList.includes(band) ? lineAt(band.frequency) : heightOf(band) + preamp + levelAt(measurement, band.frequency))
 
 	const pointOf = (event: { clientX: number; clientY: number }) => {
 		const bounds = graphReference.current!.getBoundingClientRect()
@@ -64,7 +71,10 @@ export function ResponseGraph() {
 		const narrow = (event: WheelEvent) => {
 			event.preventDefault()
 			const index = equalizerSelected()
-			updateBand(index, { quality: equalizerBands()[index].quality * (event.deltaY < 0 ? 1.15 : 1 / 1.15) })
+			const band = equalizerBands()[index]
+			if (!usesControl(band.type, 'quality')) return
+			const stepped = (band.quality + QUALITY_OFFSET) * (event.deltaY < 0 ? QUALITY_WHEEL_STEP : 1 / QUALITY_WHEEL_STEP) - QUALITY_OFFSET
+			updateBand(index, { quality: Math.min(Math.max(stepped, 0), Math.max(MINIMUM_WHEEL_CEILING, band.quality)) })
 		}
 		graph.addEventListener('wheel', narrow, { passive: false })
 		return () => graph.removeEventListener('wheel', narrow)
@@ -80,8 +90,10 @@ export function ResponseGraph() {
 		const index = draggedReference.current
 		if (index === null) return
 		const { frequency, gain } = pointOf(event)
-		const dragged = equalizerBands()[index]
-		updateBand(index, BIQUAD_GAIN_TYPES.includes(dragged.type) ? { frequency, gain: gain - preamp - levelAt(measurement, frequency) } : { frequency })
+		const current = equalizerBands()
+		const moved = current.map((band, position) => (position === index ? { ...band, frequency } : band))
+		const level = gain - preamp - levelAt(measurement, frequency)
+		updateBand(index, hasGain(current[index].type) ? { frequency, gain: gainToReach(moved, index, level) } : { frequency })
 	}
 
 	const pull = (event: PointerEvent<SVGSVGElement>) => {
@@ -159,10 +171,10 @@ export function ResponseGraph() {
 					<circle
 						key={index}
 						cx={frequencyAxis.map(band.frequency)}
-						cy={gainAxis.map(heightOf(band) + preamp + levelAt(measurement, band.frequency))}
+						cy={gainAxis.map(dotLevel(band))}
 						r={index === selected ? 9 : 7}
 						fill={index === selected ? 'var(--accent)' : 'var(--raised)'}
-						stroke="var(--accent)"
+						stroke={activeList.includes(band) ? 'var(--accent)' : 'var(--muted)'}
 						strokeWidth="2"
 						tabIndex={0}
 						role="button"

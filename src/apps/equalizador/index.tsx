@@ -6,7 +6,7 @@ import { BandBar } from './band-bar'
 import { BandPanel } from './band-panel'
 import { ComparePanel } from './compare-panel'
 import { EqualizerEngine } from './engine'
-import { filtersFor } from './filters'
+import { activeBands } from './filters'
 import { GeneralPanel } from './general-panel'
 import { Guide } from './guide'
 import { ResponseGraph } from './response-graph'
@@ -41,7 +41,7 @@ export function EqualizerLab() {
 	}, [engine])
 	useEffect(() => {
 		const heard = hearing && comparison !== undefined ? comparison : { bands, preamp }
-		engine.apply({ filters: enabled ? filtersFor(heard.bands) : [], preamp: enabled ? heard.preamp : 0, volume })
+		engine.apply({ bands: enabled ? activeBands(heard.bands) : [], preamp: enabled ? heard.preamp : 0, volume })
 	}, [engine, bands, preamp, enabled, comparison, hearing, volume])
 
 	return (
