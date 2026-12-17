@@ -4,31 +4,14 @@ import { CONTROL_GUIDE, REGIONS, TYPE_GUIDE } from './guide-texts'
 import { BAND_KIND_KEYS } from './kinds'
 import type { TBandKind } from './kinds'
 import { LIMITS } from './limits'
-import { makeBand } from './presets'
-import { RECIPES } from './presets'
+import { FILTER_EXAMPLES, RECIPES } from './presets'
 import type { TRecipe } from './presets'
-import type { TBand } from './types'
 
 const SHAPE = { width: 260, height: 70, samples: 80 }
 const FREQUENCIES = frequencyRange(SHAPE.samples)
 
-const EXAMPLES: Readonly<Record<TBandKind, TBand>> = {
-	off: makeBand('off', 1000),
-	bell: makeBand('bell', 1000, 9, 1.5),
-	highpass: makeBand('highpass', 200, 0, 0.4),
-	highshelf: makeBand('highshelf', 3000, 9, 0.3),
-	lowpass: makeBand('lowpass', 3000, 0, 0.4),
-	lowshelf: makeBand('lowshelf', 200, 9, 0.3),
-	notch: makeBand('notch', 1000, 0, 2),
-	resonance: makeBand('resonance', 1000, 9, 3),
-	allpass: makeBand('allpass', 1000),
-	bandpass: makeBand('bandpass', 1000, 0, 0.4),
-	ladderpass: makeBand('ladderpass', 1000, 9, 0.4),
-	ladderrejection: makeBand('ladderrejection', 1000, 9, 0.4),
-}
-
 function FilterShape({ type }: { type: TBandKind }) {
-	const response = responseOf([EXAMPLES[type]], FREQUENCIES)
+	const response = responseOf([FILTER_EXAMPLES[type]], FREQUENCIES)
 	const frequencyAxis = new LogScale([LIMITS.frequency.minimum, LIMITS.frequency.maximum], [0, SHAPE.width])
 	const gainAxis = new LinearScale([-24, 12], [SHAPE.height, 0], { clamp: true })
 	const path = PathBuilder.polygon(response.map((value, index) => ({ x: frequencyAxis.map(FREQUENCIES[index]), y: gainAxis.map(value) })), false)
