@@ -33,6 +33,7 @@ export function ResponseGraph() {
 	const [reference, { width, height }] = useElementSize(720, 230)
 	const graphReference = useRef<SVGSVGElement>(null)
 	const draggedReference = useRef<{ index: number; startX: number; startY: number; offset: number; moved: boolean } | null>(null)
+	const bandAddedByPressReference = useRef<{ index: number; pressesSince: number } | undefined>(undefined)
 	const bands = useReactive(equalizerBands)
 	const selected = useReactive(equalizerSelected)
 	const preamp = useReactive(equalizerPreamp)
@@ -134,6 +135,7 @@ export function ResponseGraph() {
 
 	const pull = (event: PointerEvent<SVGSVGElement>) => {
 		if (event.button !== 0) return
+		if (bandAddedByPressReference.current !== undefined) bandAddedByPressReference.current.pressesSince += 1
 		const { horizontal, vertical } = pointOf(event)
 		const near = dotNear(horizontal, vertical)
 		if (near !== undefined) {
@@ -147,6 +149,7 @@ export function ResponseGraph() {
 		}
 		const index = addBand(found.frequency, 0)
 		if (index === undefined) return
+		bandAddedByPressReference.current = { index, pressesSince: 0 }
 		startDrag(event, index, 0)
 	}
 
@@ -209,7 +212,10 @@ export function ResponseGraph() {
 				onDoubleClick={(event) => {
 					const { horizontal, vertical, frequency, gain } = pointOf(event)
 					const near = dotNear(horizontal, vertical)
+					const addedByThisDoubleClick = bandAddedByPressReference.current
+					bandAddedByPressReference.current = undefined
 					if (near !== undefined) {
+						if (addedByThisDoubleClick?.index === near && addedByThisDoubleClick.pressesSince === 1) return
 						removeBand(near)
 						return
 					}

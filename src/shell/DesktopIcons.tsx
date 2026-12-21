@@ -57,8 +57,9 @@ function RenameField({ shortcut, onDone }: { shortcut: TShortcut; onDone: () => 
 			onPointerDown={(event) => event.stopPropagation()}
 			onKeyDown={(event) => {
 				event.stopPropagation()
-				if (event.key === 'Enter') finish(true, event.currentTarget.closest('button'))
-				if (event.key === 'Escape') finish(false, event.currentTarget.closest('button'))
+				if (event.key !== 'Enter' && event.key !== 'Escape') return
+				event.preventDefault()
+				finish(event.key === 'Enter', event.currentTarget.closest('button'))
 			}}
 			onBlur={() => finish(true)}
 		/>
