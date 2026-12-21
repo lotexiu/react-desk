@@ -37,7 +37,7 @@ export function PopoverView({ control, triggerLabel, triggerName, triggerClassNa
 	useLayer(control, control.value)
 	return (
 		<>
-			<button type="button" {...trigger} ref={triggerReference} className={triggerClassName} aria-label={triggerName} title={triggerName} onClick={control.toggle}>{triggerLabel}</button>
+			<button type="button" {...trigger} ref={triggerReference} className={triggerClassName} aria-label={triggerName} title={triggerName} onClick={control.toggle} onKeyDown={control.keydown}>{triggerLabel}</button>
 			{open && createPortal(
 				<div {...content} ref={contentReference} className="popup" style={{ left: position?.x ?? 0, top: position?.y ?? 0, visibility: position === undefined ? 'hidden' : 'visible' }} onKeyDown={control.keydown}>
 					{children}
