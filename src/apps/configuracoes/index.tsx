@@ -1,12 +1,14 @@
 import { useMemo } from 'react'
 import type { ReactNode } from 'react'
 import { Bell, Lock } from 'lucide-react'
-import { RadioGroup, Slider, Switch } from '@lotexiu/typescript'
+import { RadioGroup, Slider, Switch, writable } from '@lotexiu/typescript'
 import { lockScreen } from '../../core/lock'
 import { doNotDisturb, notify } from '../../core/notifications'
 import { soundsEnabled } from '../../core/sounds'
 import { CURSOR_CHOICES, PANEL_ALIGNMENTS, PANEL_POSITIONS, PANEL_SIZE, cursorChoice, panelAlignment, panelAutoHide, panelFitContent, panelFloating, panelFrameRate, panelLabels, panelPosition, panelSize } from '../../core/panel'
-import { restoreDefaultShortcuts } from '../../core/shortcuts'
+import { ICON_FLOWS, ICON_SIZE_KEYS, alignShortcuts, restoreDefaultShortcuts, shortcutFlow, shortcutIconSize, shortcutSnap } from '../../core/shortcuts'
+import type { TIconFlow, TIconSize } from '../../core/shortcuts'
+import { deskArea } from '../../core/viewport'
 import { PageHeader } from '../../ui/page-header'
 import { RadioGroupView, SliderView, SwitchView } from '../../ui/controls'
 
@@ -21,6 +23,10 @@ const LABELS: Readonly<Record<string, string>> = {
 	neon: 'Neon',
 	pixel: 'Pixel',
 	large: 'Grande',
+	small: 'Pequeno',
+	medium: 'Médio',
+	columns: 'Em colunas',
+	rows: 'Em linhas',
 }
 
 const labelOf = (key: string) => LABELS[key]
@@ -28,7 +34,7 @@ const labelOf = (key: string) => LABELS[key]
 function Setting({ label, children }: { label: string; children: ReactNode }) {
 	return (
 		<div className="row">
-			<span className="small" style={{ width: 170 }}>{label}</span>
+			<span className="small settings-label">{label}</span>
 			<div className="grow">{children}</div>
 		</div>
 	)
@@ -46,9 +52,13 @@ export function SettingsLab() {
 	const frameRate = useMemo(() => new Switch({ value: panelFrameRate }), [])
 	const sounds = useMemo(() => new Switch({ value: soundsEnabled }), [])
 	const silence = useMemo(() => new Switch({ value: doNotDisturb }), [])
+	const iconSize = useMemo(() => new RadioGroup<string, string>({ items: ICON_SIZE_KEYS, label: labelOf, value: writable<string | undefined>(() => shortcutIconSize(), (value) => shortcutIconSize.set(value as TIconSize)) }), [])
+	const iconFlow = useMemo(() => new RadioGroup<string, string>({ items: ICON_FLOWS, label: labelOf, value: writable<string | undefined>(() => shortcutFlow(), (value) => shortcutFlow.set(value as TIconFlow)) }), [])
+	const snap = useMemo(() => new Switch({ value: shortcutSnap }), [])
 	return (
 		<div className="page">
 			<PageHeader title="Configurações" summary="Cada opção é um signal guardado no navegador; os controles headless escrevem direto nele e a mesa reage." />
+			<div className="settings-columns">
 			<div className="card">
 				<h3>Painel</h3>
 				<Setting label="Posição"><RadioGroupView control={position} /></Setting>
@@ -59,6 +69,14 @@ export function SettingsLab() {
 				<Setting label="Ocultar automaticamente"><SwitchView control={autoHide} label="Ocultar automaticamente" /></Setting>
 				<Setting label="Nome nas tarefas"><SwitchView control={labels} label="Nome nas tarefas" /></Setting>
 				<Setting label="Mostrar fps"><SwitchView control={frameRate} label="Mostrar fps" /></Setting>
+			</div>
+			<div className="card">
+				<h3>Área de trabalho</h3>
+				<Setting label="Tamanho dos ícones"><RadioGroupView control={iconSize} /></Setting>
+				<Setting label="Organizar"><RadioGroupView control={iconFlow} /></Setting>
+				<Setting label="Alinhar à grade"><SwitchView control={snap} label="Alinhar à grade" /></Setting>
+				<p className="muted small">Nos atalhos: setas mudam a seleção (Shift soma), Enter abre, Delete remove, F2 renomeia, Ctrl+A seleciona todos e Esc limpa.</p>
+				<div className="row"><button type="button" className="btn" onClick={() => alignShortcuts(deskArea())}>Alinhar agora</button></div>
 			</div>
 			<div className="card">
 				<h3>Cursor</h3>
@@ -78,6 +96,7 @@ export function SettingsLab() {
 					<button type="button" className="btn" onClick={lockScreen}><Lock size={16} aria-hidden /> Bloquear tela</button>
 					<button type="button" className="btn" onClick={restoreDefaultShortcuts}>Restaurar atalhos padrão</button>
 				</div>
+			</div>
 			</div>
 		</div>
 	)

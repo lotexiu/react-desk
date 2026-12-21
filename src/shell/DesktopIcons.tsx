@@ -1,18 +1,22 @@
 import { useMemo, useRef, useState } from 'react'
-import type { PointerEvent as ReactPointerEvent } from 'react'
+import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { Drag, writable } from '@lotexiu/typescript'
 import { useDrag, useReactive } from '@lotexiu/react'
 import { openContextMenu } from '../core/context-menu'
 import { openApp } from '../core/desk'
 import { lockScreen } from '../core/lock'
-import { arrangeShortcuts, ICON_CELL, moveShortcuts, placedShortcuts, removeShortcuts, restoreDefaultShortcuts, selectedShortcuts, settleShortcuts } from '../core/shortcuts'
-import type { TShortcut } from '../core/shortcuts'
+import { alignShortcuts, arrangeShortcuts, iconCell, moveShortcuts, placedShortcuts, removeShortcuts, renameShortcut, restoreDefaultShortcuts, selectedShortcuts, settleShortcuts, shortcutInDirection, shortcutSnap } from '../core/shortcuts'
+import type { TDirection, TIconCell, TShortcut } from '../core/shortcuts'
 import { deskArea } from '../core/viewport'
 import { APP_BY_ID } from '../apps/registry'
 import { shortcutDialog } from '../core/shortcut-dialog'
 
 const ICON_GAP = 6
+
+const DIRECTIONS: Readonly<Record<string, TDirection>> = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }
+
+const iconElement = (surface: HTMLElement | null, id: string) => surface?.querySelector<HTMLButtonElement>(`[data-shortcut-id="${CSS.escape(id)}"]`) ?? null
 
 type TSelectionBox = { readonly startX: number; readonly startY: number; readonly endX: number; readonly endY: number }
 
@@ -30,7 +34,38 @@ function openById(appId: string): void {
 	if (app !== undefined) openApp(app)
 }
 
-function DesktopIcon({ shortcut, selection }: { shortcut: TShortcut; selection: ReadonlySet<string> }) {
+type TDesktopIconProps = { readonly shortcut: TShortcut; readonly selection: ReadonlySet<string>; readonly cell: TIconCell; readonly renaming: boolean; readonly onRename: (id: string | undefined) => void; readonly onKeyDown: (event: ReactKeyboardEvent<HTMLButtonElement>, shortcut: TShortcut) => void }
+
+function RenameField({ shortcut, onDone }: { shortcut: TShortcut; onDone: () => void }) {
+	const [label, setLabel] = useState(shortcut.label)
+	const finished = useRef(false)
+	const finish = (keep: boolean, owner?: HTMLElement | null) => {
+		if (finished.current) return
+		finished.current = true
+		if (keep) renameShortcut(shortcut.id, label)
+		owner?.focus({ preventScroll: true })
+		onDone()
+	}
+	return (
+		<input
+			className="desk-icon-rename"
+			aria-label="Novo nome do atalho"
+			value={label}
+			autoFocus
+			onFocus={(event) => event.currentTarget.select()}
+			onChange={(event) => setLabel(event.currentTarget.value)}
+			onPointerDown={(event) => event.stopPropagation()}
+			onKeyDown={(event) => {
+				event.stopPropagation()
+				if (event.key === 'Enter') finish(true, event.currentTarget.closest('button'))
+				if (event.key === 'Escape') finish(false, event.currentTarget.closest('button'))
+			}}
+			onBlur={() => finish(true)}
+		/>
+	)
+}
+
+function DesktopIcon({ shortcut, selection, cell, renaming, onRename, onKeyDown }: TDesktopIconProps) {
 	const elementReference = useRef<HTMLButtonElement>(null)
 	const drag = useMemo(() => {
 		const position = writable(
@@ -58,9 +93,13 @@ function DesktopIcon({ shortcut, selection }: { shortcut: TShortcut; selection: 
 			type="button"
 			className="desk-icon"
 			data-selected={selected ? '' : undefined}
-			style={{ translate: `${shortcut.x}px ${shortcut.y}px`, width: ICON_CELL.width, height: ICON_CELL.height - ICON_GAP }}
-			title={`${shortcut.label} — duplo clique para abrir`}
-			onKeyDown={drag.keydown}
+			data-shortcut-id={shortcut.id}
+			style={{ translate: `${shortcut.x}px ${shortcut.y}px`, width: cell.width, height: cell.height - ICON_GAP }}
+			title={`${shortcut.label} — duplo clique ou Enter para abrir, F2 renomeia`}
+			onKeyDown={(event) => onKeyDown(event, shortcut)}
+			onFocus={(event) => {
+				if (event.currentTarget.matches(':focus-visible') && !selectedShortcuts().has(shortcut.id)) selectedShortcuts.set(new Set([shortcut.id]))
+			}}
 			aria-pressed={selected}
 			onPointerDownCapture={(event) => {
 				if (event.ctrlKey || event.metaKey || event.shiftKey) selectedShortcuts.set(new Set(selected ? [...selection].filter((id) => id !== shortcut.id) : [...selection, shortcut.id]))
@@ -68,33 +107,37 @@ function DesktopIcon({ shortcut, selection }: { shortcut: TShortcut; selection: 
 			}}
 			onPointerUp={() => settleShortcuts(selectedShortcuts().has(shortcut.id) ? selectedShortcuts() : new Set([shortcut.id]), deskArea())}
 			onDoubleClick={() => openShortcut(shortcut)}
-			onClick={(event) => event.detail === 0 && openShortcut(shortcut)}
 			onContextMenu={(event) => {
 				const targets = selected ? selection : new Set([shortcut.id])
 				openContextMenu(event, [
 					{ label: 'Abrir', run: () => openShortcut(shortcut) },
+					{ label: 'Renomear', run: () => onRename(shortcut.id), disabled: targets.size > 1 },
 					{ label: targets.size > 1 ? `Remover ${targets.size} atalhos` : 'Remover atalho', run: () => removeShortcuts(targets) },
 				])
 			}}
 		>
-			<Icon size={30} aria-hidden />
-			<span>{shortcut.label}</span>
+			<Icon size={cell.glyph} aria-hidden />
+			{renaming ? <RenameField shortcut={shortcut} onDone={() => onRename(undefined)} /> : <span>{shortcut.label}</span>}
 		</button>
 	)
 }
 
-function touches(box: TSelectionBox, shortcut: TShortcut): boolean {
+function touches(box: TSelectionBox, shortcut: TShortcut, cell: TIconCell): boolean {
 	const left = Math.min(box.startX, box.endX)
 	const top = Math.min(box.startY, box.endY)
 	const right = Math.max(box.startX, box.endX)
 	const bottom = Math.max(box.startY, box.endY)
-	return shortcut.x < right && shortcut.x + ICON_CELL.width > left && shortcut.y < bottom && shortcut.y + ICON_CELL.height > top
+	return shortcut.x < right && shortcut.x + cell.width > left && shortcut.y < bottom && shortcut.y + cell.height > top
 }
 
 export function DesktopIcons() {
 	const list = useReactive(placedShortcuts)
 	const area = useReactive(deskArea)
 	const selection = useReactive(selectedShortcuts)
+	const cell = useReactive(iconCell)
+	const snap = useReactive(shortcutSnap)
+	const [renamingId, setRenamingId] = useState<string | undefined>(undefined)
+	const surfaceReference = useRef<HTMLDivElement>(null)
 	const [box, setBox] = useState<TSelectionBox | undefined>(undefined)
 	const keptReference = useRef<readonly string[]>([])
 
@@ -117,15 +160,54 @@ export function DesktopIcons() {
 		const { x, y } = localPoint(event)
 		const next = { ...box, endX: x, endY: y }
 		setBox(next)
-		selectedShortcuts.set(new Set([...keptReference.current, ...list.filter((shortcut) => touches(next, shortcut)).map((shortcut) => shortcut.id)]))
+		selectedShortcuts.set(new Set([...keptReference.current, ...list.filter((shortcut) => touches(next, shortcut, cell)).map((shortcut) => shortcut.id)]))
 	}
 
 	const finishSelection = () => setBox(undefined)
 
+	const focusShortcut = (id: string) => iconElement(surfaceReference.current, id)?.focus()
+
+	const openSelected = () => list.filter((shortcut) => selectedShortcuts().has(shortcut.id)).forEach(openShortcut)
+
+	const removeSelected = () => {
+		const ids = selectedShortcuts()
+		if (ids.size === 0) return
+		const remaining = list.filter((shortcut) => !ids.has(shortcut.id))
+		removeShortcuts(ids)
+		const next = remaining[0]
+		requestAnimationFrame(() => (next === undefined ? surfaceReference.current?.focus() : focusShortcut(next.id)))
+	}
+
+	const handleIconKey = (event: ReactKeyboardEvent<HTMLButtonElement>, shortcut: TShortcut) => {
+		const direction = DIRECTIONS[event.key]
+		if (direction !== undefined) {
+			event.preventDefault()
+			const target = shortcutInDirection(shortcut.id, direction)
+			if (target === undefined) return
+			selectedShortcuts.set(new Set(event.shiftKey ? [...selectedShortcuts(), target] : [target]))
+			focusShortcut(target)
+			return
+		}
+		const actions: Record<string, () => void> = {
+			Enter: openSelected,
+			Delete: removeSelected,
+			F2: () => setRenamingId(shortcut.id),
+			Home: () => list[0] !== undefined && focusShortcut(list[0].id),
+			End: () => list.at(-1) !== undefined && focusShortcut(list.at(-1)!.id),
+		}
+		const action = actions[event.key]
+		if (action === undefined) return
+		event.preventDefault()
+		event.stopPropagation()
+		action()
+	}
+
 	return (
 		<div
+			ref={surfaceReference}
 			className="desk-surface"
 			role="group"
+			tabIndex={-1}
 			aria-label="Área de trabalho"
 			style={{ left: area.x, top: area.y, width: area.width, height: area.height }}
 			onPointerDown={startSelection}
@@ -133,13 +215,20 @@ export function DesktopIcons() {
 			onPointerUp={finishSelection}
 			onPointerCancel={finishSelection}
 			onKeyDown={(event) => {
-				if (event.key === 'Delete' && selection.size > 0) removeShortcuts(selection)
+				if (event.key === 'Delete') removeSelected()
+				if (event.key === 'Escape') selectedShortcuts.set(new Set())
+				if (event.key.toLowerCase() === 'a' && (event.ctrlKey || event.metaKey)) {
+					event.preventDefault()
+					selectedShortcuts.set(new Set(list.map((shortcut) => shortcut.id)))
+				}
 			}}
 			onContextMenu={(event) => {
 				if (event.target !== event.currentTarget) return
 				openContextMenu(event, [
 					{ label: 'Novo atalho…', run: () => shortcutDialog.show() },
 					{ label: 'Organizar atalhos', run: () => arrangeShortcuts(deskArea()) },
+					{ label: snap ? 'Desligar alinhar à grade' : 'Alinhar à grade', run: () => shortcutSnap.set(!snap) },
+					{ label: 'Alinhar agora', run: () => alignShortcuts(deskArea()), disabled: snap },
 					{ label: 'Restaurar atalhos padrão', run: restoreDefaultShortcuts },
 					{ label: 'Papel de parede', run: () => openById('papel-de-parede') },
 					{ label: 'Temas', run: () => openById('temas') },
@@ -149,7 +238,7 @@ export function DesktopIcons() {
 			}}
 		>
 			{list.map((shortcut) => (
-				<DesktopIcon key={shortcut.id} shortcut={shortcut} selection={selection} />
+				<DesktopIcon key={shortcut.id} shortcut={shortcut} selection={selection} cell={cell} renaming={renamingId === shortcut.id} onRename={setRenamingId} onKeyDown={handleIconKey} />
 			))}
 			{box !== undefined && <div className="selection-box" style={{ left: Math.min(box.startX, box.endX), top: Math.min(box.startY, box.endY), width: Math.abs(box.endX - box.startX), height: Math.abs(box.endY - box.startY) }} />}
 		</div>
