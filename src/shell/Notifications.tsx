@@ -1,8 +1,8 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Bell, BellOff, X } from 'lucide-react'
 import { Popover, Switch } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
-import { clearNotifications, dismissToast, doNotDisturb, notificationHistory, toasts } from '../core/notifications'
+import { clearNotifications, dismissToast, doNotDisturb, markNotificationsRead, notificationHistory, toasts, unreadNotifications } from '../core/notifications'
 import type { TPanelPosition } from '../core/panel'
 import { panelPosition } from '../core/panel'
 import { SwitchView } from '../ui/controls'
@@ -53,14 +53,19 @@ function HistoryList() {
 
 export function NotificationBell({ position }: { position: TPanelPosition }) {
 	const control = useMemo(() => new Popover({ placement: PLACEMENTS[position], offset: 10 }), [position])
-	const count = useReactive(notificationHistory).length
+	const unread = useReactive(unreadNotifications)
+	const history = useReactive(notificationHistory)
+	const open = useReactive(control.value)
 	const silent = useReactive(doNotDisturb)
+	useEffect(() => {
+		if (open && history.length > 0) markNotificationsRead()
+	}, [open, history])
 	return (
 		<PopoverView
 			control={control}
 			triggerName="Notificações"
 			triggerClassName="btn notification-bell"
-			triggerLabel={<>{silent ? <BellOff size={16} aria-hidden /> : <Bell size={16} aria-hidden />}{count > 0 && <span className="badge">{count}</span>}</>}
+			triggerLabel={<>{silent ? <BellOff size={16} aria-hidden /> : <Bell size={16} aria-hidden />}{unread > 0 && <span className="badge">{unread}</span>}</>}
 		>
 			<HistoryList />
 		</PopoverView>
