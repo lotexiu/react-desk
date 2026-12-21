@@ -20,7 +20,7 @@ export function EqualizerLab() {
 	const engine = useMemo(() => new EqualizerEngine(), [])
 	const volumeValue = useMemo(() => signal(DEFAULT_VOLUME), [])
 	const spectrumShown = useMemo(() => signal(true), [])
-	const spectrumRate = useMemo(() => signal<string | undefined>(String(SPECTRUM_RATES[1])), [])
+	const spectrumRate = useMemo(() => signal<string | undefined>(String(SPECTRUM_RATES[0])), [])
 	const sections = useMemo(() => new Tabs<unknown, string>({ items: [{ value: 'studio', label: 'Estúdio' }, { value: 'guide', label: 'Guia e receitas' }] }), [])
 	const screenReference = useRef<HTMLDivElement>(null)
 	const [message, setMessage] = useState('Escolha uma fonte de som.')

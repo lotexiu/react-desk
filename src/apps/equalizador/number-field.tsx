@@ -1,29 +1,15 @@
-import { useEffect, useMemo } from 'react'
-import { TextField } from '@lotexiu/typescript'
-import { TextFieldView } from '../../ui/text-controls'
+import { useState } from 'react'
+import type { TNumberFieldOptions } from '@lotexiu/typescript'
+import { NumberField } from '@lotexiu/typescript'
+import { NumberFieldView } from '../../ui/text-controls'
+import { shortNumber } from './steps'
 
-export function NumberField({ label, value, onCommit }: { label: string; value: number; onCommit: (value: number) => void }) {
-	const control = useMemo(() => new TextField(), [])
-
-	useEffect(() => {
-		control.set(String(value))
-	}, [control, value])
-
-	const commit = () => {
-		const typed = control.value().trim().replace(',', '.')
-		control.set(String(value))
-		if (typed !== '' && Number.isFinite(Number(typed)) && Number(typed) !== value) onCommit(Number(typed))
-	}
+export function EqualizerNumber({ label, options }: { label: string; options: TNumberFieldOptions }) {
+	const [control] = useState(() => new NumberField({ format: shortNumber, ...options }))
 
 	return (
-		<div
-			className="equalizer-number"
-			onBlur={commit}
-			onKeyDown={(event) => {
-				if (event.key === 'Enter') commit()
-			}}
-		>
-			<TextFieldView control={control} label={label} />
+		<div className="equalizer-number">
+			<NumberFieldView control={control} label={label} />
 		</div>
 	)
 }

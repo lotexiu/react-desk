@@ -4,8 +4,9 @@ import { Slider } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
 import { SliderView } from '../../ui/controls'
 import { headroomFor, peakOf, activeBands } from './filters'
-import { LIMITS, clamp } from './limits'
-import { NumberField } from './number-field'
+import { LIMITS } from './limits'
+import { EqualizerNumber } from './number-field'
+import { linearSteps } from './steps'
 import { equalizerBands, equalizerPreamp } from './state'
 
 export function GeneralPanel({ volume, report }: { volume: TWritable<number>; report: (message: string) => void }) {
@@ -26,7 +27,7 @@ export function GeneralPanel({ volume, report }: { volume: TWritable<number>; re
 			<div className="row equalizer-line" data-typed title="Volume antes dos filtros">
 				<span className="small equalizer-label">Entrada</span>
 				<div className="grow"><SliderView control={preampSlider} label="Entrada" /></div>
-				<NumberField label="Entrada em dB" value={preamp} onCommit={(value) => equalizerPreamp.set(clamp(value, LIMITS.preamp))} />
+				<EqualizerNumber label="Entrada em dB" options={{ value: equalizerPreamp, min: LIMITS.preamp.minimum, max: LIMITS.preamp.maximum, stepper: linearSteps(0.5, 1) }} />
 			</div>
 			<div className="row equalizer-line">
 				<span className="small equalizer-label">Volume</span>

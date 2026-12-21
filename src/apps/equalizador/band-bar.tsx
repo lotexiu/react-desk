@@ -10,9 +10,9 @@ import { readEasyEffects, writeEasyEffects, writeEqualizerApo } from './formats'
 import { TYPE_GUIDE, regionOf } from './guide-texts'
 import { hasGain } from './kinds'
 import { LIMITS } from './limits'
-import { NumberField } from './number-field'
+import { EqualizerNumber } from './number-field'
 import { PRESETS } from './presets'
-import { applySetting, currentSetting, distributeBands, equalizerBands, equalizerProfile, equalizerSelected, equalizerUndo, flattenGains, formatFrequency, removeBand, selectBand, selectedPreset, setBandCount, undoSetting } from './state'
+import { applySetting, bandCount, currentSetting, distributeBands, equalizerBands, equalizerProfile, equalizerSelected, equalizerUndo, flattenGains, formatFrequency, removeBand, selectBand, selectedPreset, undoSetting } from './state'
 import type { TBand } from './types'
 
 const FILE_NAMES = { output: 'headset', input: 'microfone' } as const
@@ -82,14 +82,14 @@ export function BandBar({ report }: { report: (message: string) => void }) {
 		event.preventDefault()
 		event.stopPropagation()
 		removeBand(equalizerSelected())
-		requestAnimationFrame(() => stripReference.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus())
+		requestAnimationFrame(() => requestAnimationFrame(() => stripReference.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: true })))
 	}
 
 	return (
 		<div className="card equalizer-dock">
 			<div className="row equalizer-tools">
 				<span className="small">Bandas</span>
-				<NumberField label="Quantidade de bandas" value={bands.length} onCommit={setBandCount} />
+				<EqualizerNumber label="Quantidade de bandas" options={{ value: bandCount, min: 1, max: LIMITS.bands, step: 1 }} />
 				<button type="button" className="btn" data-size="small" title="Redistribui as frequências de 20 Hz a 20 kHz" onClick={distributeBands}>Distribuir</button>
 				<button type="button" className="btn" data-size="small" onClick={flattenGains}>Zerar ganhos</button>
 				<div className="equalizer-wide"><SelectView control={preset} label="Preset" placeholder="Personalizado" opensUpward /></div>

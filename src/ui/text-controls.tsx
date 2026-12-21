@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef } from 'react'
-import type { TextField } from '@lotexiu/typescript'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import type { NumberField, TextField } from '@lotexiu/typescript'
 import { usePart, useReactive } from '@lotexiu/react'
 
 const ERROR_MESSAGES: Readonly<Record<string, string>> = {
@@ -43,5 +43,34 @@ export function TextFieldView({ control, label, placeholder }: { control: TextFi
 				{error === undefined ? '' : (ERROR_MESSAGES[error] ?? error)}
 			</span>
 		</span>
+	)
+}
+
+export function NumberFieldView({ control, label, className }: { control: NumberField; label: string; className?: string }) {
+	const input = usePart(() => control.parts.input(), [control])
+	const text = useReactive(control.text)
+	const invalid = useReactive(control.invalid)
+	const elementReference = useRef<HTMLInputElement>(null)
+
+	useEffect(() => {
+		const element = elementReference.current
+		if (element === null) return
+		element.addEventListener('wheel', control.wheel, { passive: false })
+		return () => element.removeEventListener('wheel', control.wheel)
+	}, [control])
+
+	return (
+		<input
+			{...input}
+			ref={elementReference}
+			className={className ?? 'field'}
+			aria-label={label}
+			value={text}
+			style={invalid ? { borderColor: 'var(--danger)' } : undefined}
+			onChange={(event) => control.input(event.target.value)}
+			onKeyDown={control.keydown}
+			onFocus={control.focus}
+			onBlur={control.blur}
+		/>
 	)
 }

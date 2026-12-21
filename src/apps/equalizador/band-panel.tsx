@@ -7,8 +7,9 @@ import { SliderView } from '../../ui/controls'
 import { TYPE_GUIDE, regionOf } from './guide-texts'
 import { BAND_KIND_KEYS, BAND_KINDS, hasSlope, usesControl } from './kinds'
 import { LIMITS } from './limits'
-import { NumberField } from './number-field'
-import { addBand, equalizerBands, equalizerSelected, formatFrequency, frequencyOfPitch, removeBand, resetBand, selectBand, selectedGain, selectedKey, selectedPitch, selectedQuality, selectedSlope, selectedType, selectedWidth, updateBand } from './state'
+import { EqualizerNumber } from './number-field'
+import { linearSteps, semitoneSteps } from './steps'
+import { addBand, equalizerBands, equalizerSelected, formatFrequency, frequencyOfPitch, removeBand, resetBand, selectBand, selectedFrequency, selectedGain, selectedKey, selectedPitch, selectedQuality, selectedSlope, selectedType, selectedWidth, updateBand } from './state'
 
 export function BandPanel() {
 	const bands = useReactive(equalizerBands)
@@ -39,22 +40,22 @@ export function BandPanel() {
 			<div className="row equalizer-line" data-typed data-off={usesControl(band.type, 'frequency') ? undefined : ''} inert={!usesControl(band.type, 'frequency')}>
 				<span className="small equalizer-label">Freq.</span>
 				<div className="grow"><SliderView control={frequency} label="Frequência" /></div>
-				<NumberField label="Frequência em Hz" value={band.frequency} onCommit={(value) => updateBand(selected, { frequency: value })} />
+				<EqualizerNumber label="Frequência em Hz" options={{ value: selectedFrequency, min: LIMITS.storedFrequency.minimum, max: LIMITS.storedFrequency.maximum, stepper: semitoneSteps }} />
 			</div>
 			<div className="row equalizer-line" data-typed data-off={usesControl(band.type, 'gain') ? undefined : ''} inert={!usesControl(band.type, 'gain')}>
 				<span className="small equalizer-label">Ganho</span>
 				<div className="grow"><SliderView control={gain} label="Ganho" /></div>
-				<NumberField label="Ganho em dB" value={band.gain} onCommit={(value) => updateBand(selected, { gain: value })} />
+				<EqualizerNumber label="Ganho em dB" options={{ value: selectedGain, min: LIMITS.gain.minimum, max: LIMITS.gain.maximum, stepper: linearSteps(0.1, 1) }} />
 			</div>
 			<div className="row equalizer-line" data-typed data-off={usesControl(band.type, 'quality') ? undefined : ''} inert={!usesControl(band.type, 'quality')}>
 				<span className="small equalizer-label">Q</span>
 				<div className="grow"><SliderView control={quality} label="Q" /></div>
-				<NumberField label="Valor do Q" value={band.quality} onCommit={(value) => updateBand(selected, { quality: value })} />
+				<EqualizerNumber label="Valor do Q" options={{ value: selectedQuality, min: LIMITS.quality.minimum, max: LIMITS.quality.maximum, stepper: linearSteps(0.01, 0.1) }} />
 			</div>
 			<div className="row equalizer-line" data-typed data-off={usesControl(band.type, 'width') ? undefined : ''} inert={!usesControl(band.type, 'width')}>
 				<span className="small equalizer-label">Width</span>
 				<div className="grow"><SliderView control={width} label="Width em oitavas" /></div>
-				<NumberField label="Width em oitavas" value={band.width} onCommit={(value) => updateBand(selected, { width: value })} />
+				<EqualizerNumber label="Width em oitavas" options={{ value: selectedWidth, min: LIMITS.width.minimum, max: LIMITS.width.maximum, stepper: linearSteps(0.1, 1) }} />
 			</div>
 			<div className="row">
 				<button type="button" className="btn" data-size="small" aria-pressed={band.solo} data-kind={band.solo ? 'primary' : undefined} onClick={() => updateBand(selected, { solo: !band.solo })}>Solo</button>
