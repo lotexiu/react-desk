@@ -5,7 +5,7 @@ import { Themes } from './index'
 export const temasApp: TAppDefinition = {
 	id: 'temas',
 	title: 'Temas',
-	summary: 'Seis estilos visuais, modo claro e escuro, cor de destaque, contraste e ajustes gerados por Form.',
+	summary: 'Estilos visuais da área de trabalho, modo claro e escuro, cor de destaque, contraste e ajustes gerados por Form.',
 	category: 'aparencia',
 	icon: Palette,
 	size: { width: 780, height: 640 },
