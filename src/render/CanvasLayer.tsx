@@ -17,15 +17,22 @@ export type TCanvasLayerProps = {
 
 export function CanvasLayer({ program, layer, className, style, interactive = false }: TCanvasLayerProps) {
 	const adjustments = useReactive(deskTheme.activeAdjustments)
+	const mode = useReactive(deskTheme.mode)
 	const animated = adjustments.animated !== false
 	const containerReference = useRef<HTMLDivElement>(null)
 	const rendererReference = useRef<TCanvasMount | undefined>(undefined)
 	const animatedReference = useRef(animated)
+	const modeReference = useRef(mode)
 
 	useEffect(() => {
 		animatedReference.current = animated
 		rendererReference.current?.setAnimated(animated)
 	}, [animated])
+
+	useEffect(() => {
+		modeReference.current = mode
+		rendererReference.current?.setSettings({ mode })
+	}, [mode])
 
 	useEffect(() => {
 		const container = containerReference.current
@@ -37,6 +44,7 @@ export function CanvasLayer({ program, layer, className, style, interactive = fa
 			fallback: PROGRAMS.get(program),
 			interactive,
 			animated: animatedReference.current,
+			settings: { mode: modeReference.current },
 			onReport: (report) => reportRender.cost(layer, report),
 			onThread: (mode) => {
 				container.dataset.render = mode

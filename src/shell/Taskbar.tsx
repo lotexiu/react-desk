@@ -7,6 +7,7 @@ import type { TAppWindowData } from '../core/types'
 import { openContextMenu } from '../core/context-menu'
 import { WORKSPACES, currentWorkspace, desk, moveToWorkspace, openApp, windowWorkspaces, windowsHere, workspaceOf } from '../core/desk'
 import { framesPerSecond } from '../core/metrics'
+import { liveBlurLimit } from '../core/quality'
 import { PANEL_FLOAT_MARGIN, panelAlignment, panelAutoHide, panelFitContent, panelFloating, panelFrameRate, panelLabels, panelPosition, panelSize, panelThickness } from '../core/panel'
 import type { TPanelPosition } from '../core/panel'
 import { EFFECT_CHOICE_BY_ID, cycleEffect, mouseEffect } from '../effects/registry'
@@ -73,6 +74,7 @@ export function Taskbar() {
 	const alignment = useReactive(panelAlignment)
 	const labels = useReactive(panelLabels)
 	const showFrameRate = useReactive(panelFrameRate)
+	const liveLimit = useReactive(liveBlurLimit)
 	const workspace = useReactive(currentWorkspace)
 	const assignments = useReactive(windowWorkspaces)
 	const pager = useMemo(() => new RadioGroup<string, string>({ items: WORKSPACES, label: (key) => key, value: currentWorkspace }), [])
@@ -90,6 +92,7 @@ export function Taskbar() {
 			data-fit={fitContent ? '' : undefined}
 			data-autohide={autoHide ? '' : undefined}
 			data-align={alignment}
+			data-lod={liveLimit > 0 ? 'live' : 'flat'}
 			style={{ ...(vertical ? { width: thickness } : { height: thickness }), ['--panel-margin' as string]: `${floating ? PANEL_FLOAT_MARGIN : 0}px` }}
 			onContextMenu={(event) => openContextMenu(event, [
 				{ label: 'Configurar painel…', run: () => openById('configuracoes') },

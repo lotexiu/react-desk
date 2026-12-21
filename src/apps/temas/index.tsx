@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { Form, Slider, Switch, writable } from '@lotexiu/typescript'
 import type { ThemeStyle } from '@lotexiu/typescript'
-import { useReactive, useSubscribe } from '@lotexiu/react'
+import { useReactive } from '@lotexiu/react'
 import { deskTheme, selectStyle, styleInfos } from '../../themes/engine'
 import { AccentPicker } from './AccentPicker'
 import { openApp } from '../../core/desk'
@@ -33,10 +33,8 @@ function AdjustmentsForm({ style }: { style: ThemeStyle }) {
 function Themes() {
 	const style = useReactive(deskTheme.style)
 	const checks = useReactive(deskTheme.checks)
-	const darkMode = useMemo(() => new Switch({ value: deskTheme.mode() === 'dark' }), [])
-	const contrast = useMemo(() => new Slider({ min: -1, max: 1, step: 0.25, value: deskTheme.contrast(), format: (value) => value.toFixed(2) }), [])
-	useSubscribe(darkMode.value, (isDark) => deskTheme.mode.set(isDark ? 'dark' : 'light'))
-	useSubscribe(contrast.value, (level) => deskTheme.contrast.set(level))
+	const darkMode = useMemo(() => new Switch({ value: writable(() => deskTheme.mode() === 'dark', (isDark) => deskTheme.mode.set(isDark ? 'dark' : 'light')) }), [])
+	const contrast = useMemo(() => new Slider({ min: -1, max: 1, step: 0.25, value: deskTheme.contrast, format: (value) => value.toFixed(2) }), [])
 	const failing = checks.filter((check) => !check.passed)
 	return (
 		<div className="page">
