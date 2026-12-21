@@ -231,7 +231,7 @@ p { margin: 0; }
 .toast { position: static; padding: 10px 12px; pointer-events: auto; display: grid; gap: 4px; }
 .settings-columns { columns: 360px 2; column-gap: var(--gap); }
 .settings-columns > .card { break-inside: avoid; margin-bottom: var(--gap); }
-.settings-label { width: 150px; flex: none; }
+.settings-label { width: 120px; flex: none; }
 .creator { height: 100%; container: creator / size; }
 .creator-layout { box-sizing: border-box; height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); grid-auto-rows: auto; gap: var(--gap); padding: calc(var(--gap) + 4px); }
 .creator-workspace { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--gap); min-height: 0; }
