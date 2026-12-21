@@ -22,9 +22,9 @@ export function Overview() {
 	const windowCount = useReactive(desk.windows).length
 	return (
 		<div className="page">
-			<div className="card row" style={{ justifyContent: 'space-between' }}>
-				<span className="small muted">Taxa de atualização dos gráficos</span>
-				<div style={{ width: 240 }}><SelectView control={refreshControl} label="Taxa de atualização dos gráficos" /></div>
+			<div className="row" style={{ justifyContent: 'flex-end' }}>
+				<span className="small muted">Gráficos atualizam a cada</span>
+				<div style={{ width: 220 }}><SelectView control={refreshControl} label="Taxa de atualização dos gráficos" /></div>
 			</div>
 			<div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))' }}>
 				<div className="card stat"><span className="muted small">Quadros/s</span><strong>{rate === undefined ? '—' : Math.round(rate)}</strong></div>
@@ -32,9 +32,11 @@ export function Overview() {
 				<div className="card stat"><span className="muted small">Quadros longos</span><strong>{long} <span className="muted small">/ {total}</span></strong></div>
 				<div className="card stat"><span className="muted small">Janelas</span><strong>{windowCount}</strong></div>
 			</div>
+			<div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))' }}>
 			<div className="card"><h3>Tempo de cada quadro (ms) — meta {FRAME_BUDGET} ms</h3><LineChart values={times} minimum={0} maximum={50} unit=" ms" threshold={FRAME_BUDGET} smooth={false} color="var(--warning)" /></div>
 			<div className="card"><h3>Quadros por segundo</h3><LineChart values={rates} minimum={0} maximum={70} color="var(--success)" /></div>
 			<div className="card"><h3>Memória do JavaScript (MB)</h3>{supported ? <LineChart values={heap} unit=" MB" /> : <p className="muted small">Este navegador não expõe <span className="mono">performance.memory</span> (só o Chromium expõe).</p>}</div>
+			</div>
 		</div>
 	)
 }

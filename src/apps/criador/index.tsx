@@ -78,7 +78,8 @@ export function AppCreator() {
 	}
 
 	return (
-		<div className="page">
+		<div className="creator">
+			<div className="creator-layout">
 			<div className="row">
 				<div style={{ width: 220 }}><TextFieldView control={name} label="Nome do app" placeholder="Nome do app" /></div>
 				<div style={{ width: 210 }}><SelectView control={template} label="Modelo" placeholder="Usar um modelo…" /></div>
@@ -86,8 +87,8 @@ export function AppCreator() {
 				<button type="button" className="btn" onClick={save}><Save size={16} aria-hidden /> Salvar</button>
 				<button type="button" className="btn" onClick={pin}><Pin size={16} aria-hidden /> Criar atalho</button>
 			</div>
-			<div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))' }}>
-				<div className="card">
+			<div className="creator-workspace">
+				<div className="card creator-editor">
 					<TabsView control={tabs} label="Arquivos do app">
 						{(selected) => {
 							const field = selected as keyof TAppSource
@@ -96,18 +97,18 @@ export function AppCreator() {
 					</TabsView>
 					<p className="small muted" role="status">{script.openLine === null ? 'Sem blocos abertos no JavaScript.' : `JavaScript: há um bloco aberto e não fechado (linha ${script.openLine}).`}</p>
 				</div>
-				<div className="card">
-					<div style={{ height: 300 }}>
+				<div className="card creator-run">
+					<div className="creator-preview">
 						{running.source === null ? <p className="muted small">O código não roda sozinho. Clique em Executar para ver o app.</p> : <AppSandbox key={running.run} source={running.source} title="Pré-visualização" onMessage={collect} />}
 					</div>
 					<span className="small muted">Console</span>
-					<div className="code" style={{ height: 90 }}>
+					<div className="code creator-console">
 						{messages.length === 0 ? <span className="muted">console.log aparece aqui</span> : messages.map((message, index) => <div key={index} style={{ color: message.level === 'error' ? 'var(--danger)' : message.level === 'warn' ? 'var(--warning)' : undefined }}>{message.text}</div>)}
 					</div>
 				</div>
 			</div>
 			{saved.length > 0 && (
-				<div className="card">
+				<div className="card creator-saved">
 					<h3>Meus apps</h3>
 					{saved.map((app) => (
 						<div key={app.id} className="row">
@@ -141,6 +142,7 @@ export function AppCreator() {
 					))}
 				</div>
 			)}
+			</div>
 		</div>
 	)
 }

@@ -17,26 +17,25 @@ export function HomePage({ go }: TPageProps) {
 	const search = useMemo(() => new TextField<unknown>({}), [])
 	const text = useReactive(search.value)
 	return (
-		<div className="grid">
-			<h2>Internet de mentira</h2>
+		<div className="browser-home">
+			<h2 className="browser-home-title">Internet de mentira</h2>
 			<form
-				className="row"
-				style={{ flexWrap: 'nowrap' }}
+				className="browser-home-search"
 				onSubmit={(event) => {
 					event.preventDefault()
 					if (text.trim() !== '') go(searchAddress(text.trim()))
 				}}
 			>
+				<Search size={16} aria-hidden />
 				<TextFieldView control={search} label="Buscar na mesa" placeholder="Buscar apps e ajuda…" />
-				<button type="submit" className="btn" data-kind="primary"><Search size={16} aria-hidden /> Buscar</button>
 			</form>
-			<div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
+			<div className="browser-home-tiles">
 				{SITES.map((site) => (
-					<div key={site.address} className="card">
-						<h3 className="row"><site.icon size={18} aria-hidden /> {site.title}</h3>
-						<p className="muted small">{site.summary}</p>
-						<button type="button" className="btn" data-size="small" onClick={() => go(site.address)}>Visitar</button>
-					</div>
+					<button key={site.address} type="button" className="card browser-home-tile" title={site.address} onClick={() => go(site.address)}>
+						<span className="browser-home-icon"><site.icon size={20} aria-hidden /></span>
+						<b>{site.title}</b>
+						<span className="muted small">{site.summary}</span>
+					</button>
 				))}
 			</div>
 		</div>

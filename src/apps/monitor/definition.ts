@@ -8,7 +8,7 @@ export const monitorApp: TAppDefinition = {
 	summary: 'Quadros por segundo, custo de cada janela, fundo e efeito, memória e a velocidade de cada parte da lib.',
 	category: 'sistema',
 	icon: Activity,
-	size: { width: 640, height: 640 },
+	size: { width: 880, height: 660 },
 	libraries: ['Series', 'LinearScale', 'PathBuilder', 'Tabs'],
 	helpTopic: 'monitor',
 	component: Monitor,
