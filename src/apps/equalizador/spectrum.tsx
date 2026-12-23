@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
+import { VisibilityUtils } from '@lotexiu/dom'
 import { LinearScale, LogScale } from '@lotexiu/typescript'
 import type { EqualizerEngine } from '@lotexiu/atlas/apps/equalizador/engine'
-import { whileElementVisible } from '@lotexiu/atlas/ui/while-visible'
 import { LIMITS } from '@lotexiu/atlas/apps/equalizador/limits'
 
 const LEVELS: readonly [number, number] = [-100, -10]
@@ -65,7 +65,7 @@ export function Spectrum({ engine, playing, framesPerSecond }: { engine: Equaliz
 			draw(analysers.after, style.getPropertyValue('--accent'), true)
 			draw(analysers.before, style.getPropertyValue('--muted'), false)
 		}
-		return whileElementVisible(canvas, () => {
+		return VisibilityUtils.whileVisible(canvas, () => {
 			frame = requestAnimationFrame(paint)
 			return () => cancelAnimationFrame(frame)
 		})

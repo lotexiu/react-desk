@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { VisibilityUtils } from '@lotexiu/dom'
 import { Series, ValueNoise } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
-import { whileElementVisible } from '@lotexiu/atlas/ui/while-visible'
 import { LineChart } from '../line-chart'
 
 const SAMPLE_INTERVAL = 120
@@ -14,7 +14,7 @@ export function RealtimeChart({ running }: { running: boolean }) {
 	const [step, setStep] = useState(0)
 	useEffect(() => {
 		if (!running || rootReference.current === null) return
-		return whileElementVisible(rootReference.current, () => {
+		return VisibilityUtils.whileVisible(rootReference.current, () => {
 			const handle = window.setInterval(() => setStep((current) => current + 1), SAMPLE_INTERVAL)
 			return () => window.clearInterval(handle)
 		})

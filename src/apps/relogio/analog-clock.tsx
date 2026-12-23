@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { VisibilityUtils } from '@lotexiu/dom'
 import { FrameUtils, PathBuilder } from '@lotexiu/typescript'
-import { whileElementVisible } from '@lotexiu/atlas/ui/while-visible'
 
 const SIZE = 220
 const CENTER = { x: SIZE / 2, y: SIZE / 2 }
@@ -37,7 +37,7 @@ function ClockHands() {
 	const groupReference = useRef<SVGGElement>(null)
 	useEffect(() => {
 		if (groupReference.current === null) return
-		return whileElementVisible(groupReference.current, () => {
+		return VisibilityUtils.whileVisible(groupReference.current, () => {
 			let cancel = () => {}
 			const frame = () => {
 				setNow(new Date())

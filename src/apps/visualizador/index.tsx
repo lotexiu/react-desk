@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Maximize, Minus, Plus, ScanSearch } from 'lucide-react'
+import { VisibilityUtils } from '@lotexiu/dom'
 import { PanZoom, Random, Slider } from '@lotexiu/typescript'
 import { usePanZoom, useReactive } from '@lotexiu/react'
 import { SliderView } from '../../ui/controls'
-import { whenElementFirstVisible } from '@lotexiu/atlas/ui/while-visible'
 import { Minimap } from './minimap'
 import { MAP_HEIGHT, MAP_WIDTH, drawTerrain } from '@lotexiu/atlas/apps/visualizador/terrain'
 import { createTerrainRequester } from '@lotexiu/atlas/apps/visualizador/terrain-client'
@@ -50,7 +50,7 @@ export function MapViewer() {
 
 	useEffect(() => {
 		if (viewportReference.current === null) return
-		return whenElementFirstVisible(viewportReference.current, fitMap)
+		return VisibilityUtils.whenVisible(viewportReference.current, fitMap)
 	}, [fitMap])
 
 	const zoomFromCenter = (factor: number) => {
