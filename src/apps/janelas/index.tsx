@@ -14,7 +14,7 @@ desk.toggle('notas')                      // botão da barra de tarefas`
 
 function WindowRow({ managed }: { managed: TManagedWindow<TAppWindowData> }) {
 	const { frame, id } = managed
-	const rectangle = useReactive(frame.value)
+	const rectangle = useReactive(frame.frame)
 	const state = useReactive(frame.state)
 	const gesture = useReactive(frame.gesture)
 	const layer = useTracked(() => desk.layerOf(id), [id])

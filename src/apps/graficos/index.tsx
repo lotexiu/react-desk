@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
 import { RadioGroup, Slider, Switch } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
+import { CHARTS } from '@lotexiu/atlas/apps/graficos/catalog'
+import { AppIcon } from '../../ui/app-icon'
 import { RadioGroupView, SliderView, SwitchView } from '../../ui/controls'
-import { CHARTS } from './catalog'
+import { CHART_RENDERERS } from './renderers'
 
 export function ChartGallery() {
 	const [chartId, setChartId] = useState(CHARTS[0].id)
@@ -19,7 +21,7 @@ export function ChartGallery() {
 			<nav className="grid" style={{ alignContent: 'start', padding: 'var(--gap)', gap: 4, borderRight: 'var(--border-width) solid var(--outline)', overflow: 'auto' }} aria-label="Tipos de gráfico">
 				{CHARTS.map((chart) => (
 					<button key={chart.id} type="button" className="btn" data-kind={chart.id === entry.id ? 'primary' : undefined} style={{ justifyContent: 'flex-start' }} onClick={() => setChartId(chart.id)}>
-						<chart.icon size={16} />
+						<AppIcon name={chart.icon} />
 						{chart.title}
 					</button>
 				))}
@@ -36,7 +38,7 @@ export function ChartGallery() {
 						? <button className="btn" data-size="small" onClick={() => setRunning(!running)}>{running ? 'pausar' : 'continuar'}</button>
 						: <div className="row" style={{ width: 240 }}><span className="small muted">dados</span><SliderView control={seed} label="Semente dos dados" /></div>}
 				</div>
-				<div className="card">{entry.render({ seed: seedValue, animated: animatedValue, variant, running })}</div>
+				<div className="card">{CHART_RENDERERS[entry.id]({ seed: seedValue, animated: animatedValue, variant, running })}</div>
 				<div className="row small">{entry.libraries.map((library) => <span key={library} className="badge">{library}</span>)}</div>
 				<pre className="code">{entry.code}</pre>
 			</div>

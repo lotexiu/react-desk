@@ -1,11 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Menu } from '@lotexiu/typescript'
 import { useLayer, useOutsidePointer, usePart, useReactive, useSubscribe } from '@lotexiu/react'
-import { closeContextMenu, contextMenu } from '@lotexiu/atlas/core/context-menu'
+import { closeContextMenu, contextMenu, contextMenuPosition } from '@lotexiu/atlas/core/context-menu'
 import type { TContextMenuState } from '@lotexiu/atlas/core/context-menu'
 import { MenuEntry } from '../ui/navigation-controls'
-
-const EDGE_GAP = 8
 
 function OpenContextMenu({ state }: { state: TContextMenuState }) {
 	const control = useMemo(
@@ -26,8 +24,7 @@ function OpenContextMenu({ state }: { state: TContextMenuState }) {
 	useLayoutEffect(() => {
 		const element = rootReference.current
 		if (!open || element === null) return
-		const bounds = element.getBoundingClientRect()
-		setPosition({ x: Math.max(EDGE_GAP, Math.min(state.x, window.innerWidth - bounds.width - EDGE_GAP)), y: Math.max(EDGE_GAP, Math.min(state.y, window.innerHeight - bounds.height - EDGE_GAP)) })
+		setPosition(contextMenuPosition(state, element.getBoundingClientRect()))
 		element.focus()
 	}, [state, open])
 	useSubscribe(control.value, (open) => {
