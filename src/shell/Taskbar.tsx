@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { GalleryVerticalEnd, Moon, Palette, Sparkles, Sun, Monitor } from 'lucide-react'
 import { RadioGroup } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
@@ -8,6 +8,7 @@ import { openContextMenu } from '@lotexiu/atlas/core/context-menu'
 import { WORKSPACES, windowDesk } from '@lotexiu/atlas/core/desk'
 import { openAppById, panelActions, windowActions } from '@lotexiu/atlas/shell/actions'
 import { overviewDialog } from '@lotexiu/atlas/shell/overview'
+import { connectTaskElement } from '@lotexiu/atlas/shell/task-element'
 import { framesPerSecond } from '@lotexiu/atlas/core/metrics'
 import { liveBlurLimit } from '@lotexiu/atlas/core/quality'
 import { PANEL_FLOAT_MARGIN, panelAlignment, panelAutoHide, panelFitContent, panelFloating, panelFrameRate, panelLabels, panelPosition, panelSize, panelThickness } from '@lotexiu/atlas/core/panel'
@@ -27,8 +28,11 @@ function FrameRate() {
 
 function TaskButton({ managed, active, showLabel }: { managed: TManagedWindow<TAppWindowData>; active: boolean; showLabel: boolean }) {
 	const state = useReactive(managed.frame.state)
+	const buttonReference = useRef<HTMLButtonElement>(null)
+	useEffect(() => (buttonReference.current === null ? undefined : connectTaskElement(buttonReference.current, managed)), [managed])
 	return (
 		<button
+			ref={buttonReference}
 			type="button"
 			className="task"
 			title={managed.data.app.title}
@@ -44,7 +48,7 @@ function TaskButton({ managed, active, showLabel }: { managed: TManagedWindow<TA
 }
 
 export function Taskbar() {
-	const windows = useReactive(windowDesk.here)
+	const windows = useReactive(windowDesk.tasksHere)
 	const active = useReactive(windowDesk.active)
 	const mode = useReactive(deskTheme.mode)
 	const effect = useReactive(mouseEffect)
@@ -58,7 +62,6 @@ export function Taskbar() {
 	const showFrameRate = useReactive(panelFrameRate)
 	const liveLimit = useReactive(liveBlurLimit)
 	const pager = useMemo(() => new RadioGroup<string, string>({ items: WORKSPACES, label: (key) => key, value: windowDesk.workspace }), [])
-	const stableOrder = [...windows].sort((left, right) => left.id.localeCompare(right.id))
 	const vertical = position === 'left' || position === 'right'
 	const thickness = panelThickness(position, size)
 
@@ -79,7 +82,7 @@ export function Taskbar() {
 			<div className="taskbar-content">
 				<StartMenu position={position} />
 				<div className="taskbar-tasks">
-					{stableOrder.map((managed) => (
+					{windows.map((managed) => (
 						<TaskButton key={managed.id} managed={managed} active={active?.id === managed.id} showLabel={labels && !vertical} />
 					))}
 				</div>
