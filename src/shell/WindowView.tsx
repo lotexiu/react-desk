@@ -11,7 +11,6 @@ import { recordRender } from '@lotexiu/atlas/core/profiles'
 import { deskTheme } from '@lotexiu/atlas/themes/engine'
 import type { TStyleInfo } from '@lotexiu/atlas/themes/types'
 import { GlassRim } from '../themes/glass/GlassRim'
-import { glassRefracts } from '@lotexiu/atlas/themes/glass/support'
 import { WindowInfo } from './WindowInfo'
 import { AppContent } from '../apps/app-components'
 import { FRAMES } from '../themes/registry'
@@ -33,11 +32,10 @@ export function WindowView({ managed }: { managed: TManagedWindow<TAppWindowData
 	const liveLimit = useReactive(liveBlurLimit)
 	const live = windowsAbove < liveLimit
 	const { app } = data
-	const styleName = useReactive(deskTheme.style).name
 	const { frame: frameName } = useReactive(deskTheme.components) as TStyleInfo
 	const Frame = frameName === undefined ? undefined : FRAMES[frameName]
 	const adjustments = useReactive(deskTheme.activeAdjustments)
-	const refracting = glassRefracts && styleName === 'glass' && adjustments.refraction !== false && state === 'normal' && live && !away
+	const refracting = adjustments.refraction === true && state === 'normal' && live && !away
 	const [showInfo, setShowInfo] = useState(false)
 	useEffect(() => (rootReference.current === null ? undefined : connectWindowElement(rootReference.current, managed)), [managed])
 

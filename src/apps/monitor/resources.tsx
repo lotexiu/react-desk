@@ -1,7 +1,7 @@
 import { useReactive } from '@lotexiu/react'
 import { backgroundCost, domNodes, effectCost, longTaskMilliseconds, longTasks } from '@lotexiu/atlas/core/metrics'
 import { threads } from '@lotexiu/atlas/core/threads'
-import { liveBlurLimit } from '@lotexiu/atlas/core/quality'
+import { liveBlurSummary } from '@lotexiu/atlas/core/quality'
 import { EFFECT_CHOICE_BY_ID, mouseEffect } from '@lotexiu/atlas/effects/registry'
 import { deskTheme, styleInfos } from '@lotexiu/atlas/themes/engine'
 import { LineChart } from '../../ui/line-chart'
@@ -19,7 +19,7 @@ export function Resources() {
 	const effectValues = useReactive(effectCost.values)
 	const effectSummary = useReactive(effectCost.summary)
 	const running = useReactive(threads)
-	const liveLimit = useReactive(liveBlurLimit)
+	const blurSummary = useReactive(liveBlurSummary)
 	const nodes = useReactive(domNodes.values)
 	const longCount = useReactive(longTasks)
 	const longSummary = useReactive(longTaskMilliseconds.summary)
@@ -37,7 +37,7 @@ export function Resources() {
 					<span className="badge">{Object.keys(tokens).length} variáveis CSS</span>
 					<span className="badge">fundo desenhado em: {threadLabel('background')}</span>
 					<span className="badge">efeito desenhado em: {threadLabel('effect')}</span>
-					<span className="badge">janelas com desfoque ao vivo: {liveLimit} (ajusta sozinho conforme o fps)</span>
+					<span className="badge">{blurSummary}</span>
 					<span className="badge">animações: {adjustments.animated ? 'ligadas' : 'desligadas'}</span>
 				</div>
 			</div>
