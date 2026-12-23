@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Form } from '@lotexiu/typescript'
 import type { TControlDefinitions } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
-import { notify } from '../../core/notifications'
+import { notify } from '@lotexiu/atlas/core/notifications'
 import { FormControlView } from '../../ui/controls'
 
 const REGISTRATION_DEFINITIONS = {

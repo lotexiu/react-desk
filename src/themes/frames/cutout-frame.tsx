@@ -1,5 +1,5 @@
 import { SketchUtils } from '@lotexiu/typescript'
-import type { TFrameProps } from '../types'
+import type { TFrameProps } from '@lotexiu/atlas/themes/types'
 
 const INSET = 2
 const BORDER = 8

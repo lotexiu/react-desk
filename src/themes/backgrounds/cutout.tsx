@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { ColorUtils, PALETTES_TYPES, PathBuilder, Random } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
-import { deskTheme } from '../engine'
+import { deskTheme } from '@lotexiu/atlas/themes/engine'
 
 const VIEW = { width: 1600, height: 900 }
 const PARALLAX_PIXELS = 14

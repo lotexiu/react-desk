@@ -1,9 +1,9 @@
 import { useMemo } from 'react'
 import { Select } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
-import { desk } from '../../core/desk'
-import { METRICS_REFRESH_CHOICES } from '../../core/declarations'
-import { frameTime, framesPerSecond, heapMegabytes, longFrames, memorySupported, metricsRefresh, totalFrames } from '../../core/metrics'
+import { desk } from '@lotexiu/atlas/core/desk'
+import { METRICS_REFRESH_CHOICES } from '@lotexiu/atlas/core/declarations'
+import { frameTime, framesPerSecond, heapMegabytes, longFrames, memorySupported, metricsRefresh, totalFrames } from '@lotexiu/atlas/core/metrics'
 import { SelectView } from '../../ui/choice-controls'
 import { LineChart } from '../../ui/line-chart'
 

@@ -3,8 +3,8 @@ import { ExternalLink, Play } from 'lucide-react'
 import { TextField } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
 import { TextFieldView } from '../../../ui/text-controls'
-import { isYouTube, youTubePlayer } from '../youtube'
-import type { TPageProps } from './types'
+import { isYouTube, youTubePlayer } from '@lotexiu/atlas/apps/navegador/youtube'
+import type { TPageProps } from '@lotexiu/atlas/apps/navegador/pages/types'
 
 const parseUrl = (address: string) => (URL.canParse(address) ? new URL(address) : null)
 

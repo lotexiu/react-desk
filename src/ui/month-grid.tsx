@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { CalendarUtils } from '@lotexiu/typescript'
 import type { PlainDate, TIsoWeekday } from '@lotexiu/typescript'
-import { WEEKDAY_NAMES } from './weekday-names'
+import { WEEKDAY_NAMES } from '@lotexiu/atlas/ui/weekday-names'
 
 const MONTH_NAMES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 

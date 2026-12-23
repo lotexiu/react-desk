@@ -4,8 +4,8 @@ import { PanZoom, Random, Slider } from '@lotexiu/typescript'
 import { usePanZoom, useReactive } from '@lotexiu/react'
 import { SliderView } from '../../ui/controls'
 import { Minimap } from './minimap'
-import { MAP_HEIGHT, MAP_WIDTH, drawTerrain } from './terrain'
-import { generateTerrain } from './terrain-client'
+import { MAP_HEIGHT, MAP_WIDTH, drawTerrain } from '@lotexiu/atlas/apps/visualizador/terrain'
+import { generateTerrain } from '@lotexiu/atlas/apps/visualizador/terrain-client'
 
 const PLACE_NAMES = ['Aurora', 'Brisa', 'Cânion', 'Delta', 'Eclipse', 'Faro', 'Geleira', 'Horizonte', 'Ilhota', 'Jardim', 'Karst', 'Lago', 'Mirante', 'Névoa', 'Oásis', 'Pico']
 const PLACE_COUNT = 16

@@ -2,17 +2,17 @@ import { useMemo } from 'react'
 import { Form, Slider, Switch, writable } from '@lotexiu/typescript'
 import type { ThemeStyle } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
-import { deskTheme, selectStyle, styleInfos } from '../../themes/engine'
+import { deskTheme, selectStyle, styleInfos } from '@lotexiu/atlas/themes/engine'
 import { AccentPicker } from './AccentPicker'
-import { openApp } from '../../core/desk'
-import { APP_BY_ID } from '../registry'
+import { openApp } from '@lotexiu/atlas/core/desk'
+import { APP_BY_ID } from '@lotexiu/atlas/apps/registry'
 import { EffectPicker } from './EffectPicker'
-import { DESK_STYLES } from '../../themes/styles/definitions'
+import { DESK_STYLES } from '@lotexiu/atlas/themes/styles/definitions'
 import { SwitchView, FormControlView, SliderView } from '../../ui/controls'
-import { PREVIEW_HEIGHT, StylePreview } from './StylePreview'
+import { StylePreview } from './StylePreview'
 import { useProgressiveCount } from '../../ui/use-progressive-count'
+import { INITIAL_PREVIEW_COUNT, PREVIEW_HEIGHT } from '@lotexiu/atlas/apps/temas/preview'
 
-const INITIAL_PREVIEW_COUNT = 3
 
 function AdjustmentsForm({ style }: { style: ThemeStyle }) {
 	const form = useMemo(() => new Form({

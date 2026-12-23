@@ -1,9 +1,9 @@
 import { PathBuilder } from '@lotexiu/typescript'
 import type { TPoint } from '@lotexiu/typescript'
 import { ChartLegend } from './chart-frame'
-import { RADAR_AXIS_NAMES } from './datasets'
-import type { TSeriesData } from './datasets'
-import { SERIES_COLORS } from './palette'
+import { RADAR_AXIS_NAMES } from '@lotexiu/atlas/ui/charts/datasets'
+import type { TSeriesData } from '@lotexiu/atlas/ui/charts/datasets'
+import { SERIES_COLORS } from '@lotexiu/atlas/ui/charts/palette'
 import { useIntro } from './use-intro'
 
 const SIZE = 340

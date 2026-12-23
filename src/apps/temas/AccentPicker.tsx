@@ -1,7 +1,7 @@
 import { ColorUtils } from '@lotexiu/typescript'
 import type { TColor } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
-import { chooseAccent, deskTheme } from '../../themes/engine'
+import { chooseAccent, deskTheme } from '@lotexiu/atlas/themes/engine'
 
 const SWATCHES = ['#7c5cff', '#3b82f6', '#1fb5d6', '#27d65a', '#9bbc0f', '#f5b82e', '#ff5a36', '#f06292', '#ff2bd6', '#a1a1aa']
 

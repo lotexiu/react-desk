@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { LinearScale, ScaleUtils } from '@lotexiu/typescript'
 import { useElementWidth } from '../use-element-width'
 import { Tooltip } from './chart-frame'
-import type { TPoint2D } from './datasets'
+import type { TPoint2D } from '@lotexiu/atlas/ui/charts/datasets'
 import { useIntro } from './use-intro'
 
 const MARGIN = { top: 12, right: 14, bottom: 28, left: 40 }

@@ -4,9 +4,8 @@ import { Theme } from '@lotexiu/typescript'
 import type { ThemeStyle } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
 import { Folder, Sparkles } from 'lucide-react'
-import { deskTheme } from '../../themes/engine'
-
-export const PREVIEW_HEIGHT = 120
+import { deskTheme } from '@lotexiu/atlas/themes/engine'
+import { PREVIEW_HEIGHT } from '@lotexiu/atlas/apps/temas/preview'
 
 export function StylePreview({ style }: { style: ThemeStyle }) {
 	const mode = useReactive(deskTheme.mode)

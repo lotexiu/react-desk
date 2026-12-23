@@ -2,12 +2,13 @@ import { useMemo, useState } from 'react'
 import { LayoutGrid, Search } from 'lucide-react'
 import { StringUtils } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
-import { openApp } from '../../core/desk'
-import { CATEGORY_LABELS } from '../../core/types'
-import type { TAppCategory, TAppDefinition } from '../../core/types'
+import { openApp } from '@lotexiu/atlas/core/desk'
+import { CATEGORY_LABELS } from '@lotexiu/atlas/core/types'
+import type { TAppCategory, TAppDefinition } from '@lotexiu/atlas/core/types'
 import { GeneratedArt } from '../../ui/generated-art'
-import { appList } from '../registry'
-import { openHelpTopic } from '../help/state'
+import { appList } from '@lotexiu/atlas/apps/registry'
+import { openHelpTopic } from '@lotexiu/atlas/apps/help/state'
+import { AppIcon } from '../../ui/app-icon'
 
 const ALL = 'todos'
 const FROM_NPM = import.meta.env.VITE_CHANNEL === 'npm'
@@ -55,12 +56,11 @@ function Vitrine() {
 			) : (
 				<div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))' }}>
 					{visible.map((app) => {
-						const Icon = app.icon
 						return (
 							<article key={app.id} className="card">
 								<GeneratedArt seed={app.id} />
 								<div className="row" style={{ gap: 8 }}>
-									<Icon size={18} aria-hidden />
+									<AppIcon name={app.icon} size={18} />
 									<h2 className="grow">{app.title}</h2>
 								</div>
 								<p className="muted small">{app.summary}</p>

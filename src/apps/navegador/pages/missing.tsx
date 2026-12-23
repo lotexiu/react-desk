@@ -1,5 +1,5 @@
-import { HOME_ADDRESS } from '../address'
-import type { TPageProps } from './types'
+import { HOME_ADDRESS } from '@lotexiu/atlas/apps/navegador/address'
+import type { TPageProps } from '@lotexiu/atlas/apps/navegador/pages/types'
 
 export function NotFoundPage({ address, go }: TPageProps) {
 	return (

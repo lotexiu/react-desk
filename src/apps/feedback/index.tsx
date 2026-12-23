@@ -2,12 +2,13 @@ import { useMemo } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { Select, signal, Switch, TextField } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
-import { deskTheme } from '../../themes/engine'
+import { deskTheme } from '@lotexiu/atlas/themes/engine'
 import { SelectView } from '../../ui/choice-controls'
 import { SwitchView } from '../../ui/controls'
 import { PageHeader } from '../../ui/page-header'
 import { TextFieldView } from '../../ui/text-controls'
-import { FEEDBACK_KINDS, FEEDBACK_TARGETS, issueAddress } from './issue'
+import { FEEDBACK_KINDS, issueAddress } from '@lotexiu/atlas/apps/feedback/issue'
+import { FEEDBACK_TARGETS } from '../../framework'
 
 export function FeedbackLab() {
 	const kindValue = useMemo(() => signal<string | undefined>('bug'), [])

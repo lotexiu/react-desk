@@ -9,7 +9,7 @@ import { RadarChart } from '../../ui/charts/radar-chart'
 import { RealtimeChart } from '../../ui/charts/realtime-chart'
 import { ScatterChart } from '../../ui/charts/scatter-chart'
 import { SeriesChart } from '../../ui/charts/series-chart'
-import { activityGrid, categoryTotals, monthlySeries, radarSeries, scatterPoints } from '../../ui/charts/datasets'
+import { activityGrid, categoryTotals, monthlySeries, radarSeries, scatterPoints } from '@lotexiu/atlas/ui/charts/datasets'
 
 export type TChartContext = { readonly seed: number; readonly animated: boolean; readonly variant: string; readonly running: boolean }
 

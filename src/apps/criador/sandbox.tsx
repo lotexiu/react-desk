@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { IdUtils } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
-import { deskTheme } from '../../themes/engine'
-import { SANDBOX_CHANNEL, sandboxDocument } from './sandbox-document'
-import type { TAppSource } from './templates'
+import { deskTheme } from '@lotexiu/atlas/themes/engine'
+import { SANDBOX_CHANNEL, sandboxDocument } from '@lotexiu/atlas/apps/criador/sandbox-document'
+import type { TAppSource } from '@lotexiu/atlas/apps/criador/templates'
 
 export type TAppMessage = { readonly level: 'log' | 'warn' | 'error'; readonly text: string }
 

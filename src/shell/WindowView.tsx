@@ -2,16 +2,19 @@ import { Profiler, useRef, useState } from 'react'
 import { CircleHelp, Info, Minus, Square, SquareStack, X } from 'lucide-react'
 import { useReactive, useTracked, useWindowFrame } from '@lotexiu/react'
 import type { TManagedWindow, TResizeDirection } from '@lotexiu/typescript'
-import { currentWorkspace, desk, workspaceOf } from '../core/desk'
-import { liveBlurLimit } from '../core/quality'
-import type { TAppWindowData } from '../core/types'
-import { openHelpTopic } from '../apps/help/state'
-import { recordRender } from '../core/profiles'
-import { deskTheme } from '../themes/engine'
-import type { TStyleInfo } from '../themes/types'
+import { currentWorkspace, desk, workspaceOf } from '@lotexiu/atlas/core/desk'
+import { liveBlurLimit } from '@lotexiu/atlas/core/quality'
+import type { TAppWindowData } from '@lotexiu/atlas/core/types'
+import { openHelpTopic } from '@lotexiu/atlas/apps/help/state'
+import { recordRender } from '@lotexiu/atlas/core/profiles'
+import { deskTheme } from '@lotexiu/atlas/themes/engine'
+import type { TStyleInfo } from '@lotexiu/atlas/themes/types'
 import { GlassRim } from '../themes/glass/GlassRim'
-import { glassRefracts } from '../themes/glass/support'
+import { glassRefracts } from '@lotexiu/atlas/themes/glass/support'
 import { WindowInfo } from './WindowInfo'
+import { AppContent } from '../apps/app-components'
+import { FRAMES } from '../themes/registry'
+import { AppIcon } from '../ui/app-icon'
 
 const DIRECTIONS: readonly TResizeDirection[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']
 const ICON_SIZE = 14
@@ -30,12 +33,11 @@ export function WindowView({ managed }: { managed: TManagedWindow<TAppWindowData
 	const live = windowsAbove < liveLimit
 	const { app } = data
 	const styleName = useReactive(deskTheme.style).name
-	const { Frame } = useReactive(deskTheme.components) as TStyleInfo
+	const { frame: frameName } = useReactive(deskTheme.components) as TStyleInfo
+	const Frame = frameName === undefined ? undefined : FRAMES[frameName]
 	const adjustments = useReactive(deskTheme.activeAdjustments)
 	const refracting = glassRefracts && styleName === 'glass' && adjustments.refraction !== false && state === 'normal' && live && !away
 	const [showInfo, setShowInfo] = useState(false)
-	const Content = app.component
-	const Icon = app.icon
 
 	return (
 		<>
@@ -59,7 +61,7 @@ export function WindowView({ managed }: { managed: TManagedWindow<TAppWindowData
 				if ((event.target as Element).closest('button') === null) frame.toggleMaximize()
 			}}>
 				<span {...parts.title} className="window-title">
-					<Icon size={16} aria-hidden />
+					<AppIcon name={app.icon} />
 					{app.title}
 				</span>
 				<span className="window-buttons">
@@ -82,7 +84,7 @@ export function WindowView({ managed }: { managed: TManagedWindow<TAppWindowData
 			</header>
 			<div className="window-body">
 				<Profiler id={app.id} onRender={(_, __, actualDuration) => recordRender(app.id, actualDuration)}>
-					<Content />
+					<AppContent app={app} />
 				</Profiler>
 			</div>
 			{showInfo && <WindowInfo app={app} />}

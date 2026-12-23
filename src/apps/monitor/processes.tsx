@@ -1,6 +1,6 @@
 import { useReactive } from '@lotexiu/react'
-import { desk } from '../../core/desk'
-import { profileSnapshot } from '../../core/profiles'
+import { desk } from '@lotexiu/atlas/core/desk'
+import { profileSnapshot } from '@lotexiu/atlas/core/profiles'
 
 export function Processes() {
 	const windows = useReactive(desk.windows)

@@ -1,5 +1,5 @@
 import { useReactive } from '@lotexiu/react'
-import { EFFECT_CHOICES, NO_EFFECT, chooseEffect, mouseEffect } from '../../effects/registry'
+import { EFFECT_CHOICES, NO_EFFECT, chooseEffect, mouseEffect } from '@lotexiu/atlas/effects/registry'
 
 export function EffectPicker() {
 	const current = useReactive(mouseEffect)

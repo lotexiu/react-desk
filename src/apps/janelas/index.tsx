@@ -1,18 +1,8 @@
 import { useRef } from 'react'
-import { StickyNote } from 'lucide-react'
 import { useReactive, useTracked } from '@lotexiu/react'
 import type { TManagedWindow } from '@lotexiu/typescript'
-import { desk, openApp } from '../../core/desk'
-import type { TAppDefinition, TAppWindowData } from '../../core/types'
-
-function SampleWindow() {
-	return (
-		<div className="page">
-			<h2>Janela de exemplo</h2>
-			<p className="muted">Arraste pela barra de título, redimensione pelas bordas e cantos, dê duplo clique na barra para maximizar. Use as setas do teclado com a janela focada: ← ↑ → ↓ movem, Ctrl + setas redimensionam.</p>
-		</div>
-	)
-}
+import { desk, openApp } from '@lotexiu/atlas/core/desk'
+import type { TAppDefinition, TAppWindowData } from '@lotexiu/atlas/core/types'
 
 const CODE = `const desk = new WindowManager({ bounds: deskArea })
 desk.open('notas', { size: { width: 420, height: 300 }, data: app })
@@ -51,7 +41,7 @@ function WindowLab() {
 	const counter = useRef(0)
 	const openSample = () => {
 		counter.current += 1
-		const definition: TAppDefinition = { id: `exemplo-${counter.current}`, title: `Janela ${counter.current}`, summary: '', category: 'janelas', icon: StickyNote, size: { width: 360, height: 220 }, libraries: [], helpTopic: 'janelas', component: SampleWindow }
+		const definition: TAppDefinition = { id: `exemplo-${counter.current}`, title: `Janela ${counter.current}`, summary: '', category: 'janelas', icon: 'StickyNote', size: { width: 360, height: 220 }, libraries: [], helpTopic: 'janelas' }
 		openApp(definition)
 	}
 	const stableOrder = [...windows].sort((left, right) => left.id.localeCompare(right.id))

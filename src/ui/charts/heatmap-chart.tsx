@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { PathBuilder } from '@lotexiu/typescript'
 import { useElementWidth } from '../use-element-width'
-import { WEEKDAY_LABELS } from './palette'
+import { WEEKDAY_LABELS } from '@lotexiu/atlas/ui/charts/palette'
 import { useIntro } from './use-intro'
 
 const MARGIN = { top: 8, left: 36, bottom: 22 }

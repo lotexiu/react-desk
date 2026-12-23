@@ -1,7 +1,7 @@
 import { useReactive } from '@lotexiu/react'
-import { frameTime, framesPerSecond, longTaskMilliseconds, longTasks } from '../../core/metrics'
-import { threadCostOf, threads } from '../../core/threads'
-import type { TThreadInfo } from '../../core/threads'
+import { frameTime, framesPerSecond, longTaskMilliseconds, longTasks } from '@lotexiu/atlas/core/metrics'
+import { threadCostOf, threads } from '@lotexiu/atlas/core/threads'
+import type { TThreadInfo } from '@lotexiu/atlas/core/threads'
 import { LineChart } from '../../ui/line-chart'
 
 const COST_BUDGET = 4

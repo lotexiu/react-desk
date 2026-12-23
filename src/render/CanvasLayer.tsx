@@ -3,9 +3,10 @@ import type { CSSProperties } from 'react'
 import { CanvasUtils } from '@lotexiu/dom'
 import type { TCanvasMount } from '@lotexiu/dom'
 import { useReactive } from '@lotexiu/react'
-import { deskTheme } from '../themes/engine'
-import { reportRender } from '../core/threads'
-import { PROGRAMS } from './programs/registry'
+import { deskTheme } from '@lotexiu/atlas/themes/engine'
+import { reportRender } from '@lotexiu/atlas/core/threads'
+import { PROGRAMS } from '@lotexiu/atlas/render/programs/registry'
+import { createRenderWorker } from '@lotexiu/atlas/render/create-worker'
 
 export type TCanvasLayerProps = {
 	readonly program: string
@@ -40,7 +41,7 @@ export function CanvasLayer({ program, layer, className, style, interactive = fa
 		const renderer = CanvasUtils.mount({
 			container,
 			program,
-			createWorker: () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),
+			createWorker: createRenderWorker,
 			fallback: PROGRAMS.get(program),
 			interactive,
 			animated: animatedReference.current,

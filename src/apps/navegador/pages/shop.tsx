@@ -3,7 +3,7 @@ import { Minus, Plus } from 'lucide-react'
 import { cep, detectPersonOrCompany, phone, UF_LIST } from '@lotexiu/br'
 import { IdUtils, Select, signal, TextField } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
-import { notify } from '../../../core/notifications'
+import { notify } from '@lotexiu/atlas/core/notifications'
 import { SelectView } from '../../../ui/choice-controls'
 import { TextFieldView } from '../../../ui/text-controls'
 

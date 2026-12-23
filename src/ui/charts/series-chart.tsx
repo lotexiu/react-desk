@@ -4,8 +4,8 @@ import { LinearScale, PathBuilder, ScaleUtils } from '@lotexiu/typescript'
 import type { TPoint } from '@lotexiu/typescript'
 import { useElementWidth } from '../use-element-width'
 import { ChartLegend, Tooltip } from './chart-frame'
-import type { TSeriesData } from './datasets'
-import { MONTH_LABELS, SERIES_COLORS } from './palette'
+import type { TSeriesData } from '@lotexiu/atlas/ui/charts/datasets'
+import { MONTH_LABELS, SERIES_COLORS } from '@lotexiu/atlas/ui/charts/palette'
 import { useIntro } from './use-intro'
 
 type TSeriesChartProps = {

@@ -2,16 +2,17 @@ import { useMemo, useState } from 'react'
 import { LayoutGrid, Lock, MessageSquarePlus, Settings } from 'lucide-react'
 import { Popover, StringUtils } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
-import { openContextMenu } from '../core/context-menu'
-import { openApp } from '../core/desk'
-import { lockScreen } from '../core/lock'
-import type { TPanelPosition } from '../core/panel'
-import { addShortcut } from '../core/shortcuts'
-import { CATEGORY_LABELS } from '../core/types'
-import type { TAppDefinition } from '../core/types'
-import { deskArea } from '../core/viewport'
-import { APP_BY_ID, appList } from '../apps/registry'
+import { openContextMenu } from '@lotexiu/atlas/core/context-menu'
+import { openApp } from '@lotexiu/atlas/core/desk'
+import { lockScreen } from '@lotexiu/atlas/core/lock'
+import type { TPanelPosition } from '@lotexiu/atlas/core/panel'
+import { addShortcut } from '@lotexiu/atlas/core/shortcuts'
+import { CATEGORY_LABELS } from '@lotexiu/atlas/core/types'
+import type { TAppDefinition } from '@lotexiu/atlas/core/types'
+import { deskArea } from '@lotexiu/atlas/core/viewport'
+import { APP_BY_ID, appList } from '@lotexiu/atlas/apps/registry'
 import { PopoverView } from '../ui/overlay-controls'
+import { AppIcon } from '../ui/app-icon'
 
 const PLACEMENTS = { bottom: 'top-start', top: 'bottom-start', left: 'right-start', right: 'left-start' } as const
 
@@ -40,10 +41,9 @@ function StartMenuContent({ close }: { close: () => void }) {
 					<div key={category}>
 						<span className="small muted">{CATEGORY_LABELS[category]}</span>
 						{visible.filter((app) => app.category === category).map((app) => {
-							const Icon = app.icon
 							return (
 								<button key={app.id} type="button" className="start-menu-item" onClick={() => launch(app)} onContextMenu={(event) => openContextMenu(event, [{ label: 'Abrir', run: () => launch(app) }, { label: 'Adicionar à área de trabalho', run: () => addShortcut({ appId: app.id, label: app.title }, deskArea()) }])}>
-									<Icon size={18} aria-hidden />
+									<AppIcon name={app.icon} size={18} />
 									<span>{app.title}</span>
 								</button>
 							)

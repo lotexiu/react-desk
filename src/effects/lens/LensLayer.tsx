@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { Spring } from '@lotexiu/typescript'
 import { useSubscribe } from '@lotexiu/react'
-import { createLensMap } from './map'
+import { createLensMap } from '@lotexiu/atlas/effects/lens/map'
 
 const LENS_DIAMETER = 210
 const MAGNIFICATION = 2.2

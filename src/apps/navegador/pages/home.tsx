@@ -3,8 +3,8 @@ import { Keyboard, Plane, Search, ShoppingBag, SquarePlay } from 'lucide-react'
 import { TextField } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
 import { TextFieldView } from '../../../ui/text-controls'
-import { searchAddress } from '../address'
-import type { TPageProps } from './types'
+import { searchAddress } from '@lotexiu/atlas/apps/navegador/address'
+import type { TPageProps } from '@lotexiu/atlas/apps/navegador/pages/types'
 
 const SITES = [
 	{ address: 'atlas://loja', title: 'Loja Fictícia', summary: 'Checkout com CPF, CNPJ, telefone, CEP e UF do @lotexiu/br.', icon: ShoppingBag },

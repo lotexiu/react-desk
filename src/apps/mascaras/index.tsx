@@ -3,8 +3,8 @@ import { TextField } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
 import { PageHeader } from '../../ui/page-header'
 import { TextFieldView } from '../../ui/text-controls'
-import { MASK_SPECS } from './specs'
-import type { TMaskSpec } from './specs'
+import { MASK_SPECS } from '@lotexiu/atlas/apps/mascaras/specs'
+import type { TMaskSpec } from '@lotexiu/atlas/apps/mascaras/specs'
 
 function Playground({ spec }: { spec: TMaskSpec }) {
 	const field = useMemo(() => new TextField<unknown>({ mask: spec.mask, validators: spec.validators }), [spec])

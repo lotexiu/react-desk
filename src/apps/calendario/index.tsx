@@ -3,7 +3,7 @@ import { PlainDate } from '@lotexiu/typescript'
 import type { TIsoWeekday } from '@lotexiu/typescript'
 import { PageHeader } from '../../ui/page-header'
 import { MonthGrid } from '../../ui/month-grid'
-import { WEEKDAY_NAMES } from '../../ui/weekday-names'
+import { WEEKDAY_NAMES } from '@lotexiu/atlas/ui/weekday-names'
 
 const WEEK_STARTS: readonly { readonly value: TIsoWeekday; readonly label: string }[] = [{ value: 1, label: 'Segunda' }, { value: 7, label: 'Domingo' }]
 

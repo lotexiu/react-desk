@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { LinearScale, PathBuilder, ScaleUtils } from '@lotexiu/typescript'
 import { useElementWidth } from '../use-element-width'
 import { Tooltip } from './chart-frame'
-import type { TSlice } from './datasets'
-import { SERIES_COLORS } from './palette'
+import type { TSlice } from '@lotexiu/atlas/ui/charts/datasets'
+import { SERIES_COLORS } from '@lotexiu/atlas/ui/charts/palette'
 import { useIntro } from './use-intro'
 
 const MARGIN = { top: 12, right: 14, bottom: 28, left: 40 }

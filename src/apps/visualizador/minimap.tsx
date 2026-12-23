@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { PointerEvent } from 'react'
 import type { PanZoom } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
-import { MAP_HEIGHT, MAP_WIDTH } from './terrain'
+import { MAP_HEIGHT, MAP_WIDTH } from '@lotexiu/atlas/apps/visualizador/terrain'
 
 const MINIMAP_WIDTH = 180
 const MINIMAP_SCALE = MINIMAP_WIDTH / MAP_WIDTH

@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Menu } from '@lotexiu/typescript'
 import { useLayer, useOutsidePointer, usePart, useReactive, useSubscribe } from '@lotexiu/react'
-import { closeContextMenu, contextMenu } from '../core/context-menu'
-import type { TContextMenuState } from '../core/context-menu'
+import { closeContextMenu, contextMenu } from '@lotexiu/atlas/core/context-menu'
+import type { TContextMenuState } from '@lotexiu/atlas/core/context-menu'
 import { MenuEntry } from '../ui/navigation-controls'
 
 const EDGE_GAP = 8

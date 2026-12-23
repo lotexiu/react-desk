@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { LinearScale, LogScale } from '@lotexiu/typescript'
-import type { EqualizerEngine } from './engine'
-import { LIMITS } from './limits'
+import type { EqualizerEngine } from '@lotexiu/atlas/apps/equalizador/engine'
+import { LIMITS } from '@lotexiu/atlas/apps/equalizador/limits'
 
 const LEVELS: readonly [number, number] = [-100, -10]
 

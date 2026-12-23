@@ -1,16 +1,16 @@
 import { useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react'
-import { ExternalLink } from 'lucide-react'
 import { Drag, writable } from '@lotexiu/typescript'
 import { useDrag, useReactive } from '@lotexiu/react'
-import { openContextMenu } from '../core/context-menu'
-import { openApp } from '../core/desk'
-import { lockScreen } from '../core/lock'
-import { alignShortcuts, arrangeShortcuts, iconCell, moveShortcuts, placedShortcuts, removeShortcuts, renameShortcut, restoreDefaultShortcuts, selectedShortcuts, settleShortcuts, shortcutInDirection, shortcutSnap } from '../core/shortcuts'
-import type { TDirection, TIconCell, TShortcut } from '../core/shortcuts'
-import { deskArea } from '../core/viewport'
-import { APP_BY_ID } from '../apps/registry'
-import { shortcutDialog } from '../core/shortcut-dialog'
+import { openContextMenu } from '@lotexiu/atlas/core/context-menu'
+import { openApp } from '@lotexiu/atlas/core/desk'
+import { lockScreen } from '@lotexiu/atlas/core/lock'
+import { alignShortcuts, arrangeShortcuts, iconCell, moveShortcuts, placedShortcuts, removeShortcuts, renameShortcut, restoreDefaultShortcuts, selectedShortcuts, settleShortcuts, shortcutInDirection, shortcutSnap } from '@lotexiu/atlas/core/shortcuts'
+import type { TDirection, TIconCell, TShortcut } from '@lotexiu/atlas/core/shortcuts'
+import { deskArea } from '@lotexiu/atlas/core/viewport'
+import { APP_BY_ID } from '@lotexiu/atlas/apps/registry'
+import { shortcutDialog } from '@lotexiu/atlas/core/shortcut-dialog'
+import { AppIcon } from '../ui/app-icon'
 
 const ICON_GAP = 6
 
@@ -85,7 +85,7 @@ function DesktopIcon({ shortcut, selection, cell, renaming, onRename, onKeyDown 
 	}, [shortcut.id])
 	const root = useDrag(drag, elementReference)
 	const app = shortcut.appId === undefined ? undefined : APP_BY_ID.get(shortcut.appId)
-	const Icon = app?.icon ?? ExternalLink
+	const iconName = app?.icon ?? 'ExternalLink'
 	const selected = selection.has(shortcut.id)
 	return (
 		<button
@@ -117,7 +117,7 @@ function DesktopIcon({ shortcut, selection, cell, renaming, onRename, onKeyDown 
 				])
 			}}
 		>
-			<Icon size={cell.glyph} aria-hidden />
+			<AppIcon name={iconName} size={cell.glyph} />
 			{renaming ? <RenameField shortcut={shortcut} onDone={() => onRename(undefined)} /> : <span>{shortcut.label}</span>}
 		</button>
 	)

@@ -1,20 +1,21 @@
 import { useEffect } from 'react'
 import { useReactive } from '@lotexiu/react'
-import { desk } from '../core/desk'
-import { deskTheme } from '../themes/engine'
-import type { TStyleInfo } from '../themes/types'
+import { desk } from '@lotexiu/atlas/core/desk'
+import { deskTheme } from '@lotexiu/atlas/themes/engine'
+import type { TStyleInfo } from '@lotexiu/atlas/themes/types'
 import { PhysicsLayer } from '../effects/PhysicsLayer'
 import { WallpaperLayer } from '../ui/wallpaper-layer'
-import { wallpaper, wallpaperEnabled } from '../core/wallpaper'
+import { wallpaper, wallpaperEnabled } from '@lotexiu/atlas/core/wallpaper'
 import { Taskbar } from './Taskbar'
 import { DesktopIcons } from './DesktopIcons'
 import { ContextMenuHost } from './ContextMenuHost'
 import { LockScreen } from './LockScreen'
 import { ShortcutDialog } from './ShortcutDialog'
-import { cursorChoice } from '../core/panel'
+import { cursorChoice } from '@lotexiu/atlas/core/panel'
 import { WindowView } from './WindowView'
 import { NotificationToasts } from './Notifications'
-import { installSounds } from '../core/sounds'
+import { installSounds } from '@lotexiu/atlas/core/sounds'
+import { BACKGROUNDS } from '../themes/registry'
 
 const SHEEN_SELECTOR = '.window-sheen'
 const SHEEN_REACH = 300
@@ -55,7 +56,7 @@ export function Desktop() {
 		document.documentElement.dataset.cursor = cursor ?? 'default'
 	}, [cursor])
 	const info = useReactive(deskTheme.components) as TStyleInfo
-	const Background = info.Background
+	const Background = info.backdrop === undefined ? undefined : BACKGROUNDS[info.backdrop]
 	const wallpaperOn = useReactive(wallpaperEnabled)
 	const currentWallpaper = useReactive(wallpaper)
 	const showWallpaper = wallpaperOn && currentWallpaper !== undefined

@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import type { TSegment } from './highlight'
+import type { TSegment } from '@lotexiu/atlas/apps/criador/highlight'
 
 type TCodeEditorProps = {
 	readonly label: string

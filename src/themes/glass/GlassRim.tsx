@@ -1,9 +1,9 @@
 import { Fragment, useMemo } from 'react'
 import type { CSSProperties } from 'react'
 import { useReactive } from '@lotexiu/react'
-import { deskTheme } from '../engine'
-import { createRimTiles } from './rim-tiles'
-import type { TRimTiles } from './rim-tiles'
+import { deskTheme } from '@lotexiu/atlas/themes/engine'
+import { createRimTiles } from '@lotexiu/atlas/themes/glass/rim-tiles'
+import type { TRimTiles } from '@lotexiu/atlas/themes/glass/rim-tiles'
 
 const THICKNESS_LIMIT = 28
 const MINIMUM_SIDES = 4

@@ -3,20 +3,21 @@ import { Moon, Palette, Sparkles, Sun, Monitor } from 'lucide-react'
 import { RadioGroup } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
 import type { TManagedWindow } from '@lotexiu/typescript'
-import type { TAppWindowData } from '../core/types'
-import { openContextMenu } from '../core/context-menu'
-import { WORKSPACES, currentWorkspace, desk, moveToWorkspace, openApp, windowWorkspaces, windowsHere, workspaceOf } from '../core/desk'
-import { framesPerSecond } from '../core/metrics'
-import { liveBlurLimit } from '../core/quality'
-import { PANEL_FLOAT_MARGIN, panelAlignment, panelAutoHide, panelFitContent, panelFloating, panelFrameRate, panelLabels, panelPosition, panelSize, panelThickness } from '../core/panel'
-import type { TPanelPosition } from '../core/panel'
-import { EFFECT_CHOICE_BY_ID, cycleEffect, mouseEffect } from '../effects/registry'
-import { deskTheme } from '../themes/engine'
-import { APP_BY_ID } from '../apps/registry'
+import type { TAppWindowData } from '@lotexiu/atlas/core/types'
+import { openContextMenu } from '@lotexiu/atlas/core/context-menu'
+import { WORKSPACES, currentWorkspace, desk, moveToWorkspace, openApp, windowWorkspaces, windowsHere, workspaceOf } from '@lotexiu/atlas/core/desk'
+import { framesPerSecond } from '@lotexiu/atlas/core/metrics'
+import { liveBlurLimit } from '@lotexiu/atlas/core/quality'
+import { PANEL_FLOAT_MARGIN, panelAlignment, panelAutoHide, panelFitContent, panelFloating, panelFrameRate, panelLabels, panelPosition, panelSize, panelThickness } from '@lotexiu/atlas/core/panel'
+import type { TPanelPosition } from '@lotexiu/atlas/core/panel'
+import { EFFECT_CHOICE_BY_ID, cycleEffect, mouseEffect } from '@lotexiu/atlas/effects/registry'
+import { deskTheme } from '@lotexiu/atlas/themes/engine'
+import { APP_BY_ID } from '@lotexiu/atlas/apps/registry'
 import { RadioGroupView } from '../ui/controls'
 import { ClockPopup } from './ClockPopup'
 import { NotificationBell } from './Notifications'
 import { StartMenu } from './StartMenu'
+import { AppIcon } from '../ui/app-icon'
 
 function FrameRate() {
 	const latest = useReactive(framesPerSecond.latest)
@@ -39,7 +40,6 @@ function showDesktop(): void {
 
 function TaskButton({ managed, active, showLabel }: { managed: TManagedWindow<TAppWindowData>; active: boolean; showLabel: boolean }) {
 	const state = useReactive(managed.frame.state)
-	const Icon = managed.data.app.icon
 	return (
 		<button
 			type="button"
@@ -55,7 +55,7 @@ function TaskButton({ managed, active, showLabel }: { managed: TManagedWindow<TA
 				{ label: 'Fechar', run: () => desk.close(managed.id) },
 			])}
 		>
-			<Icon size={16} aria-hidden />
+			<AppIcon name={managed.data.app.icon} />
 			{showLabel && <span>{managed.data.app.title}</span>}
 		</button>
 	)

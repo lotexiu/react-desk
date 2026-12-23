@@ -6,8 +6,8 @@ import type { TWritable } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
 import { SelectView } from '../../ui/choice-controls'
 import { SwitchView } from '../../ui/controls'
-import { SPECTRUM_RATES } from './limits'
-import { equalizerComparison, equalizerEnabled, hearingComparison } from './state'
+import { SPECTRUM_RATES } from '@lotexiu/atlas/apps/equalizador/limits'
+import { equalizerComparison, equalizerEnabled, hearingComparison } from '@lotexiu/atlas/apps/equalizador/state'
 import type { useSources } from './use-sources'
 
 type TSourceBarProps = {

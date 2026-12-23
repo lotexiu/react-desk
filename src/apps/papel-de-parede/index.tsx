@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { ImagePlus, Trash2, Wand2 } from 'lucide-react'
 import { RadioGroup, Slider, Switch } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
-import { chooseAccent, deskTheme } from '../../themes/engine'
+import { chooseAccent, deskTheme } from '@lotexiu/atlas/themes/engine'
 import { PageHeader } from '../../ui/page-header'
 import { RadioGroupView, SliderView, SwitchView } from '../../ui/controls'
 import {
@@ -20,7 +20,7 @@ import {
 	wallpaperFit,
 	wallpaperFollowing,
 	wallpaperProblem,
-} from '../../core/wallpaper'
+} from '@lotexiu/atlas/core/wallpaper'
 import { ColorSwatches } from './color-swatches'
 
 const FIT_LABELS: Readonly<Record<string, string>> = { cover: 'Preencher', contain: 'Mostrar inteiro' }

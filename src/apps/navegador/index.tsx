@@ -5,7 +5,7 @@ import type { LucideIcon } from 'lucide-react'
 import { computed, IdUtils, signal, Tabs, TextField, ValueHistory } from '@lotexiu/typescript'
 import { usePart, useReactive, useTracked } from '@lotexiu/react'
 import { TextFieldView } from '../../ui/text-controls'
-import { HOME_ADDRESS, normalizeAddress, parseAddress } from './address'
+import { HOME_ADDRESS, normalizeAddress, parseAddress } from '@lotexiu/atlas/apps/navegador/address'
 import { HomePage } from './pages/home'
 import { InputsPage } from './pages/inputs'
 import { ExternalPage } from './pages/external'
@@ -13,7 +13,7 @@ import { NotFoundPage } from './pages/missing'
 import { SearchPage } from './pages/search'
 import { ShopPage } from './pages/shop'
 import { TravelPage } from './pages/travel'
-import type { TPageProps } from './pages/types'
+import type { TPageProps } from '@lotexiu/atlas/apps/navegador/pages/types'
 
 type TPage = { readonly title: string; readonly icon: LucideIcon; readonly view: ComponentType<TPageProps> }
 

@@ -1,13 +1,16 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import './index.css'
-import './apps/catalog'
+import '@lotexiu/atlas/index.css'
+import { CATALOG_ORDER, registerCatalog } from '@lotexiu/atlas/apps/catalog'
+import { registerUserApps } from '@lotexiu/atlas/apps/criador/user-apps'
 import App from './App'
-import { initThemeEngine } from './themes/engine'
-import { initWallpaper } from './core/wallpaper'
+import { initThemeEngine } from '@lotexiu/atlas/themes/engine'
+import { initWallpaper } from '@lotexiu/atlas/core/wallpaper'
 
 initThemeEngine()
 initWallpaper()
+registerCatalog(CATALOG_ORDER.map((definition) => definition.id))
+registerUserApps()
 
 createRoot(document.getElementById('root')!).render(
 	<StrictMode>

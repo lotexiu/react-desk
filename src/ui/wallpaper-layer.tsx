@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useReactive } from '@lotexiu/react'
-import { deskTheme } from '../themes/engine'
-import { wallpaper, wallpaperBlur, wallpaperDim, wallpaperFit } from '../core/wallpaper'
+import { deskTheme } from '@lotexiu/atlas/themes/engine'
+import { wallpaper, wallpaperBlur, wallpaperDim, wallpaperFit } from '@lotexiu/atlas/core/wallpaper'
 
 export function WallpaperLayer() {
 	const current = useReactive(wallpaper)

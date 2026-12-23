@@ -1,9 +1,10 @@
 import { StringUtils } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
-import { openApp } from '../../../core/desk'
-import { HELP_TOPICS } from '../../help/topics'
-import { appList } from '../../registry'
-import type { TPageProps } from './types'
+import { openApp } from '@lotexiu/atlas/core/desk'
+import { HELP_TOPICS } from '../../../framework'
+import { appList } from '@lotexiu/atlas/apps/registry'
+import type { TPageProps } from '@lotexiu/atlas/apps/navegador/pages/types'
+import { AppIcon } from '../../../ui/app-icon'
 
 const simplify = (text: string) => StringUtils.noAccent(text).toLocaleLowerCase()
 
@@ -18,7 +19,7 @@ export function SearchPage({ query }: TPageProps) {
 			{apps.map((app) => (
 				<div key={app.id} className="card">
 					<div className="row">
-						<app.icon size={18} aria-hidden />
+						<AppIcon name={app.icon} size={18} />
 						<strong className="grow">{app.title}</strong>
 						<button type="button" className="btn" data-size="small" onClick={() => openApp(app)}>Abrir app</button>
 					</div>

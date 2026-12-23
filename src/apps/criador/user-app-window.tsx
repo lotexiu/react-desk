@@ -1,6 +1,6 @@
 import { useReactive } from '@lotexiu/react'
 import { AppSandbox } from './sandbox'
-import { userApps } from './store'
+import { userApps } from '@lotexiu/atlas/apps/criador/store'
 
 export function UserAppWindow({ id }: { id: string }) {
 	const app = useReactive(userApps).find((candidate) => candidate.id === id)

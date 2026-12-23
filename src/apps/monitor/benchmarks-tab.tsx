@@ -2,10 +2,11 @@ import { useMemo, useState } from 'react'
 import { Play } from 'lucide-react'
 import { Switch, signal } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
-import { reportRender } from '../../core/threads'
+import { reportRender } from '@lotexiu/atlas/core/threads'
 import { SwitchView } from '../../ui/controls'
-import { BENCHMARKS, measureOperationsPerSecond } from './benchmarks'
-import type { TBenchmarkMessage } from './benchmarks.worker'
+import { BENCHMARKS, measureOperationsPerSecond } from '@lotexiu/atlas/apps/monitor/benchmarks'
+import type { TBenchmarkMessage } from '@lotexiu/atlas/apps/monitor/benchmarks.worker'
+import { createBenchmarksWorker } from '@lotexiu/atlas/apps/monitor/create-benchmarks-worker'
 
 const MILLION = 1e6
 const THOUSAND = 1e3
@@ -25,7 +26,7 @@ export function Benchmarks() {
 		setRunning(false)
 	}
 	const runInWorker = () => {
-		const worker = new Worker(new URL('./benchmarks.worker.ts', import.meta.url), { type: 'module' })
+		const worker = createBenchmarksWorker()
 		reportRender.start('benchmarks', 'benchmarks.worker.ts', 'worker')
 		worker.onmessage = (event: MessageEvent<TBenchmarkMessage>) => {
 			if (event.data.kind === 'result') results.set({ ...results(), [event.data.id]: event.data.rate })

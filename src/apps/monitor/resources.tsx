@@ -1,9 +1,9 @@
 import { useReactive } from '@lotexiu/react'
-import { backgroundCost, domNodes, effectCost, longTaskMilliseconds, longTasks } from '../../core/metrics'
-import { threads } from '../../core/threads'
-import { liveBlurLimit } from '../../core/quality'
-import { EFFECT_CHOICE_BY_ID, mouseEffect } from '../../effects/registry'
-import { deskTheme, styleInfos } from '../../themes/engine'
+import { backgroundCost, domNodes, effectCost, longTaskMilliseconds, longTasks } from '@lotexiu/atlas/core/metrics'
+import { threads } from '@lotexiu/atlas/core/threads'
+import { liveBlurLimit } from '@lotexiu/atlas/core/quality'
+import { EFFECT_CHOICE_BY_ID, mouseEffect } from '@lotexiu/atlas/effects/registry'
+import { deskTheme, styleInfos } from '@lotexiu/atlas/themes/engine'
 import { LineChart } from '../../ui/line-chart'
 
 const BACKGROUND_BUDGET = 4

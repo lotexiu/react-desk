@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { LockOpen } from 'lucide-react'
 import { useReactive, useFocusTrap } from '@lotexiu/react'
-import { now } from '../core/clock'
-import { locked, unlockScreen } from '../core/lock'
+import { now } from '@lotexiu/atlas/core/clock'
+import { locked, unlockScreen } from '@lotexiu/atlas/core/lock'
 
 const timeFormat = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' })
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })

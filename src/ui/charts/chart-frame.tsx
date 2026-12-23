@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { SERIES_COLORS } from './palette'
+import { SERIES_COLORS } from '@lotexiu/atlas/ui/charts/palette'
 
 export function ChartLegend({ names, hidden, onToggle }: { names: readonly string[]; hidden?: ReadonlySet<string>; onToggle?: (name: string) => void }) {
 	return (

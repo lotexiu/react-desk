@@ -4,12 +4,12 @@ import { Select, Slider, computed } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
 import { SelectView } from '../../ui/choice-controls'
 import { SliderView } from '../../ui/controls'
-import { TYPE_GUIDE, regionOf } from './guide-texts'
-import { BAND_KIND_KEYS, BAND_KINDS, hasSlope, usesControl } from './kinds'
-import { LIMITS } from './limits'
+import { TYPE_GUIDE, regionOf } from '@lotexiu/atlas/apps/equalizador/guide-texts'
+import { BAND_KIND_KEYS, BAND_KINDS, hasSlope, usesControl } from '@lotexiu/atlas/apps/equalizador/kinds'
+import { LIMITS } from '@lotexiu/atlas/apps/equalizador/limits'
 import { EqualizerNumber } from './number-field'
-import { linearSteps, semitoneSteps } from './steps'
-import { addBand, equalizerBands, equalizerSelected, formatFrequency, frequencyOfPitch, removeBand, resetBand, selectBand, selectedFrequency, selectedGain, selectedKey, selectedPitch, selectedQuality, selectedSlope, selectedType, selectedWidth, updateBand } from './state'
+import { linearSteps, semitoneSteps } from '@lotexiu/atlas/apps/equalizador/steps'
+import { addBand, equalizerBands, equalizerSelected, formatFrequency, frequencyOfPitch, removeBand, resetBand, selectBand, selectedFrequency, selectedGain, selectedKey, selectedPitch, selectedQuality, selectedSlope, selectedType, selectedWidth, updateBand } from '@lotexiu/atlas/apps/equalizador/state'
 
 export function BandPanel() {
 	const bands = useReactive(equalizerBands)

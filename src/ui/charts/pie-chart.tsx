@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { PathBuilder } from '@lotexiu/typescript'
 import { ChartLegend } from './chart-frame'
-import type { TSlice } from './datasets'
-import { SERIES_COLORS } from './palette'
+import type { TSlice } from '@lotexiu/atlas/ui/charts/datasets'
+import { SERIES_COLORS } from '@lotexiu/atlas/ui/charts/palette'
 import { useIntro } from './use-intro'
 
 const SIZE = 300

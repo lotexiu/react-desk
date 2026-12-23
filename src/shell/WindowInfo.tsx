@@ -1,7 +1,7 @@
 import { useReactive } from '@lotexiu/react'
-import { describeLibrary } from '../core/library-info'
-import { profileSnapshot } from '../core/profiles'
-import type { TAppDefinition } from '../core/types'
+import { describeLibrary } from '../framework'
+import { profileSnapshot } from '@lotexiu/atlas/core/profiles'
+import type { TAppDefinition } from '@lotexiu/atlas/core/types'
 
 export function WindowInfo({ app }: { app: TAppDefinition }) {
 	const profile = useReactive(profileSnapshot).get(app.id)

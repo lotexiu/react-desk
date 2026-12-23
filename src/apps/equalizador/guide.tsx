@@ -1,11 +1,11 @@
 import { LinearScale, LogScale, PathBuilder } from '@lotexiu/typescript'
-import { frequencyRange, responseOf } from './filters'
-import { CONTROL_GUIDE, REGIONS, TYPE_GUIDE } from './guide-texts'
-import { BAND_KIND_KEYS } from './kinds'
-import type { TBandKind } from './kinds'
-import { LIMITS } from './limits'
-import { FILTER_EXAMPLES, RECIPES } from './presets'
-import type { TRecipe } from './presets'
+import { frequencyRange, responseOf } from '@lotexiu/atlas/apps/equalizador/filters'
+import { CONTROL_GUIDE, REGIONS, TYPE_GUIDE } from '@lotexiu/atlas/apps/equalizador/guide-texts'
+import { BAND_KIND_KEYS } from '@lotexiu/atlas/apps/equalizador/kinds'
+import type { TBandKind } from '@lotexiu/atlas/apps/equalizador/kinds'
+import { LIMITS } from '@lotexiu/atlas/apps/equalizador/limits'
+import { FILTER_EXAMPLES, RECIPES } from '@lotexiu/atlas/apps/equalizador/presets'
+import type { TRecipe } from '@lotexiu/atlas/apps/equalizador/presets'
 
 const SHAPE = { width: 260, height: 70, samples: 80 }
 const FREQUENCIES = frequencyRange(SHAPE.samples)

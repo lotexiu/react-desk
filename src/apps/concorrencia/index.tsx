@@ -4,8 +4,8 @@ import { useReactive, useSubscribe } from '@lotexiu/react'
 import { useTicker } from '../../ui/use-ticker'
 import { SliderView } from '../../ui/controls'
 import { PageHeader } from '../../ui/page-header'
-import { PRIORITY_LABELS, Scheduler } from './scheduler'
-import type { TTask, TTaskPriority } from './scheduler'
+import { PRIORITY_LABELS, Scheduler } from '@lotexiu/atlas/apps/concorrencia/scheduler'
+import type { TTask, TTaskPriority } from '@lotexiu/atlas/apps/concorrencia/scheduler'
 
 const PRIORITIES: readonly TTaskPriority[] = ['high', 'normal', 'low']
 const TONES: Readonly<Record<TTaskPriority, string>> = { high: 'danger', normal: 'warning', low: 'success' }

@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react'
 import { ArrowLeft, Search } from 'lucide-react'
 import { StringUtils } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
-import { openApp } from '../../core/desk'
-import { APP_BY_ID } from '../registry'
-import { currentHelpTopic } from './state'
-import { HELP_BY_ID, HELP_TOPICS } from './topics'
+import { openApp } from '@lotexiu/atlas/core/desk'
+import { APP_BY_ID } from '@lotexiu/atlas/apps/registry'
+import { currentHelpTopic } from '@lotexiu/atlas/apps/help/state'
+import { HELP_BY_ID, HELP_TOPICS } from '../../framework'
 
 function Help() {
 	const topicId = useReactive(currentHelpTopic)

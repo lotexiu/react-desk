@@ -3,11 +3,11 @@ import type { TWritable } from '@lotexiu/typescript'
 import { Slider } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
 import { SliderView } from '../../ui/controls'
-import { headroomFor, peakOf, activeBands } from './filters'
-import { LIMITS } from './limits'
+import { headroomFor, peakOf, activeBands } from '@lotexiu/atlas/apps/equalizador/filters'
+import { LIMITS } from '@lotexiu/atlas/apps/equalizador/limits'
 import { EqualizerNumber } from './number-field'
-import { linearSteps } from './steps'
-import { equalizerBands, equalizerPreamp } from './state'
+import { linearSteps } from '@lotexiu/atlas/apps/equalizador/steps'
+import { equalizerBands, equalizerPreamp } from '@lotexiu/atlas/apps/equalizador/state'
 
 export function GeneralPanel({ volume, report }: { volume: TWritable<number>; report: (message: string) => void }) {
 	const bands = useReactive(equalizerBands)
