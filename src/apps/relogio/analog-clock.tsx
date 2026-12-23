@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { FrameUtils, PathBuilder } from '@lotexiu/typescript'
+import { whileElementVisible } from '@lotexiu/atlas/ui/while-visible'
 
 const SIZE = 220
 const CENTER = { x: SIZE / 2, y: SIZE / 2 }
@@ -33,25 +34,29 @@ function ClockFace() {
 
 function ClockHands() {
 	const [now, setNow] = useState(() => new Date())
+	const groupReference = useRef<SVGGElement>(null)
 	useEffect(() => {
-		let cancel = () => {}
-		const frame = () => {
-			setNow(new Date())
+		if (groupReference.current === null) return
+		return whileElementVisible(groupReference.current, () => {
+			let cancel = () => {}
+			const frame = () => {
+				setNow(new Date())
+				cancel = FrameUtils.schedule(frame)
+			}
 			cancel = FrameUtils.schedule(frame)
-		}
-		cancel = FrameUtils.schedule(frame)
-		return () => cancel()
+			return () => cancel()
+		})
 	}, [])
 	const seconds = now.getSeconds() + now.getMilliseconds() / 1000
 	const minutes = now.getMinutes() + seconds / 60
 	const hours = (now.getHours() % 12) + minutes / 60
 	return (
-		<>
+		<g ref={groupReference}>
 			<Hand degrees={hours * DEGREES_PER_HOUR} length={52} width={5} color="var(--text)" />
 			<Hand degrees={minutes * DEGREES_PER_MINUTE} length={76} width={3.5} color="var(--text)" />
 			<Hand degrees={seconds * DEGREES_PER_MINUTE} length={88} width={1.5} color="var(--accent)" />
 			<circle cx={CENTER.x} cy={CENTER.y} r="5" fill="var(--accent)" />
-		</>
+		</g>
 	)
 }
 

@@ -1,7 +1,7 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { Random, Slider, signal } from '@lotexiu/typescript'
 import { useReactive, useSubscribe } from '@lotexiu/react'
-import { useTicker } from '../../ui/use-ticker'
+import { useVisibleTicker } from '../../ui/use-ticker'
 import { SliderView } from '../../ui/controls'
 import { PageHeader } from '../../ui/page-header'
 import { PRIORITY_LABELS, Scheduler } from '@lotexiu/atlas/apps/concorrencia/scheduler'
@@ -32,7 +32,8 @@ export function ConcurrencyLab() {
 	useEffect(() => () => scheduler.dispose(), [scheduler])
 	const random = useMemo(() => new Random(8), [])
 	const tasks = useReactive(scheduler.tasks)
-	const refresh = useTicker(50)
+	const pageReference = useRef<HTMLDivElement>(null)
+	const refresh = useVisibleTicker(50, pageReference)
 	const clock = useMemo(() => signal(0), [])
 	useSubscribe(refresh.count, () => clock.set(performance.now()))
 	const now = useReactive(clock)
@@ -42,7 +43,7 @@ export function ConcurrencyLab() {
 	const addTask = (priority: TTaskPriority) => scheduler.add(priority, random.int(1200, 3600))
 
 	return (
-		<div className="page">
+		<div ref={pageReference} className="page">
 			<PageHeader title="Concorrência" summary="O Semaphore deixa no máximo N tarefas rodarem ao mesmo tempo; a PriorityQueue decide quem entra primeiro. Com 1 permissão é o comportamento de um Mutex." />
 			<div className="card">
 				<div className="row"><span className="small muted">Permissões (tarefas ao mesmo tempo)</span><div style={{ width: 200 }}><SliderView control={permitsSlider} label="Permissões" /></div></div>

@@ -3,9 +3,10 @@ import { Maximize, Minus, Plus, ScanSearch } from 'lucide-react'
 import { PanZoom, Random, Slider } from '@lotexiu/typescript'
 import { usePanZoom, useReactive } from '@lotexiu/react'
 import { SliderView } from '../../ui/controls'
+import { whenElementFirstVisible } from '@lotexiu/atlas/ui/while-visible'
 import { Minimap } from './minimap'
 import { MAP_HEIGHT, MAP_WIDTH, drawTerrain } from '@lotexiu/atlas/apps/visualizador/terrain'
-import { generateTerrain } from '@lotexiu/atlas/apps/visualizador/terrain-client'
+import { createTerrainRequester } from '@lotexiu/atlas/apps/visualizador/terrain-client'
 
 const PLACE_NAMES = ['Aurora', 'Brisa', 'Cânion', 'Delta', 'Eclipse', 'Faro', 'Geleira', 'Horizonte', 'Ilhota', 'Jardim', 'Karst', 'Lago', 'Mirante', 'Névoa', 'Oásis', 'Pico']
 const PLACE_COUNT = 16
@@ -15,6 +16,7 @@ const REPAINT_DELAY = 180
 export function MapViewer() {
 	const view = useMemo(() => new PanZoom({ minimumScale: 0.2, maximumScale: 8 }), [])
 	const seed = useMemo(() => new Slider({ min: 1, max: 30, step: 1, value: 5 }), [])
+	const requestTerrain = useMemo(() => createTerrainRequester(), [])
 	const seedValue = useReactive(seed.value)
 	const viewportReference = useRef<HTMLDivElement>(null)
 	const canvasReference = useRef<HTMLCanvasElement>(null)
@@ -35,7 +37,7 @@ export function MapViewer() {
 	useEffect(() => {
 		let discarded = false
 		const timer = setTimeout(async () => {
-			const pixels = await generateTerrain(seedValue)
+			const pixels = await requestTerrain(seedValue)
 			if (discarded || pixels === null || canvasReference.current === null) return
 			drawTerrain(canvasReference.current, pixels)
 			setSource(canvasReference.current)
@@ -44,11 +46,11 @@ export function MapViewer() {
 			discarded = true
 			clearTimeout(timer)
 		}
-	}, [seedValue])
+	}, [seedValue, requestTerrain])
 
 	useEffect(() => {
-		const handle = requestAnimationFrame(fitMap)
-		return () => cancelAnimationFrame(handle)
+		if (viewportReference.current === null) return
+		return whenElementFirstVisible(viewportReference.current, fitMap)
 	}, [fitMap])
 
 	const zoomFromCenter = (factor: number) => {

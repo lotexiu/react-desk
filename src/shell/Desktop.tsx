@@ -15,6 +15,10 @@ import { cursorChoice } from '@lotexiu/atlas/core/panel'
 import { WindowView } from './WindowView'
 import { NotificationToasts } from './Notifications'
 import { installSounds } from '@lotexiu/atlas/core/sounds'
+import { installWindowKeys } from '@lotexiu/atlas/shell/window-keys'
+import { SnapPreview } from './SnapPreview'
+import { WindowOverview } from './WindowOverview'
+import { WindowSwitcherView } from './WindowSwitcherView'
 import { BACKGROUNDS } from '../themes/registry'
 
 const SHEEN_SELECTOR = '.window-sheen'
@@ -50,6 +54,7 @@ function useMouseVariables(): void {
 export function Desktop() {
 	useMouseVariables()
 	useEffect(() => installSounds(), [])
+	useEffect(() => installWindowKeys(), [])
 	const windows = useReactive(desk.windows)
 	const cursor = useReactive(cursorChoice)
 	useEffect(() => {
@@ -69,9 +74,12 @@ export function Desktop() {
 			{stableOrder.map((managed) => (
 				<WindowView key={managed.id} managed={managed} />
 			))}
+			<SnapPreview />
 			<PhysicsLayer />
 			<Taskbar />
 			<ShortcutDialog />
+			<WindowOverview />
+			<WindowSwitcherView />
 			<ContextMenuHost />
 			<NotificationToasts />
 			<LockScreen />

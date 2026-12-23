@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { LinearScale, LogScale } from '@lotexiu/typescript'
 import type { EqualizerEngine } from '@lotexiu/atlas/apps/equalizador/engine'
+import { whileElementVisible } from '@lotexiu/atlas/ui/while-visible'
 import { LIMITS } from '@lotexiu/atlas/apps/equalizador/limits'
 
 const LEVELS: readonly [number, number] = [-100, -10]
@@ -64,8 +65,10 @@ export function Spectrum({ engine, playing, framesPerSecond }: { engine: Equaliz
 			draw(analysers.after, style.getPropertyValue('--accent'), true)
 			draw(analysers.before, style.getPropertyValue('--muted'), false)
 		}
-		frame = requestAnimationFrame(paint)
-		return () => cancelAnimationFrame(frame)
+		return whileElementVisible(canvas, () => {
+			frame = requestAnimationFrame(paint)
+			return () => cancelAnimationFrame(frame)
+		})
 	}, [engine, playing, framesPerSecond])
 
 	return <canvas ref={canvasReference} role="img" aria-label="Espectro do som original e do processado" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />

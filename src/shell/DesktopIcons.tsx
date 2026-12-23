@@ -4,6 +4,7 @@ import { Drag, writable } from '@lotexiu/typescript'
 import { useDrag, useReactive } from '@lotexiu/react'
 import { openContextMenu } from '@lotexiu/atlas/core/context-menu'
 import { openApp } from '@lotexiu/atlas/core/desk'
+import { openAppById } from '@lotexiu/atlas/shell/actions'
 import { lockScreen } from '@lotexiu/atlas/core/lock'
 import { alignShortcuts, arrangeShortcuts, iconCell, moveShortcuts, placedShortcuts, removeShortcuts, renameShortcut, restoreDefaultShortcuts, selectedShortcuts, settleShortcuts, shortcutInDirection, shortcutSnap } from '@lotexiu/atlas/core/shortcuts'
 import type { TDirection, TIconCell, TShortcut } from '@lotexiu/atlas/core/shortcuts'
@@ -26,11 +27,6 @@ function openShortcut(shortcut: TShortcut): void {
 		return
 	}
 	const app = shortcut.appId === undefined ? undefined : APP_BY_ID.get(shortcut.appId)
-	if (app !== undefined) openApp(app)
-}
-
-function openById(appId: string): void {
-	const app = APP_BY_ID.get(appId)
 	if (app !== undefined) openApp(app)
 }
 
@@ -231,9 +227,9 @@ export function DesktopIcons() {
 					{ label: snap ? 'Desligar alinhar à grade' : 'Alinhar à grade', run: () => shortcutSnap.set(!snap) },
 					{ label: 'Alinhar agora', run: () => alignShortcuts(deskArea()), disabled: snap },
 					{ label: 'Restaurar atalhos padrão', run: restoreDefaultShortcuts },
-					{ label: 'Papel de parede', run: () => openById('papel-de-parede') },
-					{ label: 'Temas', run: () => openById('temas') },
-					{ label: 'Configurar painel', run: () => openById('configuracoes') },
+					{ label: 'Papel de parede', run: () => openAppById('papel-de-parede') },
+					{ label: 'Temas', run: () => openAppById('temas') },
+					{ label: 'Configurar painel', run: () => openAppById('configuracoes') },
 					{ label: 'Bloquear tela', run: lockScreen },
 				])
 			}}

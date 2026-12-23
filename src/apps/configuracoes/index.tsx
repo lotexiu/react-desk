@@ -9,6 +9,7 @@ import { CURSOR_CHOICES, PANEL_ALIGNMENTS, PANEL_POSITIONS, PANEL_SIZE, cursorCh
 import { ICON_FLOWS, ICON_SIZE_KEYS, alignShortcuts, restoreDefaultShortcuts, shortcutFlow, shortcutIconSize, shortcutSnap } from '@lotexiu/atlas/core/shortcuts'
 import type { TIconFlow, TIconSize } from '@lotexiu/atlas/core/shortcuts'
 import { deskArea } from '@lotexiu/atlas/core/viewport'
+import { reopenWindows } from '@lotexiu/atlas/shell/session'
 import { PageHeader } from '../../ui/page-header'
 import { RadioGroupView, SliderView, SwitchView } from '../../ui/controls'
 
@@ -54,6 +55,7 @@ export function SettingsLab() {
 	const silence = useMemo(() => new Switch({ value: doNotDisturb }), [])
 	const iconSize = useMemo(() => new RadioGroup<string, string>({ items: ICON_SIZE_KEYS, label: labelOf, value: writable<string | undefined>(() => shortcutIconSize(), (value) => shortcutIconSize.set(value as TIconSize)) }), [])
 	const iconFlow = useMemo(() => new RadioGroup<string, string>({ items: ICON_FLOWS, label: labelOf, value: writable<string | undefined>(() => shortcutFlow(), (value) => shortcutFlow.set(value as TIconFlow)) }), [])
+	const reopen = useMemo(() => new Switch({ value: reopenWindows }), [])
 	const snap = useMemo(() => new Switch({ value: shortcutSnap }), [])
 	return (
 		<div className="page">
@@ -92,6 +94,8 @@ export function SettingsLab() {
 			</div>
 			<div className="card">
 				<h3>Sessão</h3>
+				<Setting label="Reabrir janelas"><SwitchView control={reopen} label="Reabrir as janelas ao voltar" /></Setting>
+				<p className="muted small">Guarda posição, tamanho e área das janelas; o conteúdo delas não.</p>
 				<div className="row">
 					<button type="button" className="btn" onClick={lockScreen}><Lock size={16} aria-hidden /> Bloquear tela</button>
 					<button type="button" className="btn" onClick={restoreDefaultShortcuts}>Restaurar atalhos padrão</button>

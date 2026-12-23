@@ -1,8 +1,9 @@
-import { Profiler, useRef, useState } from 'react'
+import { Profiler, useEffect, useRef, useState } from 'react'
 import { CircleHelp, Info, Minus, Square, SquareStack, X } from 'lucide-react'
 import { useReactive, useTracked, useWindowFrame } from '@lotexiu/react'
 import type { TManagedWindow, TResizeDirection } from '@lotexiu/typescript'
-import { currentWorkspace, desk, workspaceOf } from '@lotexiu/atlas/core/desk'
+import { desk, windowDesk } from '@lotexiu/atlas/core/desk'
+import { connectWindowElement } from '@lotexiu/atlas/shell/window-element'
 import { liveBlurLimit } from '@lotexiu/atlas/core/quality'
 import type { TAppWindowData } from '@lotexiu/atlas/core/types'
 import { openHelpTopic } from '@lotexiu/atlas/apps/help/state'
@@ -25,10 +26,10 @@ export function WindowView({ managed }: { managed: TManagedWindow<TAppWindowData
 	const parts = useWindowFrame(frame, rootReference)
 	const rectangle = useReactive(frame.frame)
 	const state = useReactive(frame.state)
-	const active = useTracked(() => desk.active()?.id === id, [id])
+	const active = useTracked(() => windowDesk.active()?.id === id, [id])
 	const layer = useTracked(() => desk.layerOf(id), [id])
-	const windowsAbove = useTracked(() => desk.windows().filter((other) => other.id !== id && other.frame.state() !== 'minimized' && workspaceOf(other.id) === currentWorkspace() && desk.layerOf(other.id) > desk.layerOf(id)).length, [id])
-	const away = useTracked(() => workspaceOf(id) !== currentWorkspace(), [id])
+	const windowsAbove = useTracked(() => windowDesk.visibleHere().filter((other) => desk.layerOf(other.id) > desk.layerOf(id)).length, [id])
+	const away = useTracked(() => windowDesk.workspaceOf(id) !== windowDesk.workspace(), [id])
 	const liveLimit = useReactive(liveBlurLimit)
 	const live = windowsAbove < liveLimit
 	const { app } = data
@@ -38,6 +39,7 @@ export function WindowView({ managed }: { managed: TManagedWindow<TAppWindowData
 	const adjustments = useReactive(deskTheme.activeAdjustments)
 	const refracting = glassRefracts && styleName === 'glass' && adjustments.refraction !== false && state === 'normal' && live && !away
 	const [showInfo, setShowInfo] = useState(false)
+	useEffect(() => (rootReference.current === null ? undefined : connectWindowElement(rootReference.current, managed)), [managed])
 
 	return (
 		<>

@@ -3,7 +3,8 @@ import { LayoutGrid, Lock, MessageSquarePlus, Settings } from 'lucide-react'
 import { Popover, StringUtils } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
 import { openContextMenu } from '@lotexiu/atlas/core/context-menu'
-import { openApp } from '@lotexiu/atlas/core/desk'
+import { openAnotherWindow, openApp } from '@lotexiu/atlas/core/desk'
+import { anotherWindowActions } from '@lotexiu/atlas/shell/actions'
 import { lockScreen } from '@lotexiu/atlas/core/lock'
 import type { TPanelPosition } from '@lotexiu/atlas/core/panel'
 import { addShortcut } from '@lotexiu/atlas/core/shortcuts'
@@ -42,7 +43,7 @@ function StartMenuContent({ close }: { close: () => void }) {
 						<span className="small muted">{CATEGORY_LABELS[category]}</span>
 						{visible.filter((app) => app.category === category).map((app) => {
 							return (
-								<button key={app.id} type="button" className="start-menu-item" onClick={() => launch(app)} onContextMenu={(event) => openContextMenu(event, [{ label: 'Abrir', run: () => launch(app) }, { label: 'Adicionar à área de trabalho', run: () => addShortcut({ appId: app.id, label: app.title }, deskArea()) }])}>
+								<button key={app.id} type="button" className="start-menu-item" onClick={() => launch(app)} onContextMenu={(event) => openContextMenu(event, [{ label: 'Abrir', run: () => launch(app) }, ...anotherWindowActions(app, () => { close(); openAnotherWindow(app) }), { label: 'Adicionar à área de trabalho', run: () => addShortcut({ appId: app.id, label: app.title }, deskArea()) }])}>
 									<AppIcon name={app.icon} size={18} />
 									<span>{app.title}</span>
 								</button>
