@@ -9,7 +9,10 @@ import { APP_BY_ID } from '../registry'
 import { EffectPicker } from './EffectPicker'
 import { DESK_STYLES } from '../../themes/styles/definitions'
 import { SwitchView, FormControlView, SliderView } from '../../ui/controls'
-import { StylePreview } from './StylePreview'
+import { PREVIEW_HEIGHT, StylePreview } from './StylePreview'
+import { useProgressiveCount } from '../../ui/use-progressive-count'
+
+const INITIAL_PREVIEW_COUNT = 3
 
 function AdjustmentsForm({ style }: { style: ThemeStyle }) {
 	const form = useMemo(() => new Form({
@@ -36,15 +39,16 @@ function Themes() {
 	const darkMode = useMemo(() => new Switch({ value: writable(() => deskTheme.mode() === 'dark', (isDark) => deskTheme.mode.set(isDark ? 'dark' : 'light')) }), [])
 	const contrast = useMemo(() => new Slider({ min: -1, max: 1, step: 0.25, value: deskTheme.contrast, format: (value) => value.toFixed(2) }), [])
 	const failing = checks.filter((check) => !check.passed)
+	const mountedPreviews = useProgressiveCount(styleInfos.length, INITIAL_PREVIEW_COUNT)
 	return (
 		<div className="page">
 			<div><h1>Temas</h1><p className="muted">Cada estilo é um <span className="mono">ThemeStyle</span>: paletas, papéis de cor com contraste exigido, ajustes e tokens. A lib gera as variáveis CSS; o resto é CSS comum.</p></div>
 			<div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
-				{styleInfos.map((info) => {
+				{styleInfos.map((info, position) => {
 					const selected = info.id === style.name
 					return (
 						<article key={info.id} className="card" style={selected ? { borderColor: 'var(--accent)' } : undefined}>
-							<StylePreview style={styleFor(info.id)} />
+							{position < mountedPreviews ? <StylePreview style={styleFor(info.id)} /> : <div style={{ height: PREVIEW_HEIGHT }} aria-hidden />}
 							<div className="row"><h2 className="grow">{info.label}</h2>{selected && <span className="badge" data-tone="success">em uso</span>}</div>
 							<p className="muted small">{info.description}</p>
 							<p className="small"><span className="muted">Inspiração:</span> {info.inspiration}</p>

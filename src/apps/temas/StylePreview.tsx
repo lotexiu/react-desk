@@ -6,12 +6,14 @@ import { useReactive } from '@lotexiu/react'
 import { Folder, Sparkles } from 'lucide-react'
 import { deskTheme } from '../../themes/engine'
 
+export const PREVIEW_HEIGHT = 120
+
 export function StylePreview({ style }: { style: ThemeStyle }) {
 	const mode = useReactive(deskTheme.mode)
 	const tokens = useMemo(() => new Theme<ThemeStyle>({ style, mode }).tokens() as Record<string, string>, [style, mode])
 	const variables = Object.fromEntries(Object.entries(tokens).map(([name, value]) => [`--${name}`, value])) as CSSProperties
 	return (
-		<div data-style={style.name} data-mode={mode} data-animated="false" style={{ ...variables, position: 'relative', height: 120, overflow: 'hidden', background: tokens.bg, borderRadius: 'var(--radius)', fontFamily: tokens.font, pointerEvents: 'none' }}>
+		<div data-style={style.name} data-mode={mode} data-animated="false" style={{ ...variables, position: 'relative', height: PREVIEW_HEIGHT, overflow: 'hidden', background: tokens.bg, borderRadius: 'var(--radius)', fontFamily: tokens.font, pointerEvents: 'none' }}>
 			<div className="window" style={{ left: 14, top: 14, right: 14, bottom: 14, animation: 'none', fontFamily: tokens.font }} data-active="">
 				<div className="titlebar" style={{ cursor: 'default' }}><span className="window-title"><Folder size={14} aria-hidden /> Janela</span></div>
 				<div className="window-body" style={{ padding: 8, display: 'flex', gap: 6, alignItems: 'center' }}>

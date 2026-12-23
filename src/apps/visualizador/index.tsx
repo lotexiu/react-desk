@@ -4,7 +4,8 @@ import { PanZoom, Random, Slider } from '@lotexiu/typescript'
 import { usePanZoom, useReactive } from '@lotexiu/react'
 import { SliderView } from '../../ui/controls'
 import { Minimap } from './minimap'
-import { MAP_HEIGHT, MAP_WIDTH, paintTerrain } from './terrain'
+import { MAP_HEIGHT, MAP_WIDTH, drawTerrain } from './terrain'
+import { generateTerrain } from './terrain-client'
 
 const PLACE_NAMES = ['Aurora', 'Brisa', 'Cânion', 'Delta', 'Eclipse', 'Faro', 'Geleira', 'Horizonte', 'Ilhota', 'Jardim', 'Karst', 'Lago', 'Mirante', 'Névoa', 'Oásis', 'Pico']
 const PLACE_COUNT = 16
@@ -32,12 +33,17 @@ export function MapViewer() {
 	}, [view])
 
 	useEffect(() => {
-		const timer = setTimeout(() => {
-			if (canvasReference.current === null) return
-			paintTerrain(canvasReference.current, seedValue)
+		let discarded = false
+		const timer = setTimeout(async () => {
+			const pixels = await generateTerrain(seedValue)
+			if (discarded || pixels === null || canvasReference.current === null) return
+			drawTerrain(canvasReference.current, pixels)
 			setSource(canvasReference.current)
 		}, REPAINT_DELAY)
-		return () => clearTimeout(timer)
+		return () => {
+			discarded = true
+			clearTimeout(timer)
+		}
 	}, [seedValue])
 
 	useEffect(() => {
