@@ -13,7 +13,7 @@ import type { TStyleInfo } from '@lotexiu/atlas/themes/types'
 import { GlassRim } from '../themes/glass/GlassRim'
 import { WindowInfo } from './WindowInfo'
 import { AppContent } from '../apps/app-components'
-import { FRAMES } from '../themes/registry'
+import { frameMarkup } from '@lotexiu/atlas/themes/backdrops'
 import { AppIcon } from '../ui/app-icon'
 
 const DIRECTIONS: readonly TResizeDirection[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']
@@ -33,7 +33,7 @@ export function WindowView({ managed }: { managed: TManagedWindow<TAppWindowData
 	const live = windowsAbove < liveLimit
 	const { app } = data
 	const { frame: frameName } = useReactive(deskTheme.components) as TStyleInfo
-	const Frame = frameName === undefined ? undefined : FRAMES[frameName]
+	const frameArt = frameMarkup(frameName, rectangle.width, rectangle.height, id)
 	const adjustments = useReactive(deskTheme.activeAdjustments)
 	const refracting = adjustments.refraction === true && state === 'normal' && live && !away
 	const [showInfo, setShowInfo] = useState(false)
@@ -49,13 +49,13 @@ export function WindowView({ managed }: { managed: TManagedWindow<TAppWindowData
 			data-active={active ? '' : undefined}
 			data-away={away ? '' : undefined}
 			data-lod={live ? 'live' : 'flat'}
-			data-framed={Frame === undefined ? undefined : ''}
+			data-framed={frameArt === undefined ? undefined : ''}
 			style={{ translate: `${rectangle.x}px ${rectangle.y}px`, width: rectangle.width, height: rectangle.height, zIndex: layer + 1 }}
 			onPointerDownCapture={() => {
 				if (!active) desk.focus(id)
 			}}
 		>
-			{Frame !== undefined && <Frame width={rectangle.width} height={rectangle.height} seed={id} />}
+			{frameArt !== undefined && <div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: frameArt }} />}
 			<i className="window-sheen" aria-hidden />
 			<header {...parts.titlebar} className="titlebar" onDoubleClick={(event) => {
 				if ((event.target as Element).closest('button') === null) frame.toggleMaximize()

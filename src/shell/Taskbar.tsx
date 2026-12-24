@@ -14,7 +14,7 @@ import { liveBlurLimit } from '@lotexiu/atlas/core/quality'
 import { PANEL_FLOAT_MARGIN, panelAlignment, panelAutoHide, panelFitContent, panelFloating, panelFrameRate, panelLabels, panelPosition, panelSize, panelThickness } from '@lotexiu/atlas/core/panel'
 import type { TPanelPosition } from '@lotexiu/atlas/core/panel'
 import { EFFECT_CHOICE_BY_ID, cycleEffect, mouseEffect } from '@lotexiu/atlas/effects/registry'
-import { deskTheme } from '@lotexiu/atlas/themes/engine'
+import { deskTheme, toggleMode } from '@lotexiu/atlas/themes/engine'
 import { RadioGroupView } from '../ui/controls'
 import { ClockPopup } from './ClockPopup'
 import { NotificationBell } from './Notifications'
@@ -100,7 +100,7 @@ export function Taskbar() {
 					<button type="button" className="btn" data-icon aria-label="Abrir temas" title="Temas" onClick={() => openAppById('temas')}>
 						<Palette size={16} aria-hidden />
 					</button>
-					<button type="button" className="btn" data-icon aria-label={mode === 'dark' ? 'Usar modo claro' : 'Usar modo escuro'} title="Claro / escuro" onClick={() => deskTheme.mode.set(mode === 'dark' ? 'light' : 'dark')}>
+					<button type="button" className="btn" data-icon aria-label={mode === 'dark' ? 'Usar modo claro' : 'Usar modo escuro'} title="Claro / escuro" onClick={() => toggleMode()}>
 						{mode === 'dark' ? <Sun size={16} aria-hidden /> : <Moon size={16} aria-hidden />}
 					</button>
 					<NotificationBell position={position} />

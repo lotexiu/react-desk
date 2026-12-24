@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { ImagePlus, Trash2, Wand2 } from 'lucide-react'
 import { RadioGroup, Slider, Switch } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
-import { chooseAccent, deskTheme } from '@lotexiu/atlas/themes/engine'
+import { chooseAccent, deskTheme, setMode } from '@lotexiu/atlas/themes/engine'
 import { PageHeader } from '../../ui/page-header'
 import { RadioGroupView, SliderView, SwitchView } from '../../ui/controls'
 import {
@@ -77,7 +77,7 @@ export function WallpaperLab() {
 				<div className="row"><span className="small" style={{ width: 160 }}>Seguir o papel de parede</span><SwitchView control={following} label="Seguir o papel de parede" /><span className="small muted">troca a cor de destaque sempre que o arquivo mudar</span></div>
 				<div className="row">
 					<button className="btn" disabled={accent === undefined} onClick={applySuggestedAccent}><Wand2 size={16} aria-hidden /> Usar a cor sugerida {accent !== undefined && <span className="badge mono">{accent.hex}</span>}</button>
-					{recommendedMode !== undefined && <button className="btn" disabled={recommendedMode === mode} onClick={() => deskTheme.mode.set(recommendedMode)}>Modo {MODE_LABELS[recommendedMode]} combina mais{recommendedMode === mode ? ' (já em uso)' : ''}</button>}
+					{recommendedMode !== undefined && <button className="btn" disabled={recommendedMode === mode} onClick={() => setMode(recommendedMode)}>Modo {MODE_LABELS[recommendedMode]} combina mais{recommendedMode === mode ? ' (já em uso)' : ''}</button>}
 				</div>
 			</div>
 			<pre className="code">{`const pixels = ImageUtils.readPixels(imagem)\nconst cores = ColorExtractionUtils.extract(pixels.data, { count: 7 })\nconst destaque = ColorExtractionUtils.pickAccent(cores)\ndeskTheme.palettes.set(fabrica.build({ accent: destaque.hex }))`}</pre>

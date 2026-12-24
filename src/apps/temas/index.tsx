@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { Form, Slider, Switch, writable } from '@lotexiu/typescript'
 import type { ThemeStyle } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
-import { deskTheme, selectStyle, styleInfos } from '@lotexiu/atlas/themes/engine'
+import { deskTheme, selectStyle, setMode, styleInfos } from '@lotexiu/atlas/themes/engine'
 import { AccentPicker } from './AccentPicker'
 import { openApp } from '@lotexiu/atlas/core/desk'
 import { APP_BY_ID } from '@lotexiu/atlas/apps/registry'
@@ -36,14 +36,14 @@ function AdjustmentsForm({ style }: { style: ThemeStyle }) {
 function Themes() {
 	const style = useReactive(deskTheme.style)
 	const checks = useReactive(deskTheme.checks)
-	const darkMode = useMemo(() => new Switch({ value: writable(() => deskTheme.mode() === 'dark', (isDark) => deskTheme.mode.set(isDark ? 'dark' : 'light')) }), [])
+	const darkMode = useMemo(() => new Switch({ value: writable(() => deskTheme.mode() === 'dark', (isDark) => setMode(isDark ? 'dark' : 'light')) }), [])
 	const contrast = useMemo(() => new Slider({ min: -1, max: 1, step: 0.25, value: deskTheme.contrast, format: (value) => value.toFixed(2) }), [])
 	const failing = checks.filter((check) => !check.passed)
 	const mountedPreviews = useProgressiveCount(styleInfos.length, INITIAL_PREVIEW_COUNT)
 	return (
 		<div className="page">
 			<div><h1>Temas</h1><p className="muted">Cada estilo é um <span className="mono">ThemeStyle</span>: paletas, papéis de cor com contraste exigido, ajustes e tokens. A lib gera as variáveis CSS; o resto é CSS comum.</p></div>
-			<div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
+			<div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))' }}>
 				{styleInfos.map((info, position) => {
 					const selected = info.id === style.name
 					return (

@@ -1,8 +1,6 @@
 import { useEffect } from 'react'
 import { useReactive } from '@lotexiu/react'
 import { desk } from '@lotexiu/atlas/core/desk'
-import { deskTheme } from '@lotexiu/atlas/themes/engine'
-import type { TStyleInfo } from '@lotexiu/atlas/themes/types'
 import { PhysicsLayer } from '../effects/PhysicsLayer'
 import { WallpaperLayer } from '../ui/wallpaper-layer'
 import { wallpaper, wallpaperEnabled } from '@lotexiu/atlas/core/wallpaper'
@@ -19,7 +17,7 @@ import { installWindowKeys } from '@lotexiu/atlas/shell/window-keys'
 import { SnapPreview } from './SnapPreview'
 import { WindowOverview } from './WindowOverview'
 import { WindowSwitcherView } from './WindowSwitcherView'
-import { BACKGROUNDS } from '../themes/registry'
+import { Backdrop } from './Backdrop'
 
 const SHEEN_SELECTOR = '.window-sheen'
 const SHEEN_REACH = 300
@@ -60,8 +58,6 @@ export function Desktop() {
 	useEffect(() => {
 		document.documentElement.dataset.cursor = cursor ?? 'default'
 	}, [cursor])
-	const info = useReactive(deskTheme.components) as TStyleInfo
-	const Background = info.backdrop === undefined ? undefined : BACKGROUNDS[info.backdrop]
 	const wallpaperOn = useReactive(wallpaperEnabled)
 	const currentWallpaper = useReactive(wallpaper)
 	const showWallpaper = wallpaperOn && currentWallpaper !== undefined
@@ -69,7 +65,7 @@ export function Desktop() {
 
 	return (
 		<div className="desk">
-			<div className="desk-background">{showWallpaper ? <WallpaperLayer /> : Background === undefined ? null : <Background />}</div>
+			<div className="desk-background">{showWallpaper ? <WallpaperLayer /> : <Backdrop />}</div>
 			<DesktopIcons />
 			{stableOrder.map((managed) => (
 				<WindowView key={managed.id} managed={managed} />
