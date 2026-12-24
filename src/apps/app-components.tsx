@@ -24,6 +24,12 @@ import { LifeLab } from './vida'
 import { VirtualList } from './virtual'
 import { MapViewer } from './visualizador'
 import { Vitrine } from './vitrine'
+import { FileExplorer } from './arquivos'
+import { Notepad } from './bloco-de-notas'
+import { Calculator } from './calculadora'
+import { CameraApp } from './camera'
+import { ImageViewer } from './imagens'
+import { Terminal } from './terminal'
 import { SampleWindow } from './janelas/sample-window'
 import { UserAppWindow } from './criador/user-app-window'
 
@@ -52,6 +58,12 @@ const APP_COMPONENTS: Readonly<Record<string, ComponentType | undefined>> = {
 	'lista-virtual': VirtualList,
 	visualizador: MapViewer,
 	vitrine: Vitrine,
+	arquivos: FileExplorer,
+	'bloco-de-notas': Notepad,
+	calculadora: Calculator,
+	camera: CameraApp,
+	imagens: ImageViewer,
+	terminal: Terminal,
 }
 
 export function AppContent({ app }: { app: TAppDefinition }) {

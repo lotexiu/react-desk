@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { LayoutGrid, Lock, MessageSquarePlus, Settings } from 'lucide-react'
+import { LayoutGrid, MessageSquarePlus, Power, Settings } from 'lucide-react'
 import { Popover, StringUtils } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
 import { openContextMenu } from '@lotexiu/atlas/core/context-menu'
 import { openAnotherWindow, openApp } from '@lotexiu/atlas/core/desk'
 import { anotherWindowActions } from '@lotexiu/atlas/shell/actions'
-import { lockScreen } from '@lotexiu/atlas/core/lock'
+import { openPowerMenu } from '@lotexiu/atlas/shell/power-menu'
 import type { TPanelPosition } from '@lotexiu/atlas/core/panel'
 import { addShortcut } from '@lotexiu/atlas/core/shortcuts'
 import { CATEGORY_LABELS } from '@lotexiu/atlas/core/types'
@@ -14,6 +14,7 @@ import { deskArea } from '@lotexiu/atlas/core/viewport'
 import { APP_BY_ID, appList } from '@lotexiu/atlas/apps/registry'
 import { PopoverView } from '../ui/overlay-controls'
 import { AppIcon } from '../ui/app-icon'
+import { AccountName, Avatar } from '../ui/avatar'
 
 const PLACEMENTS = { bottom: 'top-start', top: 'bottom-start', left: 'right-start', right: 'left-start' } as const
 
@@ -53,10 +54,11 @@ function StartMenuContent({ close }: { close: () => void }) {
 				))}
 				{visible.length === 0 && <p className="muted small">Nada encontrado.</p>}
 			</div>
-			<div className="row">
-				<button type="button" className="btn" data-size="small" onClick={() => launchById('configuracoes')}><Settings size={14} aria-hidden /> Configurações</button>
-				<button type="button" className="btn" data-size="small" onClick={() => launchById('feedback')}><MessageSquarePlus size={14} aria-hidden /> Feedback</button>
-				<button type="button" className="btn" data-size="small" onClick={() => { close(); lockScreen() }}><Lock size={14} aria-hidden /> Bloquear</button>
+			<div className="start-menu-foot">
+				<button type="button" className="start-menu-person" title="Sua conta" onClick={() => launchById('configuracoes')}><Avatar /><AccountName /></button>
+				<button type="button" className="btn" data-size="small" data-icon aria-label="Enviar feedback" title="Enviar feedback" onClick={() => launchById('feedback')}><MessageSquarePlus size={16} aria-hidden /></button>
+				<button type="button" className="btn" data-size="small" data-icon aria-label="Configurações" title="Configurações" onClick={() => launchById('configuracoes')}><Settings size={16} aria-hidden /></button>
+				<button type="button" className="btn power-menu-button" data-size="small" data-icon aria-label="Energia" title="Bloquear, sair, suspender, reiniciar ou desligar" aria-haspopup="menu" onClick={(event) => openPowerMenu(event.nativeEvent, close)}><Power size={16} aria-hidden /></button>
 			</div>
 		</div>
 	)

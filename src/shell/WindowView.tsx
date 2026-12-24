@@ -2,7 +2,7 @@ import { Profiler, useEffect, useRef, useState } from 'react'
 import { CircleHelp, Info, Minus, Square, SquareStack, X } from 'lucide-react'
 import { useReactive, useTracked, useWindowFrame } from '@lotexiu/react'
 import type { TManagedWindow, TResizeDirection } from '@lotexiu/typescript'
-import { desk, windowDesk } from '@lotexiu/atlas/core/desk'
+import { desk, stackingOf, windowDesk } from '@lotexiu/atlas/core/desk'
 import { connectWindowElement } from '@lotexiu/atlas/shell/window-element'
 import { liveBlurLimit } from '@lotexiu/atlas/core/quality'
 import type { TAppWindowData } from '@lotexiu/atlas/core/types'
@@ -26,7 +26,7 @@ export function WindowView({ managed }: { managed: TManagedWindow<TAppWindowData
 	const rectangle = useReactive(frame.frame)
 	const state = useReactive(frame.state)
 	const active = useTracked(() => windowDesk.active()?.id === id, [id])
-	const layer = useTracked(() => desk.layerOf(id), [id])
+	const layer = useTracked(() => stackingOf(id), [id])
 	const windowsAbove = useTracked(() => windowDesk.visibleHere().filter((other) => desk.layerOf(other.id) > desk.layerOf(id)).length, [id])
 	const away = useTracked(() => windowDesk.workspaceOf(id) !== windowDesk.workspace(), [id])
 	const liveLimit = useReactive(liveBlurLimit)

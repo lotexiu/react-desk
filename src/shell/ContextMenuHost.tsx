@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Menu } from '@lotexiu/typescript'
 import { useLayer, useOutsidePointer, usePart, useReactive, useSubscribe } from '@lotexiu/react'
 import { closeContextMenu, contextMenu, contextMenuPosition } from '@lotexiu/atlas/core/context-menu'
@@ -32,12 +33,13 @@ function OpenContextMenu({ state }: { state: TContextMenuState }) {
 	})
 	useOutsidePointer([rootReference], control.interactOutside, true)
 	useLayer(control, control.value)
-	return (
+	return createPortal(
 		<div {...menu} ref={rootReference} tabIndex={-1} className="popup" style={{ left: position.x, top: position.y }} onKeyDown={control.keydown} onContextMenu={(event) => event.preventDefault()}>
 			{entries.map((entry) => (
 				<MenuEntry key={entry.key} control={control} itemKey={entry.key} label={entry.label} />
 			))}
-		</div>
+		</div>,
+		document.body
 	)
 }
 

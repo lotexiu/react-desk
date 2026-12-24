@@ -18,6 +18,7 @@ import { deskTheme, toggleMode } from '@lotexiu/atlas/themes/engine'
 import { RadioGroupView } from '../ui/controls'
 import { ClockPopup } from './ClockPopup'
 import { NotificationBell } from './Notifications'
+import { QuickSettings } from './QuickSettings'
 import { StartMenu } from './StartMenu'
 import { AppIcon } from '../ui/app-icon'
 
@@ -104,6 +105,7 @@ export function Taskbar() {
 						{mode === 'dark' ? <Sun size={16} aria-hidden /> : <Moon size={16} aria-hidden />}
 					</button>
 					<NotificationBell position={position} />
+					<QuickSettings position={position} />
 					<ClockPopup position={position} />
 					<button type="button" className="btn" data-icon aria-label="Mostrar a área de trabalho" title="Mostrar a área de trabalho" onClick={() => windowDesk.toggleDesktop()}>
 						<Monitor size={16} aria-hidden />

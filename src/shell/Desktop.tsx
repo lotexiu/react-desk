@@ -7,7 +7,8 @@ import { wallpaper, wallpaperEnabled } from '@lotexiu/atlas/core/wallpaper'
 import { Taskbar } from './Taskbar'
 import { DesktopIcons } from './DesktopIcons'
 import { ContextMenuHost } from './ContextMenuHost'
-import { LockScreen } from './LockScreen'
+import { SystemScreen } from './SystemScreen'
+import { Launcher } from './Launcher'
 import { ShortcutDialog } from './ShortcutDialog'
 import { cursorChoice } from '@lotexiu/atlas/core/panel'
 import { WindowView } from './WindowView'
@@ -78,7 +79,8 @@ export function Desktop() {
 			<WindowSwitcherView />
 			<ContextMenuHost />
 			<NotificationToasts />
-			<LockScreen />
+			<Launcher />
+			<SystemScreen />
 		</div>
 	)
 }
