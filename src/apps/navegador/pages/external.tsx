@@ -3,12 +3,13 @@ import { ExternalLink, Play } from 'lucide-react'
 import { TextField } from '@lotexiu/typescript'
 import { useReactive } from '@lotexiu/react'
 import { TextFieldView } from '../../../ui/text-controls'
+import { opensInside } from '@lotexiu/atlas/apps/navegador/address'
 import { isYouTube, youTubePlayer } from '@lotexiu/atlas/apps/navegador/youtube'
 import type { TPageProps } from '@lotexiu/atlas/apps/navegador/pages/types'
 
 const parseUrl = (address: string) => (URL.canParse(address) ? new URL(address) : null)
 
-function SiteFrame({ source, title }: { source: string; title: string }) {
+function SiteFrame({ source, title, isVideo }: { source: string; title: string; isVideo: boolean }) {
 	const sameSite = parseUrl(source)?.origin === window.location.origin
 	return (
 		<iframe
@@ -17,7 +18,8 @@ function SiteFrame({ source, title }: { source: string; title: string }) {
 			sandbox={`allow-scripts allow-forms allow-popups allow-presentation${sameSite ? '' : ' allow-same-origin'}`}
 			allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
 			referrerPolicy="strict-origin-when-cross-origin"
-			style={{ width: '100%', aspectRatio: '16 / 9', minHeight: 320, border: 0, borderRadius: 'var(--radius)', background: '#fff' }}
+			className="browser-frame"
+			style={isVideo ? { height: 'auto', aspectRatio: '16 / 9' } : undefined}
 		/>
 	)
 }
@@ -27,7 +29,7 @@ function OpenOutside({ address }: { address: string }) {
 }
 
 export function ExternalPage({ address, go }: TPageProps) {
-	const [opened, setOpened] = useState(false)
+	const [opened, setOpened] = useState(() => opensInside(address))
 	const link = useMemo(() => new TextField<unknown>({}), [])
 	const typedLink = useReactive(link.value)
 	const url = parseUrl(address)
@@ -37,12 +39,12 @@ export function ExternalPage({ address, go }: TPageProps) {
 	const source = player ?? address
 	if (opened && !needsVideo) {
 		return (
-			<div className="grid">
+			<div className={player === null ? 'browser-site' : 'grid'}>
 				<div className="row">
 					<OpenOutside address={address} />
 					<button type="button" className="btn" onClick={() => setOpened(false)}>Descarregar</button>
 				</div>
-				<SiteFrame source={source} title={address} />
+				<SiteFrame source={source} title={address} isVideo={player !== null} />
 			</div>
 		)
 	}

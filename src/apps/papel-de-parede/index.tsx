@@ -21,6 +21,7 @@ import {
 	wallpaperFollowing,
 	wallpaperProblem,
 } from '@lotexiu/atlas/core/wallpaper'
+import { BackdropCard } from '../configuracoes/backdrop-card'
 import { ColorSwatches } from './color-swatches'
 
 const FIT_LABELS: Readonly<Record<string, string>> = { cover: 'Preencher', contain: 'Mostrar inteiro' }
@@ -71,6 +72,7 @@ export function WallpaperLab() {
 				<div className="row"><span className="small" style={{ width: 160 }}>Desfoque</span><div className="grow"><SliderView control={blur} label="Desfoque" /></div></div>
 				<div className="row"><span className="small" style={{ width: 160 }}>Ajuste</span><RadioGroupView control={fit} /></div>
 			</div>
+			<BackdropCard />
 			<div className="card">
 				<h3>Cores do arquivo</h3>
 				{analyzing ? <p className="muted small">Lendo as cores…</p> : <ColorSwatches colors={colors} onChoose={chooseAccent} />}

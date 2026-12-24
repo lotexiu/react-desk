@@ -30,7 +30,7 @@ function Stage({ view }: { view: PanZoom }) {
 	}, [fit])
 	const picture = entry !== undefined && isImage(entry)
 	return (
-		<div ref={stageReference} {...root} className="images-stage" aria-label={entry?.name ?? 'Imagem'} onDoubleClick={fit} onKeyDown={(event) => { handleImageKey(event.nativeEvent); if (!event.defaultPrevented) view.keydown(event) }}>
+		<div ref={stageReference} {...root} data-window-keys className="images-stage" aria-label={entry?.name ?? 'Imagem'} onDoubleClick={fit} onKeyDown={(event) => { handleImageKey(event.nativeEvent, view); if (!event.defaultPrevented) view.keydown(event) }}>
 			{entry === undefined && <p className="empty">Nenhuma imagem por aqui. Tire uma foto na Câmera ou traga uma pelo app Arquivos.</p>}
 			{picture && address !== undefined && <div className="images-moved" style={{ transform: `translate(${x}px, ${y}px) scale(${scale})` }}><img ref={imageReference} src={address} alt={entry.name} draggable={false} style={{ rotate: `${rotation}deg` }} onLoad={fit} /></div>}
 			{!picture && entry?.type.startsWith('video/') && address !== undefined && <video src={address} controls />}

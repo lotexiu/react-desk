@@ -18,7 +18,7 @@ export function Terminal() {
 			</div>
 			<div className="terminal-line">
 				<span className="terminal-prompt">{prompt}</span>
-				<input ref={inputReference} autoFocus aria-label="Comando" autoComplete="off" autoCapitalize="off" spellCheck={false} value={text} onChange={(event) => terminalInput.set(event.target.value)} onKeyDown={(event) => handleTerminalKey(event.nativeEvent)} />
+				<input ref={inputReference} data-window-keys autoFocus aria-label="Comando" autoComplete="off" autoCapitalize="off" spellCheck={false} value={text} onChange={(event) => terminalInput.set(event.target.value)} onKeyDown={(event) => handleTerminalKey(event.nativeEvent)} />
 			</div>
 		</div>
 	)

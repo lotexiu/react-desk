@@ -13,7 +13,7 @@ export function Calculator() {
 				{history.map((entry) => <button key={entry.id} type="button" title="Usar este resultado" onClick={() => typeCalculation(entry.plain)}><span className="muted small">{entry.expression}</span><strong>{entry.result}</strong></button>)}
 			</div>
 			<div className="calculator-screen">
-				<input className="field" autoFocus aria-label="Conta" autoComplete="off" value={text} onChange={(event) => typeCalculation(event.target.value)} onKeyDown={(event) => handleCalculatorKey(event.nativeEvent)} />
+				<input data-window-keys className="field" autoFocus aria-label="Conta" autoComplete="off" value={text} onChange={(event) => typeCalculation(event.target.value)} onKeyDown={(event) => handleCalculatorKey(event.nativeEvent)} />
 				<span className="small" role="status" style={problem === undefined ? undefined : { color: 'var(--danger)' }}>{problem ?? preview}</span>
 			</div>
 			<div className="calculator-keys">

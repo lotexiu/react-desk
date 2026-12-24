@@ -1,30 +1,25 @@
-import { useMemo, useState } from 'react'
-import { LayoutGrid, Search } from 'lucide-react'
-import { StringUtils } from '@lotexiu/typescript'
+import { useMemo } from 'react'
+import { BookOpen, LayoutGrid, Search, X } from 'lucide-react'
 import { useReactive } from '@lotexiu/react'
+import { openLibraryPart } from '@lotexiu/atlas/apps/biblioteca/state'
+import { openHelpTopic } from '@lotexiu/atlas/apps/help/state'
+import { createVitrineFilter } from '@lotexiu/atlas/apps/vitrine/filter'
 import { openApp } from '@lotexiu/atlas/core/desk'
 import { CATEGORY_LABELS } from '@lotexiu/atlas/core/types'
-import type { TAppCategory, TAppDefinition } from '@lotexiu/atlas/core/types'
-import { GeneratedArt } from '../../ui/generated-art'
-import { appList } from '@lotexiu/atlas/apps/registry'
-import { openHelpTopic } from '@lotexiu/atlas/apps/help/state'
 import { AppIcon } from '../../ui/app-icon'
+import { ComboboxView } from '../../ui/choice-controls'
+import { GeneratedArt } from '../../ui/generated-art'
 
-const ALL = 'todos'
 const FROM_NPM = import.meta.env.VITE_CHANNEL === 'npm'
 
-function matches(app: TAppDefinition, query: string): boolean {
-	if (query === '') return true
-	const haystack = StringUtils.noAccent(`${app.title} ${app.summary} ${app.libraries.join(' ')} ${CATEGORY_LABELS[app.category]}`).toLowerCase()
-	return StringUtils.noAccent(query).toLowerCase().split(' ').every((word) => haystack.includes(word))
-}
-
 function Vitrine() {
-	const [query, setQuery] = useState('')
-	const [category, setCategory] = useState<TAppCategory | typeof ALL>(ALL)
-	const apps = useReactive(appList)
-	const categories = useMemo(() => [...new Set(apps.map((app) => app.category))], [apps])
-	const visible = apps.filter((app) => app.id !== 'vitrine' && (category === ALL || app.category === category) && matches(app, query))
+	const filter = useMemo(() => createVitrineFilter(), [])
+	const query = useReactive(filter.query)
+	const category = useReactive(filter.category)
+	const part = useReactive(filter.part)
+	const partSummary = useReactive(filter.partSummary)
+	const categories = useReactive(filter.categories)
+	const cards = useReactive(filter.cards)
 
 	return (
 		<div className="page">
@@ -38,43 +33,46 @@ function Vitrine() {
 				</div>
 				<button className="btn" onClick={() => openHelpTopic('inicio')}>Como usar</button>
 			</div>
-			<div className="row">
-				<label className="row grow" style={{ position: 'relative' }}>
-					<Search size={16} aria-hidden style={{ position: 'absolute', left: 10, color: 'var(--muted)' }} />
-					<input className="field" style={{ paddingLeft: 34 }} type="search" placeholder="Buscar exemplos, bibliotecas, recursos…" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Buscar exemplos" />
+			<div className="vitrine-filter">
+				<label className="search-field">
+					<Search size={14} aria-hidden />
+					<input className="field" type="search" placeholder="Buscar exemplos, bibliotecas, recursos…" value={query} onChange={(event) => filter.query.set(event.target.value)} aria-label="Buscar exemplos" />
 				</label>
-				<div className="row" role="tablist" aria-label="Categorias">
-					{[ALL, ...categories].map((entry) => (
-						<button key={entry} role="tab" aria-selected={category === entry} className="btn" data-size="small" data-kind={category === entry ? 'primary' : undefined} onClick={() => setCategory(entry as TAppCategory | typeof ALL)}>
-							{entry === ALL ? 'Todos' : CATEGORY_LABELS[entry as TAppCategory]}
-						</button>
-					))}
-				</div>
+				<ComboboxView control={filter.picker} label="Filtrar por parte da biblioteca" />
 			</div>
-			{visible.length === 0 ? (
-				<div className="empty"><LayoutGrid size={28} aria-hidden /><p>Nada encontrado para “{query}”.</p></div>
+			<div className="row" role="group" aria-label="Categorias">
+				{categories.map((entry) => <button key={entry.value} aria-pressed={category === entry.value} className="btn" data-size="small" data-kind={category === entry.value ? 'primary' : undefined} onClick={() => filter.category.set(entry.value)}>{entry.label}</button>)}
+			</div>
+			{part !== undefined && (
+				<div className="card" role="status"><div className="row">
+					<span className="grow"><strong className="mono">{part}</strong> <span className="muted small">{partSummary}</span></span>
+					<button className="btn" data-size="small" onClick={() => openLibraryPart(part)}><BookOpen size={14} aria-hidden /> Ver na Biblioteca</button>
+					<button className="btn" data-size="small" onClick={() => filter.choosePart(part)}><X size={14} aria-hidden /> Tirar filtro</button>
+				</div></div>
+			)}
+			{cards.length === 0 ? (
+				<div className="empty"><LayoutGrid size={28} aria-hidden /><p>Nenhum exemplo combina com esses filtros.</p><button className="btn" onClick={filter.clear}>Limpar filtros</button></div>
 			) : (
 				<div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))' }}>
-					{visible.map((app) => {
-						return (
-							<article key={app.id} className="card">
-								<GeneratedArt seed={app.id} />
-								<div className="row" style={{ gap: 8 }}>
-									<AppIcon name={app.icon} size={18} />
-									<h2 className="grow">{app.title}</h2>
-								</div>
-								<p className="muted small">{app.summary}</p>
-								<div className="row" style={{ gap: 4 }}>
-									<span className="badge">{CATEGORY_LABELS[app.category]}</span>
-									{app.libraries.slice(0, 3).map((library) => <span key={library} className="badge mono">{library}</span>)}
-								</div>
-								<div className="row">
-									<button className="btn" data-kind="primary" data-size="small" onClick={() => openApp(app)}>Abrir</button>
-									<button className="btn" data-size="small" onClick={() => openHelpTopic(app.helpTopic)}>Aprender</button>
-								</div>
-							</article>
-						)
-					})}
+					{cards.map(({ app, badges, hidden }) => (
+						<article key={app.id} className="card">
+							<GeneratedArt seed={app.id} />
+							<div className="row" style={{ gap: 8 }}>
+								<AppIcon name={app.icon} size={18} />
+								<h2 className="grow">{app.title}</h2>
+							</div>
+							<p className="muted small">{app.summary}</p>
+							<div className="row" style={{ gap: 4 }}>
+								<span className="badge">{CATEGORY_LABELS[app.category]}</span>
+								{badges.map((library) => <button key={library} type="button" className="badge mono" aria-pressed={library === part} title={`Mostrar só o que usa ${library}`} onClick={() => filter.choosePart(library)}>{library}</button>)}
+								{hidden.length > 0 && <button type="button" className="badge" aria-label={`Mostrar mais ${hidden.length} partes usadas por ${app.title}`} title={hidden.join(', ')} onClick={() => filter.expand(app.id)}>+{hidden.length}</button>}
+							</div>
+							<div className="row">
+								<button className="btn" data-kind="primary" data-size="small" onClick={() => openApp(app)}>Abrir</button>
+								<button className="btn" data-size="small" onClick={() => openHelpTopic(app.helpTopic)}>Aprender</button>
+							</div>
+						</article>
+					))}
 				</div>
 			)}
 		</div>

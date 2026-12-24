@@ -147,6 +147,7 @@ export function FileExplorer() {
 				<div className="files-crumbs">{crumbs.map((place, index) => <span key={place.id}>{index > 0 && <span className="muted">/</span>}<Crumb place={place} /></span>)}</div>
 				<div
 					className="files-list"
+					data-window-keys
 					role="listbox"
 					aria-label="Arquivos"
 					aria-multiselectable

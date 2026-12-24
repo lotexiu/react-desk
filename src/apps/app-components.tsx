@@ -26,7 +26,9 @@ import { MapViewer } from './visualizador'
 import { Vitrine } from './vitrine'
 import { FileExplorer } from './arquivos'
 import { Notepad } from './bloco-de-notas'
+import { LibraryBook } from './biblioteca'
 import { Calculator } from './calculadora'
+import { OrdersTable } from './tabela'
 import { CameraApp } from './camera'
 import { ImageViewer } from './imagens'
 import { Terminal } from './terminal'
@@ -60,7 +62,9 @@ const APP_COMPONENTS: Readonly<Record<string, ComponentType | undefined>> = {
 	vitrine: Vitrine,
 	arquivos: FileExplorer,
 	'bloco-de-notas': Notepad,
+	biblioteca: LibraryBook,
 	calculadora: Calculator,
+	tabela: OrdersTable,
 	camera: CameraApp,
 	imagens: ImageViewer,
 	terminal: Terminal,

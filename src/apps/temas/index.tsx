@@ -6,6 +6,7 @@ import { deskTheme, selectStyle, setMode, styleInfos } from '@lotexiu/atlas/them
 import { AccentPicker } from './AccentPicker'
 import { openApp } from '@lotexiu/atlas/core/desk'
 import { APP_BY_ID } from '@lotexiu/atlas/apps/registry'
+import { BackdropCard } from '../configuracoes/backdrop-card'
 import { EffectPicker } from './EffectPicker'
 import { DESK_STYLES } from '@lotexiu/atlas/themes/styles/definitions'
 import { SwitchView, FormControlView, SliderView } from '../../ui/controls'
@@ -70,6 +71,7 @@ function Themes() {
 					<button className="btn" data-size="small" onClick={() => openApp(APP_BY_ID.get('papel-de-parede')!)}>Abrir o papel de parede</button>
 				</div>
 			</div>
+			<BackdropCard />
 			<div className="card">
 				<h3>Efeito do mouse (física)</h3>
 				<EffectPicker />

@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { Bell } from 'lucide-react'
 import { RadioGroup, Slider, Switch, writable } from '@lotexiu/typescript'
 import { doNotDisturb, notify } from '@lotexiu/atlas/core/notifications'
@@ -7,12 +7,14 @@ import { CURSOR_CHOICES, PANEL_ALIGNMENTS, PANEL_POSITIONS, PANEL_SIZE, cursorCh
 import { ICON_FLOWS, ICON_SIZE_KEYS, alignShortcuts, restoreDefaultShortcuts, shortcutFlow, shortcutIconSize, shortcutSnap } from '@lotexiu/atlas/core/shortcuts'
 import type { TIconFlow, TIconSize } from '@lotexiu/atlas/core/shortcuts'
 import { deskArea } from '@lotexiu/atlas/core/viewport'
+import { revealSettingsTarget } from '@lotexiu/atlas/shell/actions'
 import { reopenWindows } from '@lotexiu/atlas/shell/session'
 import { PageHeader } from '../../ui/page-header'
 import { RadioGroupView, SliderView, SwitchView } from '../../ui/controls'
 import { AccountCard } from './account-card'
 import { BackdropCard } from './backdrop-card'
 import { EnergyCard } from './energy-card'
+import { ResetCard } from './reset-card'
 import { Setting } from './setting'
 
 const LABELS: Readonly<Record<string, string>> = {
@@ -35,6 +37,8 @@ const LABELS: Readonly<Record<string, string>> = {
 const labelOf = (key: string) => LABELS[key]
 
 export function SettingsLab() {
+	const pageReference = useRef<HTMLDivElement>(null)
+	useEffect(() => (pageReference.current === null ? undefined : revealSettingsTarget(pageReference.current)), [])
 	const position = useMemo(() => new RadioGroup<string, string>({ items: PANEL_POSITIONS, label: labelOf, value: panelPosition }), [])
 	const alignment = useMemo(() => new RadioGroup<string, string>({ items: PANEL_ALIGNMENTS, label: labelOf, value: panelAlignment }), [])
 	const cursor = useMemo(() => new RadioGroup<string, string>({ items: CURSOR_CHOICES, label: labelOf, value: cursorChoice }), [])
@@ -51,13 +55,13 @@ export function SettingsLab() {
 	const reopen = useMemo(() => new Switch({ value: reopenWindows }), [])
 	const snap = useMemo(() => new Switch({ value: shortcutSnap }), [])
 	return (
-		<div className="page">
+		<div ref={pageReference} className="page">
 			<PageHeader title="Configurações" summary="Cada opção é um signal guardado no navegador; os controles headless escrevem direto nele e a mesa reage." />
 			<div className="settings-columns">
 			<AccountCard />
 			<EnergyCard />
 			<BackdropCard />
-			<div className="card">
+			<div className="card" data-settings="panel">
 				<h3>Painel</h3>
 				<Setting label="Posição"><RadioGroupView control={position} /></Setting>
 				<Setting label="Alinhamento"><RadioGroupView control={alignment} /></Setting>
@@ -96,6 +100,7 @@ export function SettingsLab() {
 					<button type="button" className="btn" onClick={restoreDefaultShortcuts}>Restaurar atalhos padrão</button>
 				</div>
 			</div>
+			<ResetCard />
 			</div>
 		</div>
 	)

@@ -45,7 +45,7 @@ export function HistoryLab() {
 	}
 
 	return (
-		<div className="page" tabIndex={-1} style={{ outline: 'none' }} onKeyDown={handleKey}>
+		<div data-window-keys className="page" tabIndex={-1} style={{ outline: 'none' }} onKeyDown={handleKey}>
 			<PageHeader title="Histórico" summary="Clique no quadro para desenhar. O ValueHistory guarda cada estado: desfazer e refazer andam pela linha do tempo, e desenhar depois de desfazer descarta o que seria refeito. Com o foco nesta janela, Ctrl+Z desfaz e Ctrl+Y ou Ctrl+Shift+Z refazem." />
 			<div className="row">
 				{KINDS.map((option) => <button key={option.kind} className="btn" data-size="small" data-kind={kind === option.kind ? 'primary' : undefined} onClick={() => setKind(option.kind)}>{option.label}</button>)}

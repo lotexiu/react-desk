@@ -78,7 +78,7 @@ export function MapViewer() {
 				</div>
 			</div>
 			<div style={{ position: 'relative', margin: 'var(--gap)', minHeight: 0, border: 'var(--border-width) solid var(--outline)', borderRadius: 'var(--radius)', overflow: 'hidden', background: 'var(--surface)' }}>
-				<div ref={viewportReference} {...rootProps} onKeyDown={view.keydown} style={{ position: 'absolute', inset: 0, overflow: 'hidden', cursor: 'grab', outline: 'none' }}>
+				<div ref={viewportReference} data-window-keys {...rootProps} onKeyDown={view.keydown} style={{ position: 'absolute', inset: 0, overflow: 'hidden', cursor: 'grab', outline: 'none' }}>
 					<div style={{ width: MAP_WIDTH, height: MAP_HEIGHT, transformOrigin: '0 0', transform: `translate(${x}px, ${y}px) scale(${scale})`, position: 'absolute', willChange: 'transform' }}>
 						<canvas ref={canvasReference} style={{ display: 'block', width: MAP_WIDTH, height: MAP_HEIGHT }} />
 						{places.map((place) => (

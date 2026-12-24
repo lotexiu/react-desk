@@ -34,12 +34,15 @@ export function TabsView({ control, label, children }: { control: Tabs<unknown, 
 	)
 }
 
-export function MenuEntry({ control, itemKey, label }: { control: Menu<unknown, string>; itemKey: string; label: string }) {
+export function MenuEntry<TItem>({ control, itemKey, label, separated = false }: { control: Menu<TItem, string>; itemKey: string; label: string; separated?: boolean }) {
 	const item = usePart(() => control.parts.item(itemKey), [control, itemKey])
 	return (
-		<div {...item} className="option" style={{ opacity: item['aria-disabled'] === 'true' ? 0.45 : 1, whiteSpace: 'nowrap' }} onPointerEnter={() => control.hover(itemKey)} onClick={() => control.activate(itemKey)}>
-			{label}
-		</div>
+		<>
+			{separated && <div role="separator" className="menu-separator" />}
+			<div {...item} className="option" style={{ opacity: item['aria-disabled'] === 'true' ? 0.45 : 1, whiteSpace: 'nowrap' }} onPointerEnter={() => control.hover(itemKey)} onClick={() => control.activate(itemKey)}>
+				{label}
+			</div>
+		</>
 	)
 }
 

@@ -1,46 +1,45 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Menu } from '@lotexiu/typescript'
-import { useLayer, useOutsidePointer, usePart, useReactive, useSubscribe } from '@lotexiu/react'
-import { closeContextMenu, contextMenu, contextMenuPosition } from '@lotexiu/atlas/core/context-menu'
-import type { TContextMenuState } from '@lotexiu/atlas/core/context-menu'
+import { useLayer, usePart, useReactive } from '@lotexiu/react'
+import { contextMenu, createContextMenu, followContextMenu, menuPosition } from '@lotexiu/atlas/core/context-menu'
+import type { TContextMenu, TContextMenuState } from '@lotexiu/atlas/core/context-menu'
 import { MenuEntry } from '../ui/navigation-controls'
 
-function OpenContextMenu({ state }: { state: TContextMenuState }) {
-	const control = useMemo(
-		() => new Menu<unknown, string>({
-			items: state.actions.map((action, index) => ({ value: String(index), label: action.label, disabled: action.disabled ?? false })),
-			onAction: (key) => state.actions[Number(key)]?.run(),
-		}),
-		[state]
-	)
+function ContextMenuLevel({ control, state }: { control: TContextMenu; state: TContextMenuState }) {
 	const menu = usePart(() => control.parts.menu(), [control])
 	const entries = useReactive(control.collection.entries)
+	const submenu = useReactive(control.openSubmenu)
+	const open = useReactive(control.value)
 	const rootReference = useRef<HTMLDivElement>(null)
 	const [position, setPosition] = useState({ x: state.x, y: state.y })
-	const open = useReactive(control.value)
-	useEffect(() => {
-		control.show()
-	}, [control])
+	const isRoot = control.parent === undefined
 	useLayoutEffect(() => {
 		const element = rootReference.current
 		if (!open || element === null) return
-		setPosition(contextMenuPosition(state, element.getBoundingClientRect()))
-		element.focus()
-	}, [state, open])
-	useSubscribe(control.value, (open) => {
-		if (!open && contextMenu() === state) closeContextMenu()
-	})
-	useOutsidePointer([rootReference], control.interactOutside, true)
-	useLayer(control, control.value)
+		setPosition(menuPosition(control, state, element))
+		if (isRoot) element.focus()
+	}, [control, state, open, isRoot])
 	return createPortal(
-		<div {...menu} ref={rootReference} tabIndex={-1} className="popup" style={{ left: position.x, top: position.y }} onKeyDown={control.keydown} onContextMenu={(event) => event.preventDefault()}>
-			{entries.map((entry) => (
-				<MenuEntry key={entry.key} control={control} itemKey={entry.key} label={entry.label} />
-			))}
-		</div>,
+		<>
+			<div {...menu} ref={rootReference} className="popup" style={{ left: position.x, top: position.y }} onKeyDown={isRoot ? control.keydown : undefined} onContextMenu={(event) => event.preventDefault()}>
+				{entries.map((entry) => (
+					<MenuEntry key={entry.key} control={control} itemKey={entry.key} label={entry.label} separated={entry.item.separated} />
+				))}
+			</div>
+			{submenu !== undefined && <ContextMenuLevel key={submenu.menuId} control={submenu} state={state} />}
+		</>,
 		document.body
 	)
+}
+
+function OpenContextMenu({ state }: { state: TContextMenuState }) {
+	const control = useMemo(() => createContextMenu(state), [state])
+	useEffect(() => {
+		control.show()
+		return followContextMenu(control, state)
+	}, [control, state])
+	useLayer(control, control.value)
+	return <ContextMenuLevel control={control} state={state} />
 }
 
 export function ContextMenuHost() {

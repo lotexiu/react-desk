@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useReactive } from '@lotexiu/react'
-import { customBindings, restoreBindings } from '@lotexiu/atlas/core/key-bindings'
-import { keyProblem, keyQuery, recordingAction, shownKeyGroups, startRecording, leaveKeysGuide } from '@lotexiu/atlas/shell/key-shortcuts'
+import { customBindings } from '@lotexiu/atlas/core/key-bindings'
+import { keyProblem, keyQuery, recordingAction, shownKeyGroups, restoreKeys, startRecording, leaveKeysGuide } from '@lotexiu/atlas/shell/key-shortcuts'
 import type { TKeyRow } from '@lotexiu/atlas/shell/key-shortcuts'
 
 function Combinations({ row }: { row: TKeyRow }) {
@@ -37,7 +37,7 @@ export function KeysGuide({ focusSearch = false }: { focusSearch?: boolean }) {
 		<div className="keys">
 			<div className="keys-top">
 				<input className="field" type="search" autoFocus={focusSearch} aria-label="Procurar atalho" placeholder="Procurar por ação ou tecla" value={query} onChange={(event) => keyQuery.set(event.target.value)} />
-				<button type="button" className="btn" disabled={!changed} onClick={restoreBindings}>Restaurar padrões</button>
+				<button type="button" className="btn" disabled={!changed} onClick={restoreKeys}>Restaurar padrões</button>
 			</div>
 			<p className="small keys-hint" role="status" data-problem={problem === undefined ? undefined : ''}>{problem ?? (recording === undefined ? 'Clique numa combinação com borda para trocar.' : 'Esc desiste, Backspace remove o atalho.')}</p>
 			<div className="keys-scroll"><div className="keys-groups">

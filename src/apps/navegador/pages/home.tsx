@@ -18,7 +18,7 @@ export function HomePage({ go }: TPageProps) {
 	const text = useReactive(search.value)
 	return (
 		<div className="browser-home">
-			<h2 className="browser-home-title">Internet de mentira</h2>
+			<h2 className="browser-home-title">Para onde vamos?</h2>
 			<form
 				className="browser-home-search"
 				onSubmit={(event) => {
@@ -27,7 +27,7 @@ export function HomePage({ go }: TPageProps) {
 				}}
 			>
 				<Search size={16} aria-hidden />
-				<TextFieldView control={search} label="Buscar na mesa" placeholder="Buscar apps e ajuda…" />
+				<TextFieldView control={search} label="Buscar na web" placeholder="Pesquisar na web, imagens, código e nesta mesa…" />
 			</form>
 			<div className="browser-home-tiles">
 				{SITES.map((site) => (
