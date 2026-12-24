@@ -121,8 +121,10 @@ export function LifeLab() {
 				<button className="btn" data-size="small" onClick={fillRandom}><Shuffle size={14} /> Aleatório</button>
 				<button className="btn" data-size="small" onClick={placeGlider}>Planador</button>
 				<button className="btn" data-size="small" onClick={clear}><Eraser size={14} /> Limpar</button>
-				<span className="small muted">intervalo</span>
-				<div style={{ width: 160 }}><SliderView control={speed} label="Intervalo entre gerações" /></div>
+				<div className="row" style={{ flexWrap: 'nowrap' }}>
+					<span className="small muted">intervalo</span>
+					<div style={{ width: 160 }}><SliderView control={speed} label="Intervalo entre gerações" /></div>
+				</div>
 				<span className="badge">geração {generationValue}</span>
 				<span className="badge" data-tone="success">{latestPopulation ?? 0} vivas</span>
 			</div>

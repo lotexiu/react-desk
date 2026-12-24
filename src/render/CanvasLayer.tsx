@@ -6,6 +6,7 @@ import { useReactive } from '@lotexiu/react'
 import { deskTheme } from '@lotexiu/atlas/themes/engine'
 import { reportRender } from '@lotexiu/atlas/core/threads'
 import { PROGRAMS } from '@lotexiu/atlas/render/programs/registry'
+import { backdropPace } from '@lotexiu/atlas/render/backdrop-pace'
 import { createRenderWorker } from '@lotexiu/atlas/render/create-worker'
 
 export type TCanvasLayerProps = {
@@ -19,6 +20,8 @@ export type TCanvasLayerProps = {
 export function CanvasLayer({ program, layer, className, style, interactive = false }: TCanvasLayerProps) {
 	const adjustments = useReactive(deskTheme.activeAdjustments)
 	const mode = useReactive(deskTheme.mode)
+	const pace = useReactive(backdropPace)
+	const paceReference = useRef(pace)
 	const animated = adjustments.animated !== false
 	const containerReference = useRef<HTMLDivElement>(null)
 	const rendererReference = useRef<TCanvasMount | undefined>(undefined)
@@ -36,6 +39,11 @@ export function CanvasLayer({ program, layer, className, style, interactive = fa
 	}, [mode])
 
 	useEffect(() => {
+		paceReference.current = pace
+		if (layer === 'background') rendererReference.current?.setPace(pace)
+	}, [layer, pace])
+
+	useEffect(() => {
 		const container = containerReference.current
 		if (container === null) return
 		const renderer = CanvasUtils.mount({
@@ -46,6 +54,7 @@ export function CanvasLayer({ program, layer, className, style, interactive = fa
 			interactive,
 			animated: animatedReference.current,
 			settings: { mode: modeReference.current },
+			pace: layer === 'background' ? paceReference.current : undefined,
 			onReport: (report) => reportRender.cost(layer, report),
 			onThread: (mode) => {
 				container.dataset.render = mode

@@ -36,7 +36,7 @@ export function ChartGallery() {
 					<label className="row small"><SwitchView control={animated} label="Animar" /> animar</label>
 					{entry.id === 'tempo-real'
 						? <button className="btn" data-size="small" onClick={() => setRunning(!running)}>{running ? 'pausar' : 'continuar'}</button>
-						: <div className="row" style={{ width: 240 }}><span className="small muted">dados</span><SliderView control={seed} label="Semente dos dados" /></div>}
+						: <div className="row" style={{ width: 240, flexWrap: 'nowrap' }}><span className="small muted">dados</span><SliderView control={seed} label="Semente dos dados" /></div>}
 				</div>
 				<div className="card">{CHART_RENDERERS[entry.id]({ seed: seedValue, animated: animatedValue, variant, running })}</div>
 				<div className="row small">{entry.libraries.map((library) => <span key={library} className="badge">{library}</span>)}</div>

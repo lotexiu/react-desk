@@ -1,17 +1,16 @@
-import { useMemo, useRef, useState } from 'react'
-import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react'
 import { Drag, writable } from '@lotexiu/typescript'
-import { useDrag, useReactive } from '@lotexiu/react'
+import { useDrag, useReactive, useTracked } from '@lotexiu/react'
 import { openContextMenu } from '@lotexiu/atlas/core/context-menu'
-import { openApp } from '@lotexiu/atlas/core/desk'
-import { openAppById } from '@lotexiu/atlas/shell/actions'
-import { lockScreen } from '@lotexiu/atlas/system/phase'
-import { alignShortcuts, arrangeShortcuts, iconCell, moveShortcuts, placedShortcuts, removeShortcuts, renameShortcut, restoreDefaultShortcuts, selectedShortcuts, settleShortcuts, shortcutInDirection, shortcutSnap } from '@lotexiu/atlas/core/shortcuts'
+import { folderOfIcon, followIconDrag, mountDesktopTarget, mountFolderTarget } from '@lotexiu/atlas/shell/desktop-drop'
+import { openShortcut, shortcutActions, shortcutEntry, shortcutIcon, surfaceActions } from '@lotexiu/atlas/shell/desktop-menus'
+import { breakableLabel } from '@lotexiu/atlas/core/label-breaks'
+import { iconCell, moveShortcuts, placedShortcuts, removeShortcuts, renameShortcut, selectedShortcuts, shortcutInDirection } from '@lotexiu/atlas/core/shortcuts'
 import type { TDirection, TIconCell, TShortcut } from '@lotexiu/atlas/core/shortcuts'
 import { deskArea } from '@lotexiu/atlas/core/viewport'
-import { APP_BY_ID } from '@lotexiu/atlas/apps/registry'
-import { shortcutDialog } from '@lotexiu/atlas/core/shortcut-dialog'
 import { AppIcon } from '../ui/app-icon'
+import { FileThumb } from '../ui/file-thumb'
 
 const ICON_GAP = 6
 
@@ -20,15 +19,6 @@ const DIRECTIONS: Readonly<Record<string, TDirection>> = { ArrowLeft: 'left', Ar
 const iconElement = (surface: HTMLElement | null, id: string) => surface?.querySelector<HTMLButtonElement>(`[data-shortcut-id="${CSS.escape(id)}"]`) ?? null
 
 type TSelectionBox = { readonly startX: number; readonly startY: number; readonly endX: number; readonly endY: number }
-
-function openShortcut(shortcut: TShortcut): void {
-	if (shortcut.url !== undefined) {
-		window.open(shortcut.url, '_blank', 'noopener,noreferrer')
-		return
-	}
-	const app = shortcut.appId === undefined ? undefined : APP_BY_ID.get(shortcut.appId)
-	if (app !== undefined) openApp(app)
-}
 
 type TDesktopIconProps = { readonly shortcut: TShortcut; readonly selection: ReadonlySet<string>; readonly cell: TIconCell; readonly renaming: boolean; readonly onRename: (id: string | undefined) => void; readonly onKeyDown: (event: ReactKeyboardEvent<HTMLButtonElement>, shortcut: TShortcut) => void }
 
@@ -80,8 +70,10 @@ function DesktopIcon({ shortcut, selection, cell, renaming, onRename, onKeyDown 
 		return new Drag({ value: position })
 	}, [shortcut.id])
 	const root = useDrag(drag, elementReference)
-	const app = shortcut.appId === undefined ? undefined : APP_BY_ID.get(shortcut.appId)
-	const iconName = app?.icon ?? 'ExternalLink'
+	const entry = useTracked(() => shortcutEntry(shortcut), [shortcut])
+	const folder = useTracked(() => folderOfIcon(shortcut), [shortcut])
+	useEffect(() => (elementReference.current === null ? undefined : followIconDrag(elementReference.current, () => shortcut.id)), [shortcut.id])
+	useEffect(() => (elementReference.current === null ? undefined : mountFolderTarget(elementReference.current, folder)), [folder])
 	const selected = selection.has(shortcut.id)
 	return (
 		<button
@@ -91,7 +83,7 @@ function DesktopIcon({ shortcut, selection, cell, renaming, onRename, onKeyDown 
 			className="desk-icon"
 			data-selected={selected ? '' : undefined}
 			data-shortcut-id={shortcut.id}
-			style={{ translate: `${shortcut.x}px ${shortcut.y}px`, width: cell.width, height: cell.height - ICON_GAP }}
+			style={{ translate: `${shortcut.x}px ${shortcut.y}px`, width: cell.width - ICON_GAP, height: cell.height - ICON_GAP, '--icon-glyph': `${cell.glyph}px` } as CSSProperties}
 			title={`${shortcut.label} — duplo clique ou Enter para abrir, F2 renomeia`}
 			onKeyDown={(event) => onKeyDown(event, shortcut)}
 			onFocus={(event) => {
@@ -102,19 +94,11 @@ function DesktopIcon({ shortcut, selection, cell, renaming, onRename, onKeyDown 
 				if (event.ctrlKey || event.metaKey || event.shiftKey) selectedShortcuts.set(new Set(selected ? [...selection].filter((id) => id !== shortcut.id) : [...selection, shortcut.id]))
 				else if (!selected) selectedShortcuts.set(new Set([shortcut.id]))
 			}}
-			onPointerUp={() => settleShortcuts(selectedShortcuts().has(shortcut.id) ? selectedShortcuts() : new Set([shortcut.id]), deskArea())}
 			onDoubleClick={() => openShortcut(shortcut)}
-			onContextMenu={(event) => {
-				const targets = selected ? selection : new Set([shortcut.id])
-				openContextMenu(event, [
-					{ label: 'Abrir', run: () => openShortcut(shortcut) },
-					{ label: 'Renomear', run: () => onRename(shortcut.id), disabled: targets.size > 1 },
-					{ label: targets.size > 1 ? `Remover ${targets.size} atalhos` : 'Remover atalho', run: () => removeShortcuts(targets) },
-				])
-			}}
+			onContextMenu={(event) => openContextMenu(event, shortcutActions(shortcut, onRename))}
 		>
-			<AppIcon name={iconName} size={cell.glyph} />
-			{renaming ? <RenameField shortcut={shortcut} onDone={() => onRename(undefined)} /> : <span>{shortcut.label}</span>}
+			{entry === undefined ? <AppIcon name={shortcutIcon(shortcut)} size={cell.glyph} /> : <FileThumb entry={entry} iconSize={cell.glyph} />}
+			{renaming ? <RenameField shortcut={shortcut} onDone={() => onRename(undefined)} /> : <span>{breakableLabel(shortcut.label)}</span>}
 		</button>
 	)
 }
@@ -132,11 +116,11 @@ export function DesktopIcons() {
 	const area = useReactive(deskArea)
 	const selection = useReactive(selectedShortcuts)
 	const cell = useReactive(iconCell)
-	const snap = useReactive(shortcutSnap)
 	const [renamingId, setRenamingId] = useState<string | undefined>(undefined)
 	const surfaceReference = useRef<HTMLDivElement>(null)
 	const [box, setBox] = useState<TSelectionBox | undefined>(undefined)
 	const keptReference = useRef<readonly string[]>([])
+	useEffect(() => (surfaceReference.current === null ? undefined : mountDesktopTarget(surfaceReference.current)), [])
 
 	const localPoint = (event: ReactPointerEvent) => {
 		const bounds = event.currentTarget.getBoundingClientRect()
@@ -220,18 +204,7 @@ export function DesktopIcons() {
 				}
 			}}
 			onContextMenu={(event) => {
-				if (event.target !== event.currentTarget) return
-				openContextMenu(event, [
-					{ label: 'Novo atalho…', run: () => shortcutDialog.show() },
-					{ label: 'Organizar atalhos', run: () => arrangeShortcuts(deskArea()) },
-					{ label: snap ? 'Desligar alinhar à grade' : 'Alinhar à grade', run: () => shortcutSnap.set(!snap) },
-					{ label: 'Alinhar agora', run: () => alignShortcuts(deskArea()), disabled: snap },
-					{ label: 'Restaurar atalhos padrão', run: restoreDefaultShortcuts },
-					{ label: 'Papel de parede', run: () => openAppById('papel-de-parede') },
-					{ label: 'Temas', run: () => openAppById('temas') },
-					{ label: 'Configurar painel', run: () => openAppById('configuracoes') },
-					{ label: 'Bloquear tela', run: lockScreen },
-				])
+				if (event.target === event.currentTarget) openContextMenu(event, surfaceActions(setRenamingId))
 			}}
 		>
 			{list.map((shortcut) => (

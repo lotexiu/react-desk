@@ -5,6 +5,7 @@ import { useReactive } from '@lotexiu/react'
 import { openApp } from '@lotexiu/atlas/core/desk'
 import { APP_BY_ID } from '@lotexiu/atlas/apps/registry'
 import { currentHelpTopic } from '@lotexiu/atlas/apps/help/state'
+import { KeysGuide } from '../../ui/keys-guide'
 import { HELP_BY_ID, HELP_TOPICS } from '../../framework'
 
 function Help() {
@@ -48,6 +49,7 @@ function Help() {
 					{demo !== undefined && <button className="btn" data-kind="primary" onClick={() => openApp(demo)}>Abrir exemplo</button>}
 				</div>
 				<p className="muted">{topic.summary}</p>
+				{topic.panel === 'keys' && <KeysGuide />}
 				{topic.sections.map((section, index) => (
 					<section key={index} className="grid" style={{ gap: 8 }}>
 						{section.heading !== undefined && <h2>{section.heading}</h2>}

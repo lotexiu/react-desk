@@ -19,6 +19,7 @@ function useDropTarget(folder: string | undefined) {
 	if (folder === undefined) return {}
 	return {
 		'data-over': over ? '' : undefined,
+		'data-drop-folder': folder,
 		onDragOver: (event: ReactDragEvent) => { if (allowDrop(event.nativeEvent)) setOver(true) },
 		onDragLeave: () => setOver(false),
 		onDrop: (event: ReactDragEvent) => {

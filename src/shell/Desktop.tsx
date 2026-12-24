@@ -8,6 +8,7 @@ import { Taskbar } from './Taskbar'
 import { DesktopIcons } from './DesktopIcons'
 import { ContextMenuHost } from './ContextMenuHost'
 import { SystemScreen } from './SystemScreen'
+import { KeysDialog } from './KeysDialog'
 import { Launcher } from './Launcher'
 import { ShortcutDialog } from './ShortcutDialog'
 import { cursorChoice } from '@lotexiu/atlas/core/panel'
@@ -80,6 +81,7 @@ export function Desktop() {
 			<ContextMenuHost />
 			<NotificationToasts />
 			<Launcher />
+			<KeysDialog />
 			<SystemScreen />
 		</div>
 	)

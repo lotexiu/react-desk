@@ -48,7 +48,7 @@ export function SearchLab() {
 					<span className="badge">{result.matches.length} ocorrências em {result.milliseconds.toFixed(3)} ms</span>
 				</div>
 			</div>
-			<div className="card" style={{ lineHeight: 1.8 }}>
+			<div className="card" style={{ display: 'block', lineHeight: 1.8 }}>
 				{pieces.map((piece, index) => piece.patternId === undefined ? <span key={index}>{piece.text}</span> : <mark key={index} style={{ background: TERM_COLORS[piece.patternId % TERM_COLORS.length], color: 'inherit', borderRadius: 4, padding: '0 2px' }}>{piece.text}</mark>)}
 			</div>
 			<pre className="code">{`const automato = AhoCorasick.compile('controle', 'sinal', 'janela')\nautomato.scan(texto)   // [{ patternId, start, end }]`}</pre>

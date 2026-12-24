@@ -11,6 +11,7 @@ import { reopenWindows } from '@lotexiu/atlas/shell/session'
 import { PageHeader } from '../../ui/page-header'
 import { RadioGroupView, SliderView, SwitchView } from '../../ui/controls'
 import { AccountCard } from './account-card'
+import { BackdropCard } from './backdrop-card'
 import { EnergyCard } from './energy-card'
 import { Setting } from './setting'
 
@@ -55,6 +56,7 @@ export function SettingsLab() {
 			<div className="settings-columns">
 			<AccountCard />
 			<EnergyCard />
+			<BackdropCard />
 			<div className="card">
 				<h3>Painel</h3>
 				<Setting label="Posição"><RadioGroupView control={position} /></Setting>
